@@ -13,6 +13,9 @@
   "dependencyDashboard": {
     "title": "📦 Dashboard - Renovate"
   },
+  "lockFileMaintenance": {
+    "enabled": true
+  },
 
   "commitMessagePrefix": "chore(deps):",
   "commitMessageAction": "update",
@@ -21,9 +24,9 @@
 
   "packageRules": [
     {
-      "description": "Global Rust / Cargo rule: enforce full x.y.z versions, labels, and commit/PR format",
+      "description": "Global Rust / Cargo rule: bump full x.y.z versions, labels, and commit/PR format",
       "matchManagers": ["cargo"],
-      "rangeStrategy": "replace",
+      "rangeStrategy": "bump",
       "labels": ["dependencies", "rust"],
       "commitMessagePrefix": "chore(deps):",
       "commitMessageAction": "update",
