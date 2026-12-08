@@ -518,7 +518,7 @@ async fn mtls_handshake_requires_client_cert_and_custom_ca_and_succeeds_with_bot
     let mut client_roots = rustls::RootCertStore::empty();
     client_roots.add(ca_der)?;
 
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let client_verifier =
         rustls::server::WebPkiClientVerifier::builder_with_provider(Arc::new(client_roots), Arc::clone(&provider))
             .build()?;
