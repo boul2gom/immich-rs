@@ -47,7 +47,7 @@ async-stream = "0.3.6"
 url = "2.5.9"
 mime_guess = "2.0.5"
 httpdate = "1.0.3"
-http = "1.5.0"
+http = "1.6.0"
 
 # Error & Observability
 thiserror = "2.0.21"
