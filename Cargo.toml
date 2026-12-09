@@ -71,7 +71,7 @@ rand = "0.10.4"
 scopeguard = "1.2.0"
 
 # Code generation (xtask only)
-ureq = { version = "3.5.2", features = ["json"] }
+ureq = { version = "3.6.0", features = ["json"] }
 typify = "0.10.1"
 schemars = "=0.8.22"          # Strict pin — typify requires this exact version
 syn = { version = "3.0.10", features = ["full", "visit-mut", "extra-traits"] }
