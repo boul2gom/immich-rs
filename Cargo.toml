@@ -81,7 +81,7 @@ quote = "1.0.47"
 heck = "0.5.0"
 
 # Dev
-clap = { version = "4.6.0", features = ["derive", "env"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
 console = "0.16.3"
 dialoguer = "0.12.1"
 wiremock = "0.6.5"
