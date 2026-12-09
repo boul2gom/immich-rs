@@ -33,7 +33,7 @@ chrono = { version = "0.4.45", features = ["serde"] }
 
 # Concurrency & State
 arc-swap = "1.9.5"
-bytes = "1.12.1"
+bytes = "1.12.2"
 
 # Async & Network
 tokio = { version = "1.54.1" }
