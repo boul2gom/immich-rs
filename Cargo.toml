@@ -57,7 +57,7 @@ opentelemetry = { version = "0.33.1", default-features = false, features = ["met
 
 # Real-time & WASM
 rust_socketio = { version = "0.6.0", default-features = false, features = ["async"] }
-getrandom = { version = "0.4.3" }
+getrandom = { version = "0.4.4" }
 wasm-bindgen-futures = "0.4.80"
 web-time = "1.1.0"
 gloo-timers = { version = "0.4.1", features = ["futures"] }
