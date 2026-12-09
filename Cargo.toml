@@ -51,7 +51,7 @@ http = "1.5.0"
 
 # Error & Observability
 thiserror = "2.0.21"
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 tracing = "0.1.44"
 opentelemetry = { version = "0.33.1", default-features = false, features = ["metrics"] }
 
