@@ -910,6 +910,16 @@ impl From<ServerFeatureLevel> for i64 {
     }
 }
 
+impl ::std::str::FromStr for ServerFeatureLevel {
+    type Err = crate::common::error::ConversionError;
+    fn from_str(value: &str) -> Result<Self, crate::common::error::ConversionError> {
+        value
+            .parse::<i64>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
+    }
+}
+
 impl TryFrom<i64> for ServerFeatureLevel {
     type Error = crate::common::error::ConversionError;
     fn try_from(value: i64) -> Result<Self, crate::common::error::ConversionError> {
