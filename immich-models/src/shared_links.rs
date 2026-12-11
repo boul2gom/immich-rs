@@ -119,7 +119,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetIdErrorReason {
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs |
 ///
 /// See: <https://api.immich.app/models/AssetIdsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetIdsDTO {
     /// Asset IDs (required)
@@ -153,13 +153,13 @@ impl AssetIdsDTO {
 /// | `success` | `bool` | ✓ | Whether operation succeeded |
 ///
 /// See: <https://api.immich.app/models/AssetIdsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetIdsResponseDTO {
     /// Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     #[serde(rename = "assetId")]
     pub asset_id: AssetId,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub error: Option<AssetIdErrorReason>,
     /// Whether operation succeeded (required)
     pub success: bool,
@@ -218,17 +218,21 @@ impl AssetIdsResponseDTO {
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SharedLinkCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkCreateDTO {
     /// Album ID (for album sharing) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "albumId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "albumId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub album_id: Option<AlbumId>,
     /// Allow downloads
     #[serde(rename = "allowDownload", default = "crate::common::defaults::default_bool::<true>")]
     pub allow_download: bool,
     /// Allow uploads
-    #[serde(rename = "allowUpload", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "allowUpload",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub allow_upload: Option<bool>,
     /// Asset IDs (for individual assets)
     #[serde(rename = "assetIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -382,14 +386,22 @@ impl SharedLinkCreateDTO {
 /// | `slug` | [`String`] |  | Custom URL slug |
 ///
 /// See: <https://api.immich.app/models/SharedLinkEditDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkEditDTO {
     /// Allow downloads
-    #[serde(rename = "allowDownload", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "allowDownload",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub allow_download: Option<bool>,
     /// Allow uploads
-    #[serde(rename = "allowUpload", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "allowUpload",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub allow_upload: Option<bool>,
     /// Link description
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -401,7 +413,11 @@ pub struct SharedLinkEditDTO {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
     /// Show metadata
-    #[serde(rename = "showMetadata", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "showMetadata",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub show_metadata: Option<bool>,
     /// Custom URL slug
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -516,7 +532,7 @@ impl SharedLinkEditDTO {
 /// | `password` | [`String`] | ✓ | Shared link password |
 ///
 /// See: <https://api.immich.app/models/SharedLinkLoginDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkLoginDTO {
     /// Shared link password (required)
@@ -560,10 +576,10 @@ impl SharedLinkLoginDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/SharedLinkResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkResponseDTO {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub album: Option<AlbumResponseDTO>,
     /// Allow downloads (required)
     #[serde(rename = "allowDownload")]

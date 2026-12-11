@@ -19,11 +19,15 @@ pub use crate::server::LicenseResponseDTO;
 /// | `pin_expires_at` | [`String`] |  | PIN expiration date |
 ///
 /// See: <https://api.immich.app/models/AuthStatusResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AuthStatusResponseDTO {
     /// Session expiration date
-    #[serde(rename = "expiresAt", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "expiresAt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub expires_at: Option<String>,
     /// Is elevated session (required)
     #[serde(rename = "isElevated")]
@@ -34,7 +38,11 @@ pub struct AuthStatusResponseDTO {
     #[serde(rename = "pinCode")]
     pub pin_code: bool,
     /// PIN expiration date
-    #[serde(rename = "pinExpiresAt", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "pinExpiresAt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub pin_expires_at: Option<String>,
 }
 
@@ -104,7 +112,7 @@ impl AuthStatusResponseDTO {
 /// | `password` | [`String`] | ✓ | Current password |
 ///
 /// See: <https://api.immich.app/models/ChangePasswordDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ChangePasswordDTO {
     /// Invalidate all other sessions
@@ -162,7 +170,7 @@ impl From<LicenseResponseDTO> for UserLicense {
 /// | `password` | [`String`] | ✓ | User password |
 ///
 /// See: <https://api.immich.app/models/LoginCredentialDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LoginCredentialDTO {
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
@@ -209,7 +217,7 @@ impl LoginCredentialDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/LoginResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LoginResponseDTO {
     /// Access token (required)
@@ -320,7 +328,7 @@ impl LoginResponseDTO {
 /// | `successful` | `bool` | ✓ | Logout successful |
 ///
 /// See: <https://api.immich.app/models/LogoutResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LogoutResponseDTO {
     /// Redirect URI (required)
@@ -361,7 +369,7 @@ impl LogoutResponseDTO {
 /// | `url` | [`String`] | ✓ | `OAuth` authorization URL |
 ///
 /// See: <https://api.immich.app/models/OAuthAuthorizeResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthAuthorizeResponseDTO {
     /// `OAuth` authorization URL (required)
@@ -390,7 +398,7 @@ impl OAuthAuthorizeResponseDTO {
 /// | `logout_token` | [`String`] | ✓ | `OAuth` logout token |
 ///
 /// See: <https://api.immich.app/models/OAuthBackchannelLogoutDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthBackchannelLogoutDTO {
     /// `OAuth` logout token (required)
@@ -423,14 +431,18 @@ impl OAuthBackchannelLogoutDTO {
 /// | `url` | [`String`] | ✓ | `OAuth` callback URL |
 ///
 /// See: <https://api.immich.app/models/OAuthCallbackDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthCallbackDTO {
     /// `OAuth` code verifier (PKCE)
-    #[serde(rename = "codeVerifier", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "codeVerifier",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub code_verifier: Option<String>,
     /// `OAuth` state parameter
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub state: Option<String>,
     /// `OAuth` callback URL (required)
     pub url: String,
@@ -488,17 +500,21 @@ impl OAuthCallbackDTO {
 /// | `state` | [`String`] |  | `OAuth` state parameter |
 ///
 /// See: <https://api.immich.app/models/OAuthConfigDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthConfigDTO {
     /// `OAuth` code challenge (PKCE)
-    #[serde(rename = "codeChallenge", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "codeChallenge",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub code_challenge: Option<String>,
     /// `OAuth` redirect URI (required)
     #[serde(rename = "redirectUri")]
     pub redirect_uri: String,
     /// `OAuth` state parameter
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub state: Option<String>,
 }
 
@@ -554,17 +570,17 @@ impl OAuthConfigDTO {
 /// | `pin_code` | [`String`] |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeChangeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PinCodeChangeDTO {
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`) (required)
     #[serde(rename = "newPinCode")]
     pub new_pin_code: String,
     /// User password (required if PIN code is not provided)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
-    #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub pin_code: Option<String>,
 }
 
@@ -619,14 +635,14 @@ impl PinCodeChangeDTO {
 /// | `pin_code` | [`String`] |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeResetDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PinCodeResetDTO {
     /// User password (required if PIN code is not provided)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
-    #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub pin_code: Option<String>,
 }
 
@@ -673,7 +689,7 @@ impl PinCodeResetDTO {
 /// | `pin_code` | [`String`] | ✓ | PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeSetupDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PinCodeSetupDTO {
     /// PIN code (4-6 digits) (pattern: `^\d{6}$`) (required)
@@ -706,14 +722,14 @@ impl PinCodeSetupDTO {
 /// | `pin_code` | [`String`] |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/SessionUnlockDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SessionUnlockDTO {
     /// User password (required if PIN code is not provided)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
-    #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub pin_code: Option<String>,
 }
 
@@ -762,7 +778,7 @@ impl SessionUnlockDTO {
 /// | `password` | [`String`] | ✓ | User password |
 ///
 /// See: <https://api.immich.app/models/SignUpDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SignUpDTO {
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
@@ -828,7 +844,7 @@ impl SignUpDTO {
 /// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 ///
 /// See: <https://api.immich.app/models/UserAdminResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminResponseDTO {
     /// (required)
@@ -1071,7 +1087,7 @@ impl UserAdminResponseDTO {
 /// | `license_key` | [`String`] | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
 ///
 /// See: <https://api.immich.app/models/UserLicense>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserLicense {
     /// Activation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
@@ -1231,7 +1247,7 @@ impl<'de> ::serde::Deserialize<'de> for UserStatus {
 /// | `auth_status` | `bool` | ✓ | Authentication status |
 ///
 /// See: <https://api.immich.app/models/ValidateAccessTokenResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ValidateAccessTokenResponseDTO {
     /// Authentication status (required)

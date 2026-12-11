@@ -11,7 +11,7 @@
 /// | `count` | `i64` | ✓ | Number of items in trash |
 ///
 /// See: <https://api.immich.app/models/TrashResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TrashResponseDTO {
     /// Number of items in trash (required)

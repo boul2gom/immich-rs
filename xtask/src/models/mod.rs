@@ -60,7 +60,47 @@ pub fn run(workspace_root: &Path, version: Option<&str>) -> Result<ModelIndex> {
     run_with_spec(workspace_root, &spec, &resolved_version)
 }
 
+/// Builds the transformed [`syn::File`] in memory from an `OpenAPI` specification without splitting or writing files.
+///
+/// # Errors
+/// Returns an error if schema translation or `typify` generation fails.
+pub fn build_models_ast(spec: &serde_json::Value) -> Result<syn::File> {
+    Ok(prepare_models_ast(spec)?.file)
+}
+
 fn prepare_models(spec: &serde_json::Value) -> Result<(HashMap<String, Vec<syn::Item>>, ModelIndex)> {
+    let PreparedModelsAst {
+        file,
+        schema_tag_map,
+        rename_map,
+    } = prepare_models_ast(spec)?;
+
+    println!("[xtask] Splitting {} items across modules...", file.items.len());
+    let module_items = split_modules(&file, &schema_tag_map, &rename_map);
+
+    let mut model_index = ModelIndex::new();
+    for (id_name, _) in crate::common::id_mapping::ALL_TYPED_IDS {
+        model_index.insert((*id_name).to_string(), format!("immich_models::id::{id_name}"));
+    }
+    for (module_path, items) in &module_items {
+        let mod_rs = module_path.replace('/', "::");
+        for item in items {
+            if let Some(ident) = crate::common::assign::item_ident(item) {
+                model_index.insert(ident.clone(), format!("immich_models::{mod_rs}::{ident}"));
+            }
+        }
+    }
+
+    Ok((module_items, model_index))
+}
+
+struct PreparedModelsAst {
+    file: syn::File,
+    schema_tag_map: HashMap<String, HashSet<String>>,
+    rename_map: HashMap<String, String>,
+}
+
+fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     // Extract documentation metadata before any schema transformation
     let schema_docs = extract_schema_docs(spec);
     let schema_tag_map = build_schema_tag_map(spec);
@@ -74,7 +114,12 @@ fn prepare_models(spec: &serde_json::Value) -> Result<(HashMap<String, Vec<syn::
 
     // Generate types with typify
     println!("[xtask] Generating Rust types (typify)...");
-    let settings = typify::TypeSpaceSettings::default();
+    let mut settings = typify::TypeSpaceSettings::default();
+    settings.map_typespace_settings(|mut s| {
+        // Keep `#[non_exhaustive]` OpenAPI DTOs non-`Copy` so adding a non-`Copy` field later is not SemVer-breaking.
+        s.desired_traits.remove(typify::typespace::TypespaceTrait::Copy);
+        s
+    });
     let mut type_space = typify::TypeSpace::new(&settings);
     type_space
         .add_root_schema(root_schema)
@@ -112,21 +157,9 @@ fn prepare_models(spec: &serde_json::Value) -> Result<(HashMap<String, Vec<syn::
 
     transform_inject_docs(&mut file, &schema_docs, &rename_map, &type_to_module);
 
-    println!("[xtask] Splitting {} items across modules...", file.items.len());
-    let module_items = split_modules(&file, &schema_tag_map, &rename_map);
-
-    let mut model_index = ModelIndex::new();
-    for (id_name, _) in crate::common::id_mapping::ALL_TYPED_IDS {
-        model_index.insert((*id_name).to_string(), format!("immich_models::id::{id_name}"));
-    }
-    for (module_path, items) in &module_items {
-        let mod_rs = module_path.replace('/', "::");
-        for item in items {
-            if let Some(ident) = crate::common::assign::item_ident(item) {
-                model_index.insert(ident.clone(), format!("immich_models::{mod_rs}::{ident}"));
-            }
-        }
-    }
-
-    Ok((module_items, model_index))
+    Ok(PreparedModelsAst {
+        file,
+        schema_tag_map,
+        rename_map,
+    })
 }

@@ -14,7 +14,7 @@ pub use crate::id::{AlbumId, AssetId, UserId};
 /// | `album_users` | [`Vec<AlbumUserAddDTO>`](crate::albums::AlbumUserAddDTO) | ✓ | Album users to add |
 ///
 /// See: <https://api.immich.app/models/AddUsersDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AddUsersDTO {
     /// Album users to add (required)
@@ -61,7 +61,7 @@ impl AddUsersDTO {
 /// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/AlbumResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AlbumResponseDTO {
     /// Album name (required)
@@ -88,7 +88,7 @@ pub struct AlbumResponseDTO {
     /// Album description (required)
     pub description: String,
     /// UTC representation of (local) end date (latest asset)
-    #[serde(rename = "endDate", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "endDate", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub end_date: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     /// Has shared link (required)
     #[serde(rename = "hasSharedLink")]
@@ -101,15 +101,20 @@ pub struct AlbumResponseDTO {
     /// Last modified asset timestamp
     #[serde(
         rename = "lastModifiedAssetTimestamp",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub last_modified_asset_timestamp: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub order: Option<AssetOrder>,
     /// Is shared album (required)
     pub shared: bool,
     /// UTC representation of (local) start date (earliest asset)
-    #[serde(rename = "startDate", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "startDate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub start_date: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     /// Last update date (required)
     #[serde(rename = "updatedAt")]
@@ -291,7 +296,7 @@ impl AlbumResponseDTO {
 /// | `shared` | `i64` | ✓ | Number of shared albums |
 ///
 /// See: <https://api.immich.app/models/AlbumStatisticsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AlbumStatisticsResponseDTO {
     /// Number of non-shared albums (required)
@@ -342,7 +347,7 @@ impl AlbumStatisticsResponseDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AlbumUserAddDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AlbumUserAddDTO {
     /// Album user role
@@ -385,7 +390,7 @@ impl AlbumUserAddDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AlbumUserCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AlbumUserCreateDTO {
     /// (required)
@@ -427,7 +432,7 @@ impl AlbumUserCreateDTO {
 /// | `user` | [`UserResponseDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AlbumUserResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AlbumUserResponseDTO {
     /// (required)
@@ -569,7 +574,7 @@ impl<'de> ::serde::Deserialize<'de> for AlbumUserRole {
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs |
 ///
 /// See: <https://api.immich.app/models/AlbumsAddAssetsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AlbumsAddAssetsDTO {
     /// Album IDs (required)
@@ -615,10 +620,10 @@ impl AlbumsAddAssetsDTO {
 /// | `success` | `bool` | ✓ | Operation success |
 ///
 /// See: <https://api.immich.app/models/AlbumsAddAssetsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AlbumsAddAssetsResponseDTO {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub error: Option<BulkIdErrorReason>,
     /// Operation success (required)
     pub success: bool,
@@ -873,12 +878,16 @@ impl<'de> ::serde::Deserialize<'de> for BulkIdErrorReason {
 /// | `success` | `bool` | ✓ | Whether operation succeeded |
 ///
 /// See: <https://api.immich.app/models/BulkIdResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct BulkIdResponseDTO {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub error: Option<BulkIdErrorReason>,
-    #[serde(rename = "errorMessage", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "errorMessage",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub error_message: Option<String>,
     /// ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: ::uuid::Uuid,
@@ -943,7 +952,7 @@ impl BulkIdResponseDTO {
 /// | `ids` | [`Vec<Uuid>`](::uuid::Uuid) | ✓ | IDs to process |
 ///
 /// See: <https://api.immich.app/models/BulkIdsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct BulkIdsDTO {
     /// IDs to process (required)
@@ -975,7 +984,7 @@ impl BulkIdsDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/ContributorCountResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ContributorCountResponseDTO {
     /// Number of assets contributed (required)
@@ -1020,7 +1029,7 @@ impl ContributorCountResponseDTO {
 /// | `description` | [`String`] |  | Album description |
 ///
 /// See: <https://api.immich.app/models/CreateAlbumDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct CreateAlbumDTO {
     /// Album name (required)
@@ -1093,7 +1102,7 @@ impl CreateAlbumDTO {
 /// | `state` | [`String`] | ✓ | State/Province name |
 ///
 /// See: <https://api.immich.app/models/MapMarkerResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MapMarkerResponseDTO {
     /// City name (required)
@@ -1191,15 +1200,20 @@ impl MapMarkerResponseDTO {
 /// | `order` | [`AssetOrder`] |  |  |
 ///
 /// See: <https://api.immich.app/models/UpdateAlbumDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UpdateAlbumDTO {
     /// Album name
-    #[serde(rename = "albumName", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "albumName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub album_name: Option<String>,
     /// Album thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(
         rename = "albumThumbnailAssetId",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub album_thumbnail_asset_id: Option<AssetId>,
@@ -1207,9 +1221,13 @@ pub struct UpdateAlbumDTO {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub description: Option<String>,
     /// Enable activity feed
-    #[serde(rename = "isActivityEnabled", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isActivityEnabled",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_activity_enabled: Option<bool>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub order: Option<AssetOrder>,
 }
 
@@ -1295,7 +1313,7 @@ impl UpdateAlbumDTO {
 /// | `role` | [`AlbumUserRole`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/UpdateAlbumUserDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UpdateAlbumUserDTO {
     /// (required)

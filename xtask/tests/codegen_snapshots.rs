@@ -111,3 +111,289 @@ fn codegen_client_builder_and_urlencoded_endpoint_match_snapshot() {
     let rendered = prettyplease::unparse(&file);
     insta::assert_snapshot!("client_ast_builder_and_subclient", rendered);
 }
+
+fn item_derive_names(attrs: &[syn::Attribute]) -> Vec<String> {
+    let mut names = Vec::new();
+    for attr in attrs {
+        if !attr.path().is_ident("derive") {
+            continue;
+        }
+        attr.parse_nested_meta(|meta| {
+            if let Some(last) = meta.path.segments.last() {
+                names.push(last.ident.to_string());
+            }
+            Ok(())
+        })
+        .expect("valid #[derive(...)] attribute");
+    }
+    names
+}
+
+fn assert_derives(item_name: &str, derives: &[String], required: &[&str], forbidden: &[&str]) {
+    for trait_name in required {
+        assert!(
+            derives.iter().any(|d| d == trait_name),
+            "{item_name} should derive {trait_name}: {derives:?}"
+        );
+    }
+    for trait_name in forbidden {
+        assert!(
+            !derives.iter().any(|d| d == trait_name),
+            "{item_name} must not derive {trait_name}: {derives:?}"
+        );
+    }
+}
+
+fn sample_typify_pipeline_spec() -> serde_json::Value {
+    serde_json::json!({
+        "openapi": "3.0.0",
+        "info": { "title": "Test", "version": "1.0.0" },
+        "paths": {},
+        "components": {
+            "schemas": {
+                "ReactionType": { "type": "string", "enum": ["comment", "like"] },
+                "ReactionHolder": {
+                    "type": "object",
+                    "required": ["kind"],
+                    "properties": { "kind": { "$ref": "#/components/schemas/ReactionType" } }
+                },
+                "CropParams": {
+                    "type": "object",
+                    "required": ["width"],
+                    "properties": { "width": { "type": "integer", "format": "int64" } }
+                },
+                "RotateParams": {
+                    "type": "object",
+                    "required": ["angle"],
+                    "properties": { "angle": { "type": "integer", "format": "int64" } }
+                },
+                "ActionParams": {
+                    "oneOf": [
+                        { "$ref": "#/components/schemas/CropParams" },
+                        { "$ref": "#/components/schemas/RotateParams" }
+                    ]
+                },
+                "ActionItem": {
+                    "type": "object",
+                    "required": ["params"],
+                    "properties": { "params": { "$ref": "#/components/schemas/ActionParams" } }
+                },
+                "ActionBatch": {
+                    "type": "object",
+                    "required": ["items"],
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "items": { "$ref": "#/components/schemas/ActionItem" }
+                        }
+                    }
+                },
+                "FilterDto": {
+                    "type": "object",
+                    "properties": { "tag": { "type": "string" } }
+                },
+                "SearchQueryDto": {
+                    "type": "object",
+                    "properties": {
+                        "query": { "type": "string" },
+                        "limit": { "type": "integer", "format": "int64", "default": 50 }
+                    }
+                }
+            }
+        }
+    })
+}
+
+fn check_generated_item_derives(item: &syn::Item) -> Option<&'static str> {
+    match item {
+        syn::Item::Enum(e) if e.ident == "ReactionType" => {
+            assert!(
+                e.variants.iter().any(|v| v.ident == "Unknown"),
+                "ReactionType must contain Unknown(String) variant"
+            );
+            assert_derives(
+                "ReactionType",
+                &item_derive_names(&e.attrs),
+                &["Clone", "Debug", "Eq", "Hash", "Ord", "PartialEq", "PartialOrd"],
+                &["Copy"],
+            );
+            Some("ReactionType")
+        }
+        syn::Item::Struct(s) if s.ident == "ReactionHolder" => {
+            assert_derives(
+                "ReactionHolder",
+                &item_derive_names(&s.attrs),
+                &["Eq", "Hash", "Ord", "PartialEq", "PartialOrd"],
+                &["Copy"],
+            );
+            Some("ReactionHolder")
+        }
+        syn::Item::Struct(s) if s.ident == "CropParams" => {
+            assert_derives(
+                "CropParams",
+                &item_derive_names(&s.attrs),
+                &["Eq", "Hash", "Ord", "PartialEq", "PartialOrd"],
+                &["Copy"],
+            );
+            Some("CropParams")
+        }
+        syn::Item::Struct(s) if s.ident == "RotateParams" => {
+            assert_derives(
+                "RotateParams",
+                &item_derive_names(&s.attrs),
+                &["Eq", "Hash", "Ord", "PartialEq", "PartialOrd"],
+                &["Copy"],
+            );
+            Some("RotateParams")
+        }
+        syn::Item::Enum(e) if e.ident == "ActionParams" => {
+            assert!(
+                e.variants.iter().any(|v| v.ident == "Unknown"),
+                "ActionParams must contain Unknown(Value) variant"
+            );
+            assert_derives(
+                "ActionParams",
+                &item_derive_names(&e.attrs),
+                &["Eq", "PartialEq"],
+                &["Copy", "Hash", "Ord", "PartialOrd"],
+            );
+            Some("ActionParams")
+        }
+        syn::Item::Struct(s) if s.ident == "ActionItem" => {
+            assert_derives(
+                "ActionItem",
+                &item_derive_names(&s.attrs),
+                &["Eq", "PartialEq"],
+                &["Copy", "Hash", "Ord", "PartialOrd"],
+            );
+            Some("ActionItem")
+        }
+        syn::Item::Struct(s) if s.ident == "ActionBatch" => {
+            assert_derives(
+                "ActionBatch",
+                &item_derive_names(&s.attrs),
+                &["Eq", "PartialEq"],
+                &["Copy", "Hash", "Ord", "PartialOrd"],
+            );
+            Some("ActionBatch")
+        }
+        syn::Item::Struct(s) if s.ident == "FilterDTO" => {
+            assert_derives("FilterDTO", &item_derive_names(&s.attrs), &["Default"], &["Copy"]);
+            Some("FilterDTO")
+        }
+        _ => None,
+    }
+}
+
+#[test]
+fn codegen_typify_pipeline_preserves_valid_derives_and_defaults() {
+    let file = xtask::models::build_models_ast(&sample_typify_pipeline_spec()).expect("build_models_ast must succeed");
+    let rendered = prettyplease::unparse(&file);
+
+    assert!(
+        !rendered.contains("::std::default::Default::default()"),
+        "expected Default::default() paths to be normalized:\n{rendered}"
+    );
+    assert!(
+        rendered.contains("impl Default for SearchQueryDTO"),
+        "expected SearchQueryDTO to implement Default:\n{rendered}"
+    );
+    assert!(
+        rendered.contains("query: None"),
+        "expected SearchQueryDTO::default() to initialize query with None:\n{rendered}"
+    );
+
+    let mut verified: Vec<&'static str> = file.items.iter().filter_map(check_generated_item_derives).collect();
+    verified.sort_unstable();
+    pretty_assertions::assert_eq!(
+        verified,
+        vec![
+            "ActionBatch",
+            "ActionItem",
+            "ActionParams",
+            "CropParams",
+            "FilterDTO",
+            "ReactionHolder",
+            "ReactionType",
+            "RotateParams",
+        ]
+    );
+}
+
+#[test]
+fn transform_forward_compatible_enums_strips_copy_and_type_aliases_transitively() {
+    let mut file: syn::File = syn::parse_quote! {
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        pub enum UnitKind {
+            #[serde(rename = "alpha")]
+            Alpha,
+        }
+
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        pub struct KindHolder(pub UnitKind);
+
+        pub type KindAlias = KindHolder;
+
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        pub enum KindEnvelope {
+            Wrapped(KindAlias),
+        }
+
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        #[serde(rename_all = "camelCase", untagged)]
+        pub enum UntaggedUnion {
+            Int(i64),
+        }
+
+        pub type UnionAlias = UntaggedUnion;
+
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        pub struct UnionHolder {
+            pub union_val: Option<UnionAlias>,
+        }
+    };
+
+    transform_forward_compatible_enums(&mut file);
+
+    for item in &file.items {
+        match item {
+            syn::Item::Struct(s) if s.ident == "KindHolder" => {
+                assert_derives(
+                    "KindHolder",
+                    &item_derive_names(&s.attrs),
+                    &["Eq", "Hash", "Ord", "PartialEq", "PartialOrd"],
+                    &["Copy"],
+                );
+            }
+            syn::Item::Enum(e) if e.ident == "KindEnvelope" => {
+                assert_derives(
+                    "KindEnvelope",
+                    &item_derive_names(&e.attrs),
+                    &["Eq", "Hash", "Ord", "PartialEq", "PartialOrd"],
+                    &["Copy"],
+                );
+            }
+            syn::Item::Enum(e) if e.ident == "UntaggedUnion" => {
+                assert!(
+                    e.variants.iter().any(|v| v.ident == "Unknown"),
+                    "UntaggedUnion with combined serde attrs must get Unknown(Value)"
+                );
+                assert_derives(
+                    "UntaggedUnion",
+                    &item_derive_names(&e.attrs),
+                    &["Eq", "PartialEq"],
+                    &["Copy", "Hash", "Ord", "PartialOrd"],
+                );
+            }
+            syn::Item::Struct(s) if s.ident == "UnionHolder" => {
+                assert_derives(
+                    "UnionHolder",
+                    &item_derive_names(&s.attrs),
+                    &["Eq", "PartialEq"],
+                    &["Copy", "Hash", "Ord", "PartialOrd"],
+                );
+            }
+            _ => {}
+        }
+    }
+}

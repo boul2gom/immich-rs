@@ -11,7 +11,7 @@
 /// | `backups` | [`Vec<String>`](::std::vec::Vec) | ✓ | Backup filenames to delete |
 ///
 /// See: <https://api.immich.app/models/DatabaseBackupDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DatabaseBackupDeleteDTO {
     /// Backup filenames to delete (required)
@@ -44,7 +44,7 @@ impl DatabaseBackupDeleteDTO {
 /// | `timezone` | [`String`] | ✓ | Backup timezone |
 ///
 /// See: <https://api.immich.app/models/DatabaseBackupDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DatabaseBackupDTO {
     /// Backup filename (required)
@@ -93,7 +93,7 @@ impl DatabaseBackupDTO {
 /// | `backups` | [`Vec<DatabaseBackupDTO>`](crate::admin::database::DatabaseBackupDTO) | ✓ | List of backups |
 ///
 /// See: <https://api.immich.app/models/DatabaseBackupListResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DatabaseBackupListResponseDTO {
     /// List of backups (required)
@@ -124,11 +124,11 @@ impl DatabaseBackupListResponseDTO {
 /// | `file` | `Vec<u8>` |  | Database backup file |
 ///
 /// See: <https://api.immich.app/models/DatabaseBackupUploadDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DatabaseBackupUploadDTO {
     /// Database backup file
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub file: Option<String>,
 }
 

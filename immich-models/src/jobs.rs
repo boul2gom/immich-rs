@@ -11,7 +11,7 @@
 /// | `name` | [`ManualJobName`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/JobCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct JobCreateDTO {
     /// (required)
@@ -305,13 +305,13 @@ impl<'de> ::serde::Deserialize<'de> for QueueCommand {
 /// | `force` | `bool` |  | Force the command execution (if applicable) |
 ///
 /// See: <https://api.immich.app/models/QueueCommandDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueueCommandDTO {
     /// (required)
     pub command: QueueCommand,
     /// Force the command execution (if applicable)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub force: Option<bool>,
 }
 
@@ -518,7 +518,7 @@ impl<'de> ::serde::Deserialize<'de> for QueueName {
 /// | `queue_status` | [`QueueStatusLegacyDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/QueueResponseLegacyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueueResponseLegacyDTO {
     /// (required)
@@ -565,7 +565,7 @@ impl QueueResponseLegacyDTO {
 /// | `waiting` | `i64` | ✓ | Number of waiting jobs |
 ///
 /// See: <https://api.immich.app/models/QueueStatisticsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueueStatisticsDTO {
     /// Number of active jobs (required)
@@ -642,7 +642,7 @@ impl QueueStatisticsDTO {
 /// | `is_paused` | `bool` | ✓ | Whether the queue is paused |
 ///
 /// See: <https://api.immich.app/models/QueueStatusLegacyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueueStatusLegacyDTO {
     /// Whether the queue is currently active (has running jobs) (required)
@@ -699,7 +699,7 @@ impl QueueStatusLegacyDTO {
 /// | `workflow` | [`QueueResponseLegacyDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/QueuesResponseLegacyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueuesResponseLegacyDTO {
     /// (required)

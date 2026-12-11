@@ -16,7 +16,7 @@ pub use crate::sync::{SyncAckV1, SyncCompleteV1, SyncResetV1};
 /// | `state` | [`String`] | ✓ | State/Province name |
 ///
 /// See: <https://api.immich.app/models/MapReverseGeocodeResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MapReverseGeocodeResponseDTO {
     /// City name (required)

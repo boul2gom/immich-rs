@@ -16,17 +16,17 @@ pub use crate::id::{ActivityId, AlbumId, AssetId, UserId};
 /// | `type_` | [`ReactionType`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/ActivityCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ActivityCreateDTO {
     /// Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     #[serde(rename = "albumId")]
     pub album_id: AlbumId,
     /// Asset ID (if activity is for an asset) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "assetId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "assetId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub asset_id: Option<AssetId>,
     /// Comment text (required if type is comment)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub comment: Option<String>,
     /// (required)
     #[serde(rename = "type")]
@@ -95,7 +95,7 @@ impl ActivityCreateDTO {
 /// | `user` | [`UserResponseDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/ActivityResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ActivityResponseDTO {
     /// Asset ID (if activity is for an asset) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -193,7 +193,7 @@ impl ActivityResponseDTO {
 /// | `likes` | `i64` | ✓ | Number of likes |
 ///
 /// See: <https://api.immich.app/models/ActivityStatisticsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ActivityStatisticsResponseDTO {
     /// Number of comments (required)
@@ -567,7 +567,7 @@ impl<'de> ::serde::Deserialize<'de> for UserAvatarColor {
 /// | `profile_image_path` | [`String`] | ✓ | Profile image path |
 ///
 /// See: <https://api.immich.app/models/UserResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserResponseDTO {
     /// (required)

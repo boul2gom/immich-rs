@@ -16,7 +16,7 @@ pub use crate::id::{LibraryId, UserId};
 /// | `owner_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/CreateLibraryDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct CreateLibraryDTO {
     /// Exclusion patterns (max 128)
@@ -30,7 +30,7 @@ pub struct CreateLibraryDTO {
     #[serde(rename = "importPaths", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub import_paths: Vec<String>,
     /// Library name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
     /// Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     #[serde(rename = "ownerId")]
@@ -96,7 +96,7 @@ impl CreateLibraryDTO {
 /// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 ///
 /// See: <https://api.immich.app/models/LibraryResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LibraryResponseDTO {
     /// Number of assets (required)
@@ -224,7 +224,7 @@ impl LibraryResponseDTO {
 /// | `videos` | `i64` | ✓ | Number of videos |
 ///
 /// See: <https://api.immich.app/models/LibraryStatsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LibraryStatsResponseDTO {
     /// Number of photos (required)
@@ -284,7 +284,7 @@ impl LibraryStatsResponseDTO {
 /// | `name` | [`String`] |  | Library name |
 ///
 /// See: <https://api.immich.app/models/UpdateLibraryDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UpdateLibraryDTO {
     /// Exclusion patterns (max 128)
@@ -298,7 +298,7 @@ pub struct UpdateLibraryDTO {
     #[serde(rename = "importPaths", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub import_paths: Vec<String>,
     /// Library name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
 }
 
@@ -347,7 +347,7 @@ impl UpdateLibraryDTO {
 /// | `import_paths` | [`Vec<String>`](::std::vec::Vec) |  | Import paths to validate (max 128) |
 ///
 /// See: <https://api.immich.app/models/ValidateLibraryDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ValidateLibraryDTO {
     /// Exclusion patterns (max 128)
@@ -395,7 +395,7 @@ impl ValidateLibraryDTO {
 /// | `message` | [`String`] |  | Validation message |
 ///
 /// See: <https://api.immich.app/models/ValidateLibraryImportPathResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ValidateLibraryImportPathResponseDTO {
     /// Import path (required)
@@ -405,7 +405,7 @@ pub struct ValidateLibraryImportPathResponseDTO {
     #[serde(rename = "isValid")]
     pub is_valid: bool,
     /// Validation message
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub message: Option<String>,
 }
 
@@ -453,7 +453,7 @@ impl ValidateLibraryImportPathResponseDTO {
 /// | `import_paths` | [`Vec<ValidateLibraryImportPathResponseDTO>`](crate::libraries::ValidateLibraryImportPathResponseDTO) |  | Validation results for import paths |
 ///
 /// See: <https://api.immich.app/models/ValidateLibraryResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ValidateLibraryResponseDTO {
     /// Validation results for import paths

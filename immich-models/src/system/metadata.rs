@@ -11,7 +11,7 @@
 /// | `is_onboarded` | `bool` | ✓ | Is admin onboarded |
 ///
 /// See: <https://api.immich.app/models/AdminOnboardingUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminOnboardingUpdateDTO {
     /// Is admin onboarded (required)
@@ -42,7 +42,7 @@ impl AdminOnboardingUpdateDTO {
 /// | `last_update` | [`String`] | ✓ | Last update timestamp |
 ///
 /// See: <https://api.immich.app/models/ReverseGeocodingStateResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ReverseGeocodingStateResponseDTO {
     /// Last import file name (required)

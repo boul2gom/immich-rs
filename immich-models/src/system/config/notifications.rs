@@ -18,7 +18,7 @@
 /// | `year_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available year format options for storage template |
 ///
 /// See: <https://api.immich.app/models/SystemConfigTemplateStorageOptionDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ConfigTemplateStorageOptionDTO {
     /// Available day format options for storage template (required)

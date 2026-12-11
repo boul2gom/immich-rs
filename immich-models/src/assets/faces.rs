@@ -22,7 +22,7 @@ pub use crate::id::{AssetId, FaceId, PersonId, UserId};
 /// | `y` | `i64` | ✓ | Face bounding box Y coordinate |
 ///
 /// See: <https://api.immich.app/models/AssetFaceCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetFaceCreateDTO {
     /// Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -40,7 +40,7 @@ pub struct AssetFaceCreateDTO {
     #[serde(rename = "personId")]
     pub person_id: PersonId,
     /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "userId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<UserId>,
     /// Face bounding box width (required)
     pub width: i64,
@@ -145,7 +145,7 @@ impl AssetFaceCreateDTO {
 /// | `force` | `bool` | ✓ | Force delete even if person has other faces |
 ///
 /// See: <https://api.immich.app/models/AssetFaceDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetFaceDeleteDTO {
     /// Force delete even if person has other faces (required)
@@ -182,7 +182,7 @@ impl AssetFaceDeleteDTO {
 /// | `source_type` | [`SourceType`] |  |  |
 ///
 /// See: <https://api.immich.app/models/AssetFaceResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetFaceResponseDTO {
     /// Bounding box X1 coordinate (required)
@@ -207,7 +207,11 @@ pub struct AssetFaceResponseDTO {
     pub image_width: i64,
     /// (required)
     pub person: Option<PersonResponseDTO>,
-    #[serde(rename = "sourceType", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "sourceType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub source_type: Option<SourceType>,
 }
 
@@ -311,7 +315,7 @@ impl AssetFaceResponseDTO {
 /// | `id` | [`FaceId`](crate::id::FaceId) | ✓ | Face ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/FaceDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct FaceDTO {
     /// Face ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)

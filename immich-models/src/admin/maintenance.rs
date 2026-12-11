@@ -116,12 +116,16 @@ impl<'de> ::serde::Deserialize<'de> for IntegrityReport {
 /// | `next_cursor` | [`String`] |  |  |
 ///
 /// See: <https://api.immich.app/models/IntegrityReportResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct IntegrityReportResponseDTO {
     /// (required)
     pub items: Vec<IntegrityReportResponseItemsItem>,
-    #[serde(rename = "nextCursor", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "nextCursor",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub next_cursor: Option<String>,
 }
 
@@ -156,7 +160,7 @@ impl IntegrityReportResponseDTO {
 }
 
 /// `IntegrityReportResponseDtoItemsItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct IntegrityReportResponseItemsItem {
     /// Integrity report item id
@@ -207,7 +211,7 @@ impl IntegrityReportResponseItemsItem {
 /// | `untracked_file` | `i64` | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/IntegrityReportSummaryResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct IntegrityReportSummaryResponseDTO {
     /// (required)
@@ -368,7 +372,7 @@ impl<'de> ::serde::Deserialize<'de> for MaintenanceAction {
 /// | `username` | [`String`] | ✓ | Maintenance username |
 ///
 /// See: <https://api.immich.app/models/MaintenanceAuthDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MaintenanceAuthDTO {
     /// Maintenance username (required)
@@ -399,7 +403,7 @@ impl MaintenanceAuthDTO {
 /// | `storage` | [`Vec<MaintenanceDetectInstallStorageFolderDTO>`](crate::admin::maintenance::MaintenanceDetectInstallStorageFolderDTO) | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/MaintenanceDetectInstallResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MaintenanceDetectInstallResponseDTO {
     /// (required)
@@ -433,7 +437,7 @@ impl MaintenanceDetectInstallResponseDTO {
 /// | `writable` | `bool` | ✓ | Whether the folder is writable |
 ///
 /// See: <https://api.immich.app/models/MaintenanceDetectInstallStorageFolderDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MaintenanceDetectInstallStorageFolderDTO {
     /// Number of files in the folder (required)
@@ -491,11 +495,11 @@ impl MaintenanceDetectInstallStorageFolderDTO {
 /// | `token` | [`String`] |  | Maintenance token |
 ///
 /// See: <https://api.immich.app/models/MaintenanceLoginDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MaintenanceLoginDTO {
     /// Maintenance token
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub token: Option<String>,
 }
 
@@ -532,21 +536,25 @@ impl MaintenanceLoginDTO {
 /// | `task` | [`String`] |  |  |
 ///
 /// See: <https://api.immich.app/models/MaintenanceStatusResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MaintenanceStatusResponseDTO {
     /// (required)
     pub action: MaintenanceAction,
     /// (required)
     pub active: bool,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub error: Option<String>,
     /// FUTO Backups job ID
-    #[serde(rename = "futoBackupsJobId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "futoBackupsJobId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub futo_backups_job_id: Option<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub progress: Option<i64>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub task: Option<String>,
 }
 
@@ -636,7 +644,7 @@ impl MaintenanceStatusResponseDTO {
 /// | `rollback_snapshot_id` | [`String`] |  | Rollback snapshot ID |
 ///
 /// See: <https://api.immich.app/models/SetMaintenanceModeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SetMaintenanceModeDTO {
     /// (required)
@@ -644,18 +652,21 @@ pub struct SetMaintenanceModeDTO {
     /// Restore backup filename
     #[serde(
         rename = "restoreBackupFilename",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub restore_backup_filename: Option<String>,
     /// Rollback repository ID
     #[serde(
         rename = "rollbackRepositoryId",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub rollback_repository_id: Option<String>,
     /// Rollback snapshot ID
     #[serde(
         rename = "rollbackSnapshotId",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub rollback_snapshot_id: Option<String>,

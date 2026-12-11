@@ -16,11 +16,11 @@ pub use crate::common::{CqMode, TranscodeHwAccel};
 /// | `database` | [`AdminConfigDatabaseBackupDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigBackupsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigBackupsDTO {
     /// Whether the backups feature is enabled
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub beta: Option<bool>,
     /// (required)
     pub database: AdminConfigDatabaseBackupDTO,
@@ -61,7 +61,7 @@ impl AdminConfigBackupsDTO {
 /// | `model_name` | [`String`] | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigClipDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigClipDTO {
     /// Whether the task is enabled (required)
@@ -104,7 +104,7 @@ impl AdminConfigClipDTO {
 /// | `keep_last_amount` | `i64` | ✓ | Keep last amount |
 ///
 /// See: <https://api.immich.app/models/AdminConfigDatabaseBackupDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigDatabaseBackupDTO {
     /// Cron expression (required)
@@ -177,7 +177,7 @@ impl AdminConfigDatabaseBackupDTO {
 /// | `user` | [`AdminConfigUserDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigDTO {
     /// (required)
@@ -438,7 +438,7 @@ impl AdminConfigDTO {
 /// | `max_distance` | `f64` | ✓ | Maximum distance threshold for duplicate detection |
 ///
 /// See: <https://api.immich.app/models/AdminConfigDuplicateDetectionDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigDuplicateDetectionDTO {
     /// Whether the task is enabled (required)
@@ -497,7 +497,7 @@ impl AdminConfigDuplicateDetectionDTO {
 /// | `two_pass` | `bool` | ✓ | Two pass |
 ///
 /// See: <https://api.immich.app/models/AdminConfigFFmpegDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigFFmpegDTO {
     /// (required)
@@ -755,7 +755,7 @@ impl AdminConfigFFmpegDTO {
 /// | `video_codecs` | [`Vec<VideoCodec>`](crate::system::config::VideoCodec) | ✓ | Video codecs to use for real-time HLS transcoding |
 ///
 /// See: <https://api.immich.app/models/AdminConfigFFmpegRealtimeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigFFmpegRealtimeDTO {
     /// Enable real-time HLS transcoding (alpha) (required)
@@ -809,7 +809,7 @@ impl AdminConfigFFmpegRealtimeDTO {
 /// | `import` | `bool` | ✓ | Import |
 ///
 /// See: <https://api.immich.app/models/AdminConfigFacesDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigFacesDTO {
     /// Import (required)
@@ -842,7 +842,7 @@ impl AdminConfigFacesDTO {
 /// | `model_name` | [`String`] | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigFacialRecognitionDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigFacialRecognitionDTO {
     /// Whether the task is enabled (required)
@@ -922,7 +922,7 @@ impl AdminConfigFacialRecognitionDTO {
 /// | `quality` | `i64` | ✓ | Quality |
 ///
 /// See: <https://api.immich.app/models/AdminConfigGeneratedFullsizeImageDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigGeneratedFullsizeImageDTO {
     /// Enabled (required)
@@ -930,7 +930,7 @@ pub struct AdminConfigGeneratedFullsizeImageDTO {
     /// (required)
     pub format: ImageFormat,
     /// Progressive
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub progressive: Option<bool>,
     /// Quality (required)
     pub quality: ::std::num::NonZeroU64,
@@ -990,13 +990,13 @@ impl AdminConfigGeneratedFullsizeImageDTO {
 /// | `size` | `i64` | ✓ | Size |
 ///
 /// See: <https://api.immich.app/models/AdminConfigGeneratedImageDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigGeneratedImageDTO {
     /// (required)
     pub format: ImageFormat,
     /// Progressive
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub progressive: Option<bool>,
     /// Quality (required)
     pub quality: ::std::num::NonZeroU64,
@@ -1059,7 +1059,7 @@ impl AdminConfigGeneratedImageDTO {
 /// | `thumbnail` | [`AdminConfigGeneratedImageDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigImageDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigImageDTO {
     /// (required)
@@ -1135,7 +1135,7 @@ impl AdminConfigImageDTO {
 /// | `untracked_files` | [`AdminConfigIntegrityJobDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigIntegrityChecksDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigIntegrityChecksDTO {
     /// (required)
@@ -1194,7 +1194,7 @@ impl AdminConfigIntegrityChecksDTO {
 /// | `time_limit` | `i64` | ✓ | How long the integrity checksum job may run for |
 ///
 /// See: <https://api.immich.app/models/AdminConfigIntegrityChecksumJobDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigIntegrityChecksumJobDTO {
     /// Cron expression for when the integrity check should run (required)
@@ -1256,7 +1256,7 @@ impl AdminConfigIntegrityChecksumJobDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigIntegrityJobDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigIntegrityJobDTO {
     /// Cron expression for when the integrity check should run (required)
@@ -1311,7 +1311,7 @@ impl AdminConfigIntegrityJobDTO {
 /// | `workflow` | [`AdminConfigJobSettingsDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigJobDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigJobDTO {
     /// (required)
@@ -1491,7 +1491,7 @@ impl AdminConfigJobDTO {
 /// | `concurrency` | `i64` | ✓ | Concurrency |
 ///
 /// See: <https://api.immich.app/models/AdminConfigJobSettingsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigJobSettingsDTO {
     /// Concurrency (required)
@@ -1521,7 +1521,7 @@ impl AdminConfigJobSettingsDTO {
 /// | `watch` | [`AdminConfigLibraryWatchDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigLibraryDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigLibraryDTO {
     /// (required)
@@ -1559,7 +1559,7 @@ impl AdminConfigLibraryDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigLibraryScanDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigLibraryScanDTO {
     /// Cron expression (required)
@@ -1600,7 +1600,7 @@ impl AdminConfigLibraryScanDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigLibraryWatchDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigLibraryWatchDTO {
     /// Enabled (required)
@@ -1630,7 +1630,7 @@ impl AdminConfigLibraryWatchDTO {
 /// | `level` | [`LogLevel`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigLoggingDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigLoggingDTO {
     /// Enabled (required)
@@ -1669,7 +1669,7 @@ impl AdminConfigLoggingDTO {
 /// | `timeout` | `i64` | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMachineLearningAvailabilityChecksDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigMachineLearningAvailabilityChecksDTO {
     /// Enabled (required)
@@ -1724,7 +1724,7 @@ impl AdminConfigMachineLearningAvailabilityChecksDTO {
 /// | `urls` | [`Vec<String>`](::std::vec::Vec) | ✓ | ML service URLs |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMachineLearningDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigMachineLearningDTO {
     /// (required)
@@ -1822,7 +1822,7 @@ impl AdminConfigMachineLearningDTO {
 /// | `light_style` | [`String`] | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMapDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigMapDTO {
     /// Dark map style URL (required)
@@ -1873,7 +1873,7 @@ impl AdminConfigMapDTO {
 /// | `faces` | [`AdminConfigFacesDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMetadataDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigMetadataDTO {
     /// (required)
@@ -1903,7 +1903,7 @@ impl AdminConfigMetadataDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigNewVersionCheckDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigNewVersionCheckDTO {
     /// (required)
@@ -1945,7 +1945,7 @@ impl AdminConfigNewVersionCheckDTO {
 /// | `sync_quota_usage` | `bool` | ✓ | Sync quota usage |
 ///
 /// See: <https://api.immich.app/models/AdminConfigNightlyTasksDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigNightlyTasksDTO {
     /// Cluster new faces (required)
@@ -2034,7 +2034,7 @@ impl AdminConfigNightlyTasksDTO {
 /// | `smtp` | [`AdminConfigSmtpDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigNotificationsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigNotificationsDTO {
     /// (required)
@@ -2084,11 +2084,15 @@ impl AdminConfigNotificationsDTO {
 /// | `token_endpoint_auth_method` | [`OAuthTokenEndpointAuthMethod`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigOAuthDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigOAuthDTO {
     /// Account management URL
-    #[serde(rename = "accountManagementUrl", default)]
+    #[serde(
+        rename = "accountManagementUrl",
+        default,
+        skip_serializing_if = "::std::string::String::is_empty"
+    )]
     pub account_management_url: String,
     /// Allow insecure requests (required)
     #[serde(rename = "allowInsecureRequests")]
@@ -2353,7 +2357,7 @@ impl AdminConfigOAuthDTO {
 /// | `model_name` | [`String`] | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigOcrDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigOcrDTO {
     /// Whether the task is enabled (required)
@@ -2432,7 +2436,7 @@ impl AdminConfigOcrDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigPasskeyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigPasskeyDTO {
     /// Additional domains (required)
@@ -2488,7 +2492,7 @@ impl AdminConfigPasskeyDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigPasswordLoginDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigPasswordLoginDTO {
     /// Enabled (required)
@@ -2517,7 +2521,7 @@ impl AdminConfigPasswordLoginDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigReverseGeocodingDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigReverseGeocodingDTO {
     /// Enabled (required)
@@ -2548,7 +2552,7 @@ impl AdminConfigReverseGeocodingDTO {
 /// | `public_users` | `bool` | ✓ | Public users |
 ///
 /// See: <https://api.immich.app/models/AdminConfigServerDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigServerDTO {
     /// External domain (required)
@@ -2603,7 +2607,7 @@ impl AdminConfigServerDTO {
 /// | `transport` | [`AdminConfigSmtpTransportDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigSmtpDTO {
     /// Whether SMTP email notifications are enabled (required)
@@ -2672,7 +2676,7 @@ impl AdminConfigSmtpDTO {
 /// | `username` | [`String`] | ✓ | SMTP username |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpTransportDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigSmtpTransportDTO {
     /// SMTP server hostname (required)
@@ -2758,7 +2762,7 @@ impl AdminConfigSmtpTransportDTO {
 /// | `template` | [`String`] | ✓ | Template |
 ///
 /// See: <https://api.immich.app/models/AdminConfigStorageTemplateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigStorageTemplateDTO {
     /// Enabled (required)
@@ -2810,7 +2814,7 @@ impl AdminConfigStorageTemplateDTO {
 /// | `welcome_template` | [`String`] | ✓ | Welcome template |
 ///
 /// See: <https://api.immich.app/models/AdminConfigTemplateEmailsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigTemplateEmailsDTO {
     /// Album invite template (required)
@@ -2866,7 +2870,7 @@ impl AdminConfigTemplateEmailsDTO {
 /// | `email` | [`AdminConfigTemplateEmailsDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigTemplatesDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigTemplatesDTO {
     /// (required)
@@ -2895,7 +2899,7 @@ impl AdminConfigTemplatesDTO {
 /// | `custom_css` | [`String`] | ✓ | Custom CSS for theming |
 ///
 /// See: <https://api.immich.app/models/AdminConfigThemeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigThemeDTO {
     /// Custom CSS for theming (required)
@@ -2928,7 +2932,7 @@ impl AdminConfigThemeDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigTrashDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigTrashDTO {
     /// Days (required)
@@ -2965,7 +2969,7 @@ impl AdminConfigTrashDTO {
 /// | `delete_delay` | `i64` | ✓ | Delete delay |
 ///
 /// See: <https://api.immich.app/models/AdminConfigUserDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigUserDTO {
     /// Delete delay (required)
@@ -3199,13 +3203,13 @@ impl<'de> ::serde::Deserialize<'de> for Colorspace {
 /// HLS video resolution
 ///
 /// See: <https://api.immich.app/models/HlsVideoResolution>
-#[derive(::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct HlsVideoResolution(pub i64);
 
 impl ::std::ops::Deref for HlsVideoResolution {
     type Target = i64;
-    fn deref(&self) -> &i64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -3224,6 +3228,22 @@ impl TryFrom<i64> for HlsVideoResolution {
         } else {
             Err(format!("invalid value for {}: {}", "HlsVideoResolution", value).into())
         }
+    }
+}
+
+impl ::std::fmt::Display for HlsVideoResolution {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::str::FromStr for HlsVideoResolution {
+    type Err = crate::common::error::ConversionError;
+    fn from_str(value: &str) -> Result<Self, crate::common::error::ConversionError> {
+        value
+            .parse::<i64>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 
@@ -3569,7 +3589,7 @@ impl<'de> ::serde::Deserialize<'de> for OAuthTokenEndpointAuthMethod {
 /// | `server` | [`PublicConfigServerDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/PublicConfigDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigDTO {
     /// (required)
@@ -3653,7 +3673,7 @@ impl PublicConfigDTO {
 /// | `realtime` | [`PublicConfigFFmpegRealtimeDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/PublicConfigFFmpegDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigFFmpegDTO {
     /// (required)
@@ -3682,7 +3702,7 @@ impl PublicConfigFFmpegDTO {
 /// | `enabled` | `bool` | ✓ | Enable real-time HLS transcoding (alpha) |
 ///
 /// See: <https://api.immich.app/models/PublicConfigFFmpegRealtimeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigFFmpegRealtimeDTO {
     /// Enable real-time HLS transcoding (alpha) (required)
@@ -3713,7 +3733,7 @@ impl PublicConfigFFmpegRealtimeDTO {
 /// | `light_style` | [`String`] | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/PublicConfigMapDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigMapDTO {
     /// Dark map style URL (required)
@@ -3766,7 +3786,7 @@ impl PublicConfigMapDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/PublicConfigOAuthDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigOAuthDTO {
     /// Auto launch (required)
@@ -3817,7 +3837,7 @@ impl PublicConfigOAuthDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/PublicConfigPasskeyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigPasskeyDTO {
     /// Enabled (required)
@@ -3846,7 +3866,7 @@ impl PublicConfigPasskeyDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/PublicConfigPasswordLoginDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigPasswordLoginDTO {
     /// Enabled (required)
@@ -3875,7 +3895,7 @@ impl PublicConfigPasswordLoginDTO {
 /// | `login_page_message` | [`String`] | ✓ | Login page message |
 ///
 /// See: <https://api.immich.app/models/PublicConfigServerDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PublicConfigServerDTO {
     /// Login page message (required)
@@ -4227,7 +4247,7 @@ impl<'de> ::serde::Deserialize<'de> for TranscodePolicy {
 /// | `enabled` | `bool` | ✓ | Whether the task is enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigClipDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigClipDTO {
     /// Whether the task is enabled (required)
@@ -4267,7 +4287,7 @@ impl UserConfigClipDTO {
 /// | `user` | [`UserConfigUserDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/UserConfigDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigDTO {
     /// (required)
@@ -4413,7 +4433,7 @@ impl UserConfigDTO {
 /// | `enabled` | `bool` | ✓ | Whether the task is enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigDuplicateDetectionDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigDuplicateDetectionDTO {
     /// Whether the task is enabled (required)
@@ -4442,7 +4462,7 @@ impl UserConfigDuplicateDetectionDTO {
 /// | `realtime` | [`UserConfigFFmpegRealtimeDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/UserConfigFFmpegDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigFFmpegDTO {
     /// (required)
@@ -4473,7 +4493,7 @@ impl UserConfigFFmpegDTO {
 /// | `video_codecs` | [`Vec<VideoCodec>`](crate::system::config::VideoCodec) | ✓ | Video codecs to use for real-time HLS transcoding |
 ///
 /// See: <https://api.immich.app/models/UserConfigFFmpegRealtimeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigFFmpegRealtimeDTO {
     /// Enable real-time HLS transcoding (alpha) (required)
@@ -4528,7 +4548,7 @@ impl UserConfigFFmpegRealtimeDTO {
 /// | `min_faces` | `i64` | ✓ | Minimum number of faces required for recognition |
 ///
 /// See: <https://api.immich.app/models/UserConfigFacialRecognitionDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigFacialRecognitionDTO {
     /// Whether the task is enabled (required)
@@ -4566,7 +4586,7 @@ impl UserConfigFacialRecognitionDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigGeneratedFullsizeImageDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigGeneratedFullsizeImageDTO {
     /// Enabled (required)
@@ -4595,7 +4615,7 @@ impl UserConfigGeneratedFullsizeImageDTO {
 /// | `size` | `i64` | ✓ | Size |
 ///
 /// See: <https://api.immich.app/models/UserConfigGeneratedImageDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigGeneratedImageDTO {
     /// Size (required)
@@ -4626,7 +4646,7 @@ impl UserConfigGeneratedImageDTO {
 /// | `thumbnail` | [`UserConfigGeneratedImageDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/UserConfigImageDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigImageDTO {
     /// (required)
@@ -4683,7 +4703,7 @@ impl UserConfigImageDTO {
 /// | `ocr` | [`UserConfigOcrDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/UserConfigMachineLearningDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigMachineLearningDTO {
     /// (required)
@@ -4760,7 +4780,7 @@ impl UserConfigMachineLearningDTO {
 /// | `light_style` | [`String`] | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/UserConfigMapDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigMapDTO {
     /// Dark map style URL (required)
@@ -4811,7 +4831,7 @@ impl UserConfigMapDTO {
 /// | `smtp` | [`UserConfigSmtpDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/UserConfigNotificationsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigNotificationsDTO {
     /// (required)
@@ -4843,11 +4863,15 @@ impl UserConfigNotificationsDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigOAuthDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigOAuthDTO {
     /// Account management URL
-    #[serde(rename = "accountManagementUrl", default)]
+    #[serde(
+        rename = "accountManagementUrl",
+        default,
+        skip_serializing_if = "::std::string::String::is_empty"
+    )]
     pub account_management_url: String,
     /// Auto launch (required)
     #[serde(rename = "autoLaunch")]
@@ -4904,7 +4928,7 @@ impl UserConfigOAuthDTO {
 /// | `enabled` | `bool` | ✓ | Whether the task is enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigOcrDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigOcrDTO {
     /// Whether the task is enabled (required)
@@ -4933,7 +4957,7 @@ impl UserConfigOcrDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigPasskeyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigPasskeyDTO {
     /// Enabled (required)
@@ -4962,7 +4986,7 @@ impl UserConfigPasskeyDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigPasswordLoginDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigPasswordLoginDTO {
     /// Enabled (required)
@@ -4991,7 +5015,7 @@ impl UserConfigPasswordLoginDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigReverseGeocodingDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigReverseGeocodingDTO {
     /// Enabled (required)
@@ -5022,7 +5046,7 @@ impl UserConfigReverseGeocodingDTO {
 /// | `public_users` | `bool` | ✓ | Public users |
 ///
 /// See: <https://api.immich.app/models/UserConfigServerDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigServerDTO {
     /// External domain (required)
@@ -5074,7 +5098,7 @@ impl UserConfigServerDTO {
 /// | `enabled` | `bool` | ✓ | Whether SMTP email notifications are enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigSmtpDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigSmtpDTO {
     /// Whether SMTP email notifications are enabled (required)
@@ -5104,7 +5128,7 @@ impl UserConfigSmtpDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigTrashDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigTrashDTO {
     /// Days (required)
@@ -5141,7 +5165,7 @@ impl UserConfigTrashDTO {
 /// | `delete_delay` | `i64` | ✓ | Delete delay |
 ///
 /// See: <https://api.immich.app/models/UserConfigUserDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigUserDTO {
     /// Delete delay (required)

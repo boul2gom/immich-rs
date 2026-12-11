@@ -15,7 +15,7 @@ pub use crate::id::{AssetId, PersonId, UserId};
 /// | `data` | [`Vec<AssetFaceUpdateItem>`](crate::people::AssetFaceUpdateItem) | ✓ | Face update items |
 ///
 /// See: <https://api.immich.app/models/AssetFaceUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetFaceUpdateDTO {
     /// Face update items (required)
@@ -48,7 +48,7 @@ impl AssetFaceUpdateDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) |  | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AssetFaceUpdateItem>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetFaceUpdateItem {
     /// Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -58,7 +58,7 @@ pub struct AssetFaceUpdateItem {
     #[serde(rename = "personId")]
     pub person_id: PersonId,
     /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "userId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<UserId>,
 }
 
@@ -106,7 +106,7 @@ impl AssetFaceUpdateItem {
 /// | `ids` | [`Vec<PersonId>`](crate::id::PersonId) | ✓ | Person IDs to merge |
 ///
 /// See: <https://api.immich.app/models/MergePersonDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MergePersonDTO {
     /// Person IDs to merge (required)
@@ -138,12 +138,12 @@ impl MergePersonDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) |  |  |
 ///
 /// See: <https://api.immich.app/models/PeopleDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PeopleDeleteDTO {
     /// IDs to process (required)
     pub ids: Vec<PersonId>,
-    #[serde(rename = "userId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<String>,
 }
 
@@ -187,11 +187,15 @@ impl PeopleDeleteDTO {
 /// | `total` | `i64` | ✓ | Total number of people |
 ///
 /// See: <https://api.immich.app/models/PeopleResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PeopleResponseDTO {
     /// Whether there are more pages
-    #[serde(rename = "hasNextPage", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "hasNextPage",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub has_next_page: Option<bool>,
     /// Number of hidden people (required)
     pub hidden: i64,
@@ -252,7 +256,7 @@ impl PeopleResponseDTO {
 /// | `people` | [`Vec<PeopleUpdateItem>`](crate::people::PeopleUpdateItem) | ✓ | People to update |
 ///
 /// See: <https://api.immich.app/models/PeopleUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PeopleUpdateDTO {
     /// People to update (required)
@@ -290,7 +294,7 @@ impl PeopleUpdateDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) |  | Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
 ///
 /// See: <https://api.immich.app/models/PeopleUpdateItem>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PeopleUpdateItem {
     /// Person date of birth
@@ -302,22 +306,27 @@ pub struct PeopleUpdateItem {
     /// Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(
         rename = "featureFaceAssetId",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub feature_face_asset_id: Option<AssetId>,
     /// Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: PersonId,
     /// Mark as favorite
-    #[serde(rename = "isFavorite", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isFavorite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_favorite: Option<bool>,
     /// Person visibility (hidden)
-    #[serde(rename = "isHidden", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "isHidden", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_hidden: Option<bool>,
     /// Person name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
     /// Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$`)
-    #[serde(rename = "userId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<UserId>,
 }
 
@@ -439,7 +448,7 @@ impl PeopleUpdateItem {
 /// | `type_` | [`PeopleUsersUpsertType`] |  |  |
 ///
 /// See: <https://api.immich.app/models/PeopleUsersUpsertDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PeopleUsersUpsertDTO {
     /// Person IDs, required when type is omitted
@@ -450,7 +459,7 @@ pub struct PeopleUsersUpsertDTO {
     /// User IDs that should be given access to the person (required)
     #[serde(rename = "sharedWithIds")]
     pub shared_with_ids: Vec<UserId>,
-    #[serde(rename = "type", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "type", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub type_: Option<PeopleUsersUpsertType>,
 }
 
@@ -605,7 +614,7 @@ impl<'de> ::serde::Deserialize<'de> for PeopleUsersUpsertType {
 /// | `name` | [`String`] |  | Person name |
 ///
 /// See: <https://api.immich.app/models/PersonCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonCreateDTO {
     /// Person date of birth
@@ -615,13 +624,17 @@ pub struct PersonCreateDTO {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub color: Option<String>,
     /// Mark as favorite
-    #[serde(rename = "isFavorite", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isFavorite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_favorite: Option<bool>,
     /// Person visibility (hidden)
-    #[serde(rename = "isHidden", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "isHidden", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_hidden: Option<bool>,
     /// Person name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
 }
 
@@ -707,10 +720,10 @@ impl PersonCreateDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) |  |  |
 ///
 /// See: <https://api.immich.app/models/PersonDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonDeleteDTO {
-    #[serde(rename = "userId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<String>,
 }
 
@@ -742,7 +755,7 @@ impl PersonDeleteDTO {
 /// | `assets` | `i64` | ✓ | Number of assets |
 ///
 /// See: <https://api.immich.app/models/PersonStatisticsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonStatisticsResponseDTO {
     /// Number of assets (required)
@@ -777,7 +790,7 @@ impl PersonStatisticsResponseDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) |  | Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
 ///
 /// See: <https://api.immich.app/models/PersonUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonUpdateDTO {
     /// Person date of birth
@@ -789,20 +802,25 @@ pub struct PersonUpdateDTO {
     /// Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(
         rename = "featureFaceAssetId",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub feature_face_asset_id: Option<AssetId>,
     /// Mark as favorite
-    #[serde(rename = "isFavorite", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isFavorite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_favorite: Option<bool>,
     /// Person visibility (hidden)
-    #[serde(rename = "isHidden", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "isHidden", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_hidden: Option<bool>,
     /// Person name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
     /// Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$`)
-    #[serde(rename = "userId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<UserId>,
 }
 
@@ -910,13 +928,13 @@ impl PersonUpdateDTO {
 /// `PersonUsersDeleteDTO`
 ///
 /// See: <https://api.immich.app/models/PersonUsersDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct PersonUsersDeleteDTO(pub Vec<PersonUsersDeleteItem>);
 
 impl ::std::ops::Deref for PersonUsersDeleteDTO {
     type Target = Vec<PersonUsersDeleteItem>;
-    fn deref(&self) -> &Vec<PersonUsersDeleteItem> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -928,14 +946,18 @@ impl From<Vec<PersonUsersDeleteItem>> for PersonUsersDeleteDTO {
 }
 
 /// `PersonUsersDeleteDtoItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonUsersDeleteItem {
     /// Person ID
     #[serde(rename = "personId")]
     pub person_id: PersonId,
     /// User ID of the user that gave access to the person
-    #[serde(rename = "sharedById", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "sharedById",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub shared_by_id: Option<UserId>,
     /// User ID of the user that was given access to the person
     #[serde(rename = "sharedWithId")]
@@ -982,13 +1004,13 @@ impl PersonUsersDeleteItem {
 /// `PersonUsersResponseDTO`
 ///
 /// See: <https://api.immich.app/models/PersonUsersResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct PersonUsersResponseDTO(pub Vec<PersonUsersResponseItem>);
 
 impl ::std::ops::Deref for PersonUsersResponseDTO {
     type Target = Vec<PersonUsersResponseItem>;
-    fn deref(&self) -> &Vec<PersonUsersResponseItem> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1000,7 +1022,7 @@ impl From<Vec<PersonUsersResponseItem>> for PersonUsersResponseDTO {
 }
 
 /// `PersonUsersResponseDtoItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonUsersResponseItem {
     /// Person ID
