@@ -77,6 +77,8 @@ fn rewrite_uuid_to_typed_id(ty: &mut syn::Type, id_name: &str) {
 #[allow(clippy::too_many_lines)]
 pub fn transform_forward_compatible_enums(file: &mut syn::File) {
     let mut unit_enum_impls: HashMap<String, Vec<syn::Item>> = HashMap::new();
+    let mut non_copy_types: HashSet<String> = HashSet::new();
+    let mut non_ord_hash_types: HashSet<String> = HashSet::new();
 
     for item in &mut file.items {
         let syn::Item::Enum(e) = item else {
@@ -91,6 +93,7 @@ pub fn transform_forward_compatible_enums(file: &mut syn::File) {
         if is_unit {
             let enum_ident = e.ident.clone();
             let enum_name = enum_ident.to_string();
+            non_copy_types.insert(enum_name.clone());
 
             let mut variant_pairs: Vec<(syn::Ident, String)> = Vec::with_capacity(e.variants.len());
             for variant in &mut e.variants {
@@ -224,6 +227,7 @@ pub fn transform_forward_compatible_enums(file: &mut syn::File) {
             ];
             unit_enum_impls.insert(enum_name, generated_impls);
         } else if has_serde_untagged(&e.attrs) {
+            let enum_name = e.ident.to_string();
             let has_unknown_variant = e.variants.iter().any(|v| v.ident == "Unknown");
             let fallback_ident = syn::Ident::new(
                 if has_unknown_variant { "UnknownValue" } else { "Unknown" },
@@ -236,6 +240,26 @@ pub fn transform_forward_compatible_enums(file: &mut syn::File) {
                 };
                 e.variants.push(unknown_variant);
             }
+            non_copy_types.insert(enum_name.clone());
+            non_ord_hash_types.insert(enum_name);
+        }
+    }
+
+    // Propagate non-Copy and non-Ord/Hash constraints transitively to enclosing structs, enums, and type aliases
+    propagate_type_references(&file.items, &mut non_ord_hash_types);
+    propagate_type_references(&file.items, &mut non_copy_types);
+
+    for item in &mut file.items {
+        let (name, attrs) = match item {
+            syn::Item::Struct(s) => (s.ident.to_string(), &mut s.attrs),
+            syn::Item::Enum(e) => (e.ident.to_string(), &mut e.attrs),
+            _ => continue,
+        };
+        if non_ord_hash_types.contains(&name) {
+            // `serde_json::Value` implements `Eq`, so only `Copy`, `Hash`, `Ord`, and `PartialOrd` must be removed.
+            remove_derives(attrs, &["Copy", "Hash", "Ord", "PartialOrd"]);
+        } else if non_copy_types.contains(&name) {
+            remove_derives(attrs, &["Copy"]);
         }
     }
 
@@ -278,6 +302,13 @@ fn has_serde_untagged(attrs: &[syn::Attribute]) -> bool {
         let _ = a.parse_nested_meta(|meta| {
             if meta.path.is_ident("untagged") {
                 found = true;
+            } else if meta.input.peek(syn::Token![=]) {
+                let value = meta.value()?;
+                let _: syn::Expr = value.parse()?;
+            } else if meta.input.peek(syn::token::Paren) {
+                let content;
+                syn::parenthesized!(content in meta.input);
+                let _: proc_macro2::TokenStream = content.parse()?;
             }
             Ok(())
         });
@@ -287,6 +318,105 @@ fn has_serde_untagged(attrs: &[syn::Attribute]) -> bool {
 
 fn get_variant_serde_rename(variant: &syn::Variant) -> Option<String> {
     extract_serde_rename_from_attrs(&variant.attrs)
+}
+
+fn propagate_type_references(items: &[syn::Item], excluded: &mut HashSet<String>) {
+    loop {
+        let mut changed = false;
+        for item in items {
+            let (name, references_excluded) = match item {
+                syn::Item::Struct(s) => (
+                    s.ident.to_string(),
+                    s.fields.iter().any(|f| type_references_any(&f.ty, excluded)),
+                ),
+                syn::Item::Enum(e) => (
+                    e.ident.to_string(),
+                    e.variants
+                        .iter()
+                        .any(|v| v.fields.iter().any(|f| type_references_any(&f.ty, excluded))),
+                ),
+                syn::Item::Type(t) => (t.ident.to_string(), type_references_any(&t.ty, excluded)),
+                _ => continue,
+            };
+            if references_excluded && excluded.insert(name) {
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+}
+
+fn type_references_any(ty: &syn::Type, names: &HashSet<String>) -> bool {
+    match ty {
+        syn::Type::Path(tp) => {
+            if tp.qself.as_ref().is_some_and(|q| type_references_any(&q.ty, names)) {
+                return true;
+            }
+            if tp.path.leading_colon.is_none()
+                && tp.path.segments.len() == 1
+                && tp
+                    .path
+                    .segments
+                    .first()
+                    .is_some_and(|seg| names.contains(&seg.ident.to_string()))
+            {
+                return true;
+            }
+            tp.path.segments.iter().any(|seg| {
+                if let syn::PathArguments::AngleBracketed(args) = &seg.arguments {
+                    args.args.iter().any(|arg| match arg {
+                        syn::GenericArgument::Type(inner) => type_references_any(inner, names),
+                        syn::GenericArgument::AssocType(assoc) => type_references_any(&assoc.ty, names),
+                        _ => false,
+                    })
+                } else {
+                    false
+                }
+            })
+        }
+        syn::Type::Tuple(t) => t.elems.iter().any(|elem| type_references_any(elem, names)),
+        syn::Type::Array(a) => type_references_any(&a.elem, names),
+        syn::Type::Slice(s) => type_references_any(&s.elem, names),
+        syn::Type::Reference(r) => type_references_any(&r.elem, names),
+        syn::Type::Paren(p) => type_references_any(&p.elem, names),
+        syn::Type::Group(g) => type_references_any(&g.elem, names),
+        _ => false,
+    }
+}
+
+fn remove_derives(attrs: &mut Vec<syn::Attribute>, to_remove: &[&str]) {
+    attrs.retain_mut(|attr| {
+        if !attr.path().is_ident("derive") {
+            return true;
+        }
+        let syn::Meta::List(ref list) = attr.meta else {
+            return true;
+        };
+        let Ok(paths) =
+            list.parse_args_with(syn::punctuated::Punctuated::<syn::Path, syn::Token![,]>::parse_terminated)
+        else {
+            return true;
+        };
+        let original_len = paths.len();
+        let kept: syn::punctuated::Punctuated<syn::Path, syn::Token![,]> = paths
+            .into_iter()
+            .filter(|p| {
+                !p.segments
+                    .last()
+                    .is_some_and(|seg| to_remove.iter().any(|&rm| seg.ident == rm))
+            })
+            .collect();
+        if kept.is_empty() {
+            return false;
+        }
+        if kept.len() == original_len {
+            return true;
+        }
+        *attr = syn::parse_quote!(#[derive(#kept)]);
+        true
+    });
 }
 
 /// Adds `PartialEq` (and `Eq` whenever all fields transitively support `Eq`), `#[non_exhaustive]`
@@ -640,6 +770,34 @@ pub fn has_skip_serializing_if(field: &syn::Field) -> bool {
     })
 }
 
+fn is_default_call(expr: &syn::Expr) -> bool {
+    let syn::Expr::Call(call) = expr else {
+        return false;
+    };
+    if !call.args.is_empty() {
+        return false;
+    }
+    let syn::Expr::Path(ep) = &*call.func else {
+        return false;
+    };
+    if ep.qself.is_some() {
+        return false;
+    }
+    let mut segs = ep.path.segments.iter();
+    match (ep.path.leading_colon.is_some(), ep.path.segments.len()) {
+        (false, 2) => {
+            segs.next().is_some_and(|s| s.ident == "Default") && segs.next().is_some_and(|s| s.ident == "default")
+        }
+        (_, 4) => {
+            segs.next().is_some_and(|s| s.ident == "std")
+                && segs.next().is_some_and(|s| s.ident == "default")
+                && segs.next().is_some_and(|s| s.ident == "Default")
+                && segs.next().is_some_and(|s| s.ident == "default")
+        }
+        _ => false,
+    }
+}
+
 /// Promotes trivial `typify`-generated `impl Default` blocks (where all fields are
 /// `Default::default()`) to `#[derive(Default)]`, and replaces remaining `Default::default()`
 /// field initializers with `None`, `Vec::new()`, or `<FieldType>::default()`.
@@ -675,10 +833,7 @@ pub fn transform_fix_default_impls(file: &mut syn::File) {
                     if func.block.stmts.len() == 1
                         && let syn::Stmt::Expr(syn::Expr::Struct(expr_struct), None) = &func.block.stmts[0]
                         && expr_struct.rest.is_none()
-                        && expr_struct
-                            .fields
-                            .iter()
-                            .all(|fv| fv.expr.to_token_stream().to_string().replace(' ', "") == "Default::default()")
+                        && expr_struct.fields.iter().all(|fv| is_default_call(&fv.expr))
                     {
                         derivable_structs.insert(s_name);
                         return false;
@@ -687,18 +842,16 @@ pub fn transform_fix_default_impls(file: &mut syn::File) {
                     for stmt in &mut func.block.stmts {
                         if let syn::Stmt::Expr(syn::Expr::Struct(expr_struct), _) = stmt {
                             for fv in &mut expr_struct.fields {
-                                if let syn::Member::Named(f_ident) = &fv.member {
-                                    let expr_str = fv.expr.to_token_stream().to_string();
-                                    if expr_str.replace(' ', "") == "Default::default()"
-                                        && let Some(f_ty) = struct_fields.get(&(s_name.clone(), f_ident.to_string()))
-                                    {
-                                        if is_option_type(f_ty) {
-                                            fv.expr = syn::parse_quote!(None);
-                                        } else if is_vec_type(f_ty) {
-                                            fv.expr = syn::parse_quote!(Vec::new());
-                                        } else {
-                                            fv.expr = syn::parse_quote!(<#f_ty>::default());
-                                        }
+                                if let syn::Member::Named(f_ident) = &fv.member
+                                    && is_default_call(&fv.expr)
+                                    && let Some(f_ty) = struct_fields.get(&(s_name.clone(), f_ident.to_string()))
+                                {
+                                    if is_option_type(f_ty) {
+                                        fv.expr = syn::parse_quote!(None);
+                                    } else if is_vec_type(f_ty) {
+                                        fv.expr = syn::parse_quote!(Vec::new());
+                                    } else {
+                                        fv.expr = syn::parse_quote!(<#f_ty>::default());
                                     }
                                 }
                             }
@@ -1426,6 +1579,7 @@ impl syn::visit_mut::VisitMut for PathCleaner {
                 || (seg1 == "result" && seg2 == "Result")
                 || (seg1 == "convert" && seg2 == "TryFrom")
                 || (seg1 == "convert" && seg2 == "From")
+                || (seg1 == "default" && seg2 == "Default")
                 || (seg1 == "primitive")
             {
                 let mut new_segments = syn::punctuated::Punctuated::new();

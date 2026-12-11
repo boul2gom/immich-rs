@@ -15,7 +15,7 @@ pub use crate::id::UserId;
 /// | `license_key` | [`String`] | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
 ///
 /// See: <https://api.immich.app/models/LicenseKeyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LicenseKeyDTO {
     /// Activation key (required)
@@ -53,13 +53,13 @@ impl LicenseKeyDTO {
 /// `LicenseResponseDTO`
 ///
 /// See: <https://api.immich.app/models/LicenseResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct LicenseResponseDTO(pub UserLicense);
 
 impl ::std::ops::Deref for LicenseResponseDTO {
     type Target = UserLicense;
-    fn deref(&self) -> &UserLicense {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -81,7 +81,7 @@ impl From<UserLicense> for LicenseResponseDTO {
 /// | `type_` | [`ReleaseType`] | ✓ | Release type |
 ///
 /// See: <https://api.immich.app/models/ReleaseEventV1>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ReleaseEventV1 {
     /// When the server last checked for a latest version. As an ISO timestamp (required)
@@ -304,74 +304,102 @@ impl<'de> ::serde::Deserialize<'de> for ReleaseType {
 /// | `version_url` | [`String`] | ✓ | URL to version information |
 ///
 /// See: <https://api.immich.app/models/ServerAboutResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerAboutResponseDTO {
     /// Build identifier
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub build: Option<String>,
     /// Build image name
-    #[serde(rename = "buildImage", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "buildImage",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub build_image: Option<String>,
     /// Build image URL
-    #[serde(rename = "buildImageUrl", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "buildImageUrl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub build_image_url: Option<String>,
     /// Build URL
-    #[serde(rename = "buildUrl", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "buildUrl", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub build_url: Option<String>,
     /// `ExifTool` version
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub exiftool: Option<String>,
     /// `FFmpeg` version
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ffmpeg: Option<String>,
     /// `ImageMagick` version
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub imagemagick: Option<String>,
     /// libvips version
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub libvips: Option<String>,
     /// Whether the server is licensed (required)
     pub licensed: bool,
     /// Node.js version
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub nodejs: Option<String>,
     /// Repository name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub repository: Option<String>,
     /// Repository URL
-    #[serde(rename = "repositoryUrl", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "repositoryUrl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub repository_url: Option<String>,
     /// Source commit hash
-    #[serde(rename = "sourceCommit", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "sourceCommit",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub source_commit: Option<String>,
     /// Source reference (branch/tag)
-    #[serde(rename = "sourceRef", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "sourceRef",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub source_ref: Option<String>,
     /// Source URL
-    #[serde(rename = "sourceUrl", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "sourceUrl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub source_url: Option<String>,
     /// Third-party bug/feature URL
     #[serde(
         rename = "thirdPartyBugFeatureUrl",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub third_party_bug_feature_url: Option<String>,
     /// Third-party documentation URL
     #[serde(
         rename = "thirdPartyDocumentationUrl",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub third_party_documentation_url: Option<String>,
     /// Third-party source URL
     #[serde(
         rename = "thirdPartySourceUrl",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub third_party_source_url: Option<String>,
     /// Third-party support URL
     #[serde(
         rename = "thirdPartySupportUrl",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub third_party_support_url: Option<String>,
@@ -657,7 +685,7 @@ impl ServerAboutResponseDTO {
 /// | `x86_64` | [`String`] | ✓ | APK download link for `x86_64` architecture |
 ///
 /// See: <https://api.immich.app/models/ServerApkLinksDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerApkLinksDTO {
     /// APK download link for ARM64 v8a architecture (required)
@@ -732,7 +760,7 @@ impl ServerApkLinksDTO {
 /// | `user_delete_delay` | `i64` | ✓ | Delay in days before deleted users are permanently removed |
 ///
 /// See: <https://api.immich.app/models/ServerConfigDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerConfigDTO {
     /// External domain URL (required)
@@ -760,7 +788,11 @@ pub struct ServerConfigDTO {
     #[serde(rename = "minFaces")]
     pub min_faces: i64,
     /// `OAuth` account management URL
-    #[serde(rename = "oauthAccountManagementUrl", default)]
+    #[serde(
+        rename = "oauthAccountManagementUrl",
+        default,
+        skip_serializing_if = "::std::string::String::is_empty"
+    )]
     pub oauth_account_management_url: String,
     /// `OAuth` button text (required)
     #[serde(rename = "oauthButtonText")]
@@ -893,13 +925,13 @@ impl ServerConfigDTO {
 /// Server feature level
 ///
 /// See: <https://api.immich.app/models/ServerFeatureLevel>
-#[derive(::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct ServerFeatureLevel(pub i64);
 
 impl ::std::ops::Deref for ServerFeatureLevel {
     type Target = i64;
-    fn deref(&self) -> &i64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -918,6 +950,22 @@ impl TryFrom<i64> for ServerFeatureLevel {
         } else {
             Err(format!("invalid value for {}: {}", "ServerFeatureLevel", value).into())
         }
+    }
+}
+
+impl ::std::fmt::Display for ServerFeatureLevel {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::str::FromStr for ServerFeatureLevel {
+    type Err = crate::common::error::ConversionError;
+    fn from_str(value: &str) -> Result<Self, crate::common::error::ConversionError> {
+        value
+            .parse::<i64>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 
@@ -954,7 +1002,7 @@ impl<'de> ::serde::Deserialize<'de> for ServerFeatureLevel {
 /// | `trash` | `bool` | ✓ | Whether trash feature is enabled |
 ///
 /// See: <https://api.immich.app/models/ServerFeaturesDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerFeaturesDTO {
     /// Whether the backups feature is enabled (required)
@@ -1158,7 +1206,7 @@ impl ServerFeaturesDTO {
 /// | `video` | [`Vec<String>`](::std::vec::Vec) | ✓ | Supported video MIME types |
 ///
 /// See: <https://api.immich.app/models/ServerMediaTypesResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerMediaTypesResponseDTO {
     /// Supported image MIME types (required)
@@ -1211,7 +1259,7 @@ impl ServerMediaTypesResponseDTO {
 /// | `res` | [`String`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/ServerPingResponse>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerPingResponse {
     /// (required)
@@ -1245,7 +1293,7 @@ impl ServerPingResponse {
 /// | `videos` | `i64` | ✓ | Total number of videos |
 ///
 /// See: <https://api.immich.app/models/ServerStatsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerStatsResponseDTO {
     /// Total number of photos (required)
@@ -1337,7 +1385,7 @@ impl ServerStatsResponseDTO {
 /// | `disk_use_raw` | `i64` | ✓ | Used disk space in bytes |
 ///
 /// See: <https://api.immich.app/models/ServerStorageResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerStorageResponseDTO {
     /// Available disk space (human-readable format) (required)
@@ -1439,7 +1487,7 @@ impl ServerStorageResponseDTO {
 /// | `version` | [`String`] | ✓ | Version string |
 ///
 /// See: <https://api.immich.app/models/ServerVersionHistoryResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerVersionHistoryResponseDTO {
     /// When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
@@ -1497,7 +1545,7 @@ impl ServerVersionHistoryResponseDTO {
 /// | `prerelease` | `i64` | ✓ | Pre-release version number |
 ///
 /// See: <https://api.immich.app/models/ServerVersionResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerVersionResponseDTO {
     /// Highest feature level supported by the server, which increments independently of the release version (required)
@@ -1578,7 +1626,7 @@ impl ServerVersionResponseDTO {
 /// | `videos` | `i64` | ✓ | Number of videos |
 ///
 /// See: <https://api.immich.app/models/UsageByUserDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UsageByUserDTO {
     /// Number of photos (required)
@@ -1692,7 +1740,7 @@ impl UsageByUserDTO {
 /// | `release_version` | [`String`] | ✓ | Release version |
 ///
 /// See: <https://api.immich.app/models/VersionCheckStateResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct VersionCheckStateResponseDTO {
     /// Last check timestamp (required)

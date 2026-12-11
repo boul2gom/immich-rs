@@ -14,7 +14,7 @@ pub use crate::id::UserId;
 /// | `shared_with_id` | [`UserId`](crate::id::UserId) | ✓ | User ID to share with (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/PartnerCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PartnerCreateDTO {
     /// User ID to share with (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -152,7 +152,7 @@ impl<'de> ::serde::Deserialize<'de> for PartnerDirection {
 /// | `profile_image_path` | [`String`] | ✓ | Profile image path |
 ///
 /// See: <https://api.immich.app/models/PartnerResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PartnerResponseDTO {
     /// (required)
@@ -163,7 +163,11 @@ pub struct PartnerResponseDTO {
     /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: UserId,
     /// Show in timeline
-    #[serde(rename = "inTimeline", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "inTimeline",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub in_timeline: Option<bool>,
     /// User name (required)
     pub name: String,
@@ -254,7 +258,7 @@ impl PartnerResponseDTO {
 /// | `in_timeline` | `bool` | ✓ | Show partner assets in timeline |
 ///
 /// See: <https://api.immich.app/models/PartnerUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PartnerUpdateDTO {
     /// Show partner assets in timeline (required)

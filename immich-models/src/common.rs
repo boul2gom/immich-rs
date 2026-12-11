@@ -117,7 +117,7 @@ impl<'de> ::serde::Deserialize<'de> for CqMode {
 /// | `response` | `object` | ✓ | Response returned by @simplewebauthn/browser's `startAuthentication()` |
 ///
 /// See: <https://api.immich.app/models/PasskeyAuthenticationFinishDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct PasskeyAuthenticationFinishDTO {
     /// Response returned by @simplewebauthn/browser's `startAuthentication()` (required)
@@ -140,7 +140,7 @@ impl PasskeyAuthenticationFinishDTO {
 }
 
 /// Response returned by @simplewebauthn/browser's `startAuthentication()`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct PasskeyAuthenticationFinishResponse {
     /// Credential ID
@@ -186,11 +186,15 @@ impl PasskeyAuthenticationFinishResponse {
 }
 
 /// `PasskeyAuthenticationFinishDtoResponseResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct PasskeyAuthenticationFinishResponseResponse {
     /// User handle
-    #[serde(rename = "userHandle", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "userHandle",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub user_handle: Option<String>,
     #[serde(flatten)]
     pub extra: ::serde_json::Map<String, ::serde_json::Value>,
@@ -229,13 +233,13 @@ impl PasskeyAuthenticationFinishResponseResponse {
 /// Response returned by @simplewebauthn/server's `generateAuthenticationOptions`
 ///
 /// See: <https://api.immich.app/models/PasskeyAuthenticationOptionsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct PasskeyAuthenticationOptionsDTO(pub ::serde_json::Map<String, ::serde_json::Value>);
 
 impl ::std::ops::Deref for PasskeyAuthenticationOptionsDTO {
     type Target = ::serde_json::Map<String, ::serde_json::Value>;
-    fn deref(&self) -> &::serde_json::Map<String, ::serde_json::Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -254,11 +258,11 @@ impl From<::serde_json::Map<String, ::serde_json::Value>> for PasskeyAuthenticat
 /// | `response` | `object` | ✓ | Response returned by @simplewebauthn/browser's `startAuthentication()` |
 ///
 /// See: <https://api.immich.app/models/PasskeyRegistrationFinishDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 #[non_exhaustive]
 pub struct PasskeyRegistrationFinishDTO {
     /// Passkey name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
     /// Response returned by @simplewebauthn/browser's `startAuthentication()` (required)
     pub response: ::serde_json::Value,
@@ -294,13 +298,13 @@ impl PasskeyRegistrationFinishDTO {
 /// Response returned by @simplewebauthn/server's `generateRegistrationOptions`
 ///
 /// See: <https://api.immich.app/models/PasskeyRegistrationOptionsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct PasskeyRegistrationOptionsDTO(pub ::serde_json::Map<String, ::serde_json::Value>);
 
 impl ::std::ops::Deref for PasskeyRegistrationOptionsDTO {
     type Target = ::serde_json::Map<String, ::serde_json::Value>;
-    fn deref(&self) -> &::serde_json::Map<String, ::serde_json::Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -322,7 +326,7 @@ impl From<::serde_json::Map<String, ::serde_json::Value>> for PasskeyRegistratio
 /// | `used_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last used date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 ///
 /// See: <https://api.immich.app/models/PasskeyResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PasskeyResponseDTO {
     /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
@@ -408,7 +412,7 @@ impl PasskeyResponseDTO {
 /// | `name` | [`String`] | ✓ | Passkey name |
 ///
 /// See: <https://api.immich.app/models/PasskeyUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PasskeyUpdateDTO {
     /// Passkey name (required)

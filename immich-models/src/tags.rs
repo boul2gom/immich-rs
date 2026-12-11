@@ -14,7 +14,7 @@ pub use crate::id::{AssetId, TagId};
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) | ✓ | Tag IDs |
 ///
 /// See: <https://api.immich.app/models/TagBulkAssetsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TagBulkAssetsDTO {
     /// Asset IDs (required)
@@ -59,7 +59,7 @@ impl TagBulkAssetsDTO {
 /// | `count` | `i64` | ✓ | Number of assets tagged |
 ///
 /// See: <https://api.immich.app/models/TagBulkAssetsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TagBulkAssetsResponseDTO {
     /// Number of assets tagged (required)
@@ -90,7 +90,7 @@ impl TagBulkAssetsResponseDTO {
 /// | `parent_id` | [`TagId`](crate::id::TagId) |  | Parent tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/TagCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TagCreateDTO {
     /// Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
@@ -154,14 +154,14 @@ impl TagCreateDTO {
 /// | `name` | [`String`] |  | Tag name (pattern: `^[^/]*$`) |
 ///
 /// See: <https://api.immich.app/models/TagUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TagUpdateDTO {
     /// Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub color: Option<String>,
     /// Tag name (pattern: `^[^/]*$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
 }
 
@@ -208,7 +208,7 @@ impl TagUpdateDTO {
 /// | `tags` | [`Vec<String>`](::std::vec::Vec) | ✓ | Tag names to upsert |
 ///
 /// See: <https://api.immich.app/models/TagUpsertDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TagUpsertDTO {
     /// Tag names to upsert (required)

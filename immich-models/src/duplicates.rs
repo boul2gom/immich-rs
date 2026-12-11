@@ -14,7 +14,7 @@ pub use crate::id::{AssetId, DuplicateId};
 /// | `groups` | [`Vec<DuplicateResolveGroupDTO>`](crate::duplicates::DuplicateResolveGroupDTO) | ✓ | List of duplicate groups to resolve |
 ///
 /// See: <https://api.immich.app/models/DuplicateResolveDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DuplicateResolveDTO {
     /// List of duplicate groups to resolve (required)
@@ -47,7 +47,7 @@ impl DuplicateResolveDTO {
 /// | `trash_asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs to trash or delete |
 ///
 /// See: <https://api.immich.app/models/DuplicateResolveGroupDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DuplicateResolveGroupDTO {
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$` (required)
@@ -105,7 +105,7 @@ impl DuplicateResolveGroupDTO {
 /// | `suggested_keep_asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Suggested asset IDs to keep based on file size and EXIF data |
 ///
 /// See: <https://api.immich.app/models/DuplicateResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DuplicateResponseDTO {
     /// Duplicate assets (required)

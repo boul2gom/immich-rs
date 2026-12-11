@@ -19,17 +19,17 @@ pub use crate::plugins::{WorkflowTrigger, WorkflowType};
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
 ///
 /// See: <https://api.immich.app/models/WorkflowCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct WorkflowCreateDTO {
     /// Workflow description
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub description: Option<String>,
     /// Workflow enabled
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
     /// Workflow logs run results
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub logging: Option<bool>,
     /// Workflow name
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -127,7 +127,7 @@ impl WorkflowCreateDTO {
 /// | `trigger_data_id` | [`Uuid`](::uuid::Uuid) |  | Workflow trigger data ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
 ///
 /// See: <https://api.immich.app/models/WorkflowLogEntryDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct WorkflowLogEntryDTO {
     /// Workflow run date/time (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
@@ -135,12 +135,16 @@ pub struct WorkflowLogEntryDTO {
     /// Workflow log entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: ::uuid::Uuid,
     /// Last step ran, if the workflow ended early
-    #[serde(rename = "lastStep", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "lastStep", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub last_step: Option<WorkflowLogEntryLastStep>,
     /// (required)
     pub result: WorkflowResult,
     /// Workflow trigger data ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$`)
-    #[serde(rename = "triggerDataId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "triggerDataId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub trigger_data_id: Option<::uuid::Uuid>,
 }
 
@@ -202,7 +206,7 @@ impl WorkflowLogEntryDTO {
 }
 
 /// Last step ran, if the workflow ended early
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct WorkflowLogEntryLastStep {
     /// Index of the step in the workflow
@@ -250,7 +254,7 @@ impl WorkflowLogEntryLastStep {
 /// | `updated_at` | [`String`] | ✓ | Update date |
 ///
 /// See: <https://api.immich.app/models/WorkflowResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct WorkflowResponseDTO {
     /// Creation date (required)
@@ -482,7 +486,7 @@ impl<'de> ::serde::Deserialize<'de> for WorkflowResult {
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
 ///
 /// See: <https://api.immich.app/models/WorkflowShareResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct WorkflowShareResponseDTO {
     /// Workflow description (required)
@@ -554,13 +558,13 @@ impl WorkflowShareResponseDTO {
 /// | `method` | [`String`] | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/WorkflowShareStepDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct WorkflowShareStepDTO {
     /// Step configuration (required)
     pub config: Option<::serde_json::Map<String, ::serde_json::Value>>,
     /// Step is enabled
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
     /// Step plugin method (required)
     pub method: String,
@@ -618,13 +622,13 @@ impl WorkflowShareStepDTO {
 /// | `method` | [`String`] | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/WorkflowStepDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct WorkflowStepDTO {
     /// Step configuration (required)
     pub config: Option<::serde_json::Map<String, ::serde_json::Value>>,
     /// Step is enabled
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
     /// Step plugin method (required)
     pub method: String,
@@ -681,7 +685,7 @@ impl WorkflowStepDTO {
 /// | `types` | [`Vec<WorkflowType>`](crate::plugins::WorkflowType) | ✓ | Workflow types |
 ///
 /// See: <https://api.immich.app/models/WorkflowTriggerResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct WorkflowTriggerResponseDTO {
     /// Trigger type (required)
@@ -726,17 +730,17 @@ impl WorkflowTriggerResponseDTO {
 /// | `trigger` | [`WorkflowTrigger`] |  | Workflow trigger type |
 ///
 /// See: <https://api.immich.app/models/WorkflowUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct WorkflowUpdateDTO {
     /// Workflow description
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub description: Option<String>,
     /// Workflow enabled
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
     /// Workflow logs run results
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub logging: Option<bool>,
     /// Workflow name
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -744,7 +748,7 @@ pub struct WorkflowUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub steps: Vec<WorkflowStepDTO>,
     /// Workflow trigger type
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub trigger: Option<WorkflowTrigger>,
 }
 

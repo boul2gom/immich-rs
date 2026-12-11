@@ -20,7 +20,7 @@ pub use crate::id::PluginId;
 /// | `ui_hints` | [`Vec<String>`](::std::vec::Vec) | ✓ | Ui hints |
 ///
 /// See: <https://api.immich.app/models/PluginMethodResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct PluginMethodResponseDTO {
     /// Description (required)
@@ -132,7 +132,7 @@ impl PluginMethodResponseDTO {
 /// | `version` | [`String`] | ✓ | Plugin version |
 ///
 /// See: <https://api.immich.app/models/PluginResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct PluginResponseDTO {
     /// Plugin author (required)
@@ -252,7 +252,7 @@ impl PluginResponseDTO {
 /// | `ui_hints` | [`Vec<String>`](::std::vec::Vec) | ✓ | Ui hints, for example "smart-album" |
 ///
 /// See: <https://api.immich.app/models/PluginTemplateResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct PluginTemplateResponseDTO {
     /// Template description (required)
@@ -338,13 +338,13 @@ impl PluginTemplateResponseDTO {
 /// | `method` | [`String`] | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/PluginTemplateStepResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct PluginTemplateStepResponseDTO {
     /// Step configuration (required)
     pub config: Option<::serde_json::Map<String, ::serde_json::Value>>,
     /// Whether the step is enabled
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
     /// Step plugin method (required)
     pub method: String,

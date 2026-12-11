@@ -20,11 +20,11 @@ pub use crate::id::{AssetId, DuplicateId, LibraryId, PersonId, StackId, TagId, U
 /// | `ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | IDs to process |
 ///
 /// See: <https://api.immich.app/models/AssetBulkDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetBulkDeleteDTO {
     /// Force delete even if in use
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub force: Option<bool>,
     /// IDs to process (required)
     pub ids: Vec<AssetId>,
@@ -77,17 +77,25 @@ impl AssetBulkDeleteDTO {
 /// | `visibility` | [`AssetVisibility`] |  |  |
 ///
 /// See: <https://api.immich.app/models/AssetBulkUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetBulkUpdateDTO {
     /// Original date and time
-    #[serde(rename = "dateTimeOriginal", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "dateTimeOriginal",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub date_time_original: Option<String>,
     /// Relative time offset in minutes
-    #[serde(rename = "dateTimeRelative", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "dateTimeRelative",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub date_time_relative: Option<i64>,
     /// Asset description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub description: Option<String>,
     /// Duplicate ID
     #[serde(rename = "duplicateId", skip_serializing_if = "::std::option::Option::is_none")]
@@ -95,21 +103,25 @@ pub struct AssetBulkUpdateDTO {
     /// Asset IDs to update (required)
     pub ids: Vec<AssetId>,
     /// Mark as favorite
-    #[serde(rename = "isFavorite", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isFavorite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_favorite: Option<bool>,
     /// Latitude coordinate
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub latitude: Option<f64>,
     /// Longitude coordinate
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub longitude: Option<f64>,
     /// Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated)
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub rating: Option<i64>,
     /// Time zone (IANA timezone)
-    #[serde(rename = "timeZone", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "timeZone", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub time_zone: Option<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub visibility: Option<AssetVisibility>,
 }
 
@@ -267,7 +279,7 @@ impl AssetBulkUpdateDTO {
 /// | `assets` | [`Vec<AssetBulkUploadCheckItem>`](crate::assets::AssetBulkUploadCheckItem) | ✓ | Assets to check |
 ///
 /// See: <https://api.immich.app/models/AssetBulkUploadCheckDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetBulkUploadCheckDTO {
     /// Assets to check (required)
@@ -299,7 +311,7 @@ impl AssetBulkUploadCheckDTO {
 /// | `id` | [`String`] | ✓ | Client-side identifier echoed in the response to match results to inputs (e.g. filename) |
 ///
 /// See: <https://api.immich.app/models/AssetBulkUploadCheckItem>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetBulkUploadCheckItem {
     /// Base64 or hex encoded SHA1 hash (required)
@@ -339,7 +351,7 @@ impl AssetBulkUploadCheckItem {
 /// | `results` | [`Vec<AssetBulkUploadCheckResult>`](crate::assets::AssetBulkUploadCheckResult) | ✓ | Upload check results |
 ///
 /// See: <https://api.immich.app/models/AssetBulkUploadCheckResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetBulkUploadCheckResponseDTO {
     /// Upload check results (required)
@@ -374,20 +386,24 @@ impl AssetBulkUploadCheckResponseDTO {
 /// | `reason` | [`AssetRejectReason`] |  |  |
 ///
 /// See: <https://api.immich.app/models/AssetBulkUploadCheckResult>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetBulkUploadCheckResult {
     /// (required)
     pub action: AssetUploadAction,
     /// Existing asset ID if duplicate (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "assetId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "assetId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub asset_id: Option<AssetId>,
     /// Client-side identifier echoed from the request to match results to inputs (required)
     pub id: String,
     /// Whether existing asset is trashed
-    #[serde(rename = "isTrashed", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isTrashed",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_trashed: Option<bool>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub reason: Option<AssetRejectReason>,
 }
 
@@ -467,7 +483,7 @@ impl AssetBulkUploadCheckResult {
 /// | `target_id` | [`AssetId`](crate::id::AssetId) | ✓ | Target asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AssetCopyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetCopyDTO {
     /// Copy album associations
@@ -664,7 +680,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetEditAction {
 /// | `parameters` | [`CropParameters`] | ✓ | List of edit actions to apply (crop, rotate, or mirror) |
 ///
 /// See: <https://api.immich.app/models/AssetEditActionItemDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetEditActionItemDTO {
     /// (required)
@@ -695,7 +711,7 @@ impl AssetEditActionItemDTO {
 }
 
 /// List of edit actions to apply (crop, rotate, or mirror)
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(untagged)]
 #[non_exhaustive]
 pub enum AssetEditActionItemParameters {
@@ -733,7 +749,7 @@ impl From<MirrorParameters> for AssetEditActionItemParameters {
 /// | `parameters` | [`CropParameters`] | ✓ | List of edit actions to apply (crop, rotate, or mirror) |
 ///
 /// See: <https://api.immich.app/models/AssetEditActionItemResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetEditActionItemResponseDTO {
     /// (required)
@@ -772,7 +788,7 @@ impl AssetEditActionItemResponseDTO {
 }
 
 /// List of edit actions to apply (crop, rotate, or mirror)
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(untagged)]
 #[non_exhaustive]
 pub enum AssetEditActionItemResponseParameters {
@@ -808,7 +824,7 @@ impl From<MirrorParameters> for AssetEditActionItemResponseParameters {
 /// | `edits` | [`Vec<AssetEditActionItemDTO>`](crate::assets::AssetEditActionItemDTO) | ✓ | List of edit actions to apply (crop, rotate, or mirror) |
 ///
 /// See: <https://api.immich.app/models/AssetEditsCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetEditsCreateDTO {
     /// List of edit actions to apply (crop, rotate, or mirror) (required)
@@ -840,7 +856,7 @@ impl AssetEditsCreateDTO {
 /// | `edits` | [`Vec<AssetEditActionItemResponseDTO>`](crate::assets::AssetEditActionItemResponseDTO) | ✓ | List of edit actions applied to the asset |
 ///
 /// See: <https://api.immich.app/models/AssetEditsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetEditsResponseDTO {
     /// Asset ID these edits belong to (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -990,7 +1006,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetJobName {
 /// | `name` | [`AssetJobName`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AssetJobsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetJobsDTO {
     /// Asset IDs (required)
@@ -1040,14 +1056,14 @@ impl AssetJobsDTO {
 /// | `visibility` | [`AssetVisibility`] |  |  |
 ///
 /// See: <https://api.immich.app/models/AssetMediaCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetMediaCreateDTO {
     /// Asset file data (required)
     #[serde(rename = "assetData")]
     pub asset_data: Vec<u8>,
     /// Duration in milliseconds (for videos)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub duration: Option<i64>,
     /// File creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "fileCreatedAt")]
@@ -1056,21 +1072,33 @@ pub struct AssetMediaCreateDTO {
     #[serde(rename = "fileModifiedAt")]
     pub file_modified_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Filename
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub filename: Option<String>,
     /// Mark as favorite
-    #[serde(rename = "isFavorite", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isFavorite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_favorite: Option<bool>,
     /// Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "livePhotoVideoId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "livePhotoVideoId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub live_photo_video_id: Option<AssetId>,
     /// Asset metadata items
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub metadata: Vec<AssetMetadataUpsertItemDTO>,
     /// Sidecar file data
-    #[serde(rename = "sidecarData", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "sidecarData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub sidecar_data: Option<Vec<u8>>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub visibility: Option<AssetVisibility>,
 }
 
@@ -1202,7 +1230,7 @@ impl AssetMediaCreateDTO {
 /// | `status` | [`AssetMediaStatus`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AssetMediaResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetMediaResponseDTO {
     /// Asset media ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -1447,7 +1475,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetMediaStatus {
 /// | `items` | [`Vec<AssetMetadataBulkDeleteItemDTO>`](crate::assets::AssetMetadataBulkDeleteItemDTO) | ✓ | Metadata items to delete |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetMetadataBulkDeleteDTO {
     /// Metadata items to delete (required)
@@ -1479,7 +1507,7 @@ impl AssetMetadataBulkDeleteDTO {
 /// | `key` | [`String`] | ✓ | Metadata key |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkDeleteItemDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetMetadataBulkDeleteItemDTO {
     /// Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -1523,7 +1551,7 @@ impl AssetMetadataBulkDeleteItemDTO {
 /// | `value` | `object` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetMetadataBulkResponseDTO {
     /// Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -1588,7 +1616,7 @@ impl AssetMetadataBulkResponseDTO {
 /// | `items` | [`Vec<AssetMetadataBulkUpsertItemDTO>`](crate::assets::AssetMetadataBulkUpsertItemDTO) | ✓ | Metadata items to upsert |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkUpsertDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetMetadataBulkUpsertDTO {
     /// Metadata items to upsert (required)
@@ -1621,7 +1649,7 @@ impl AssetMetadataBulkUpsertDTO {
 /// | `value` | `object` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkUpsertItemDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetMetadataBulkUpsertItemDTO {
     /// Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -1677,7 +1705,7 @@ impl AssetMetadataBulkUpsertItemDTO {
 /// | `value` | `object` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetMetadataResponseDTO {
     /// Metadata key (required)
@@ -1731,7 +1759,7 @@ impl AssetMetadataResponseDTO {
 /// | `items` | [`Vec<AssetMetadataUpsertItemDTO>`](crate::assets::AssetMetadataUpsertItemDTO) | ✓ | Metadata items to upsert |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataUpsertDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetMetadataUpsertDTO {
     /// Metadata items to upsert (required)
@@ -1763,7 +1791,7 @@ impl AssetMetadataUpsertDTO {
 /// | `value` | `object` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataUpsertItemDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AssetMetadataUpsertItemDTO {
     /// Metadata key (required)
@@ -1812,7 +1840,7 @@ impl AssetMetadataUpsertItemDTO {
 /// | `y4` | `f64` | ✓ | Normalized y coordinate of box corner 4 (0-1) |
 ///
 /// See: <https://api.immich.app/models/AssetOcrResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetOcrResponseDTO {
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$` (required)
@@ -2099,7 +2127,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetRejectReason {
 /// | `width` | `i64` | ✓ | Asset width |
 ///
 /// See: <https://api.immich.app/models/AssetResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetResponseDTO {
     /// Base64 encoded SHA1 hash (required)
@@ -2112,7 +2140,7 @@ pub struct AssetResponseDTO {
     pub duplicate_id: Option<DuplicateId>,
     /// Video/gif duration in milliseconds (null for static images) (required)
     pub duration: Option<i64>,
-    #[serde(rename = "exifInfo", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "exifInfo", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub exif_info: Option<ExifResponseDTO>,
     /// The actual UTC timestamp when the file was created/captured, preserving timezone information. This is the authoritative timestamp for chronological sorting within timeline groups. Combined with timezone data, this can be used to determine the exact moment the photo was taken. (required)
     #[serde(rename = "fileCreatedAt")]
@@ -2155,12 +2183,16 @@ pub struct AssetResponseDTO {
     #[serde(rename = "originalFileName")]
     pub original_file_name: String,
     /// Original MIME type
-    #[serde(rename = "originalMimeType", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "originalMimeType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub original_mime_type: Option<String>,
     /// Original file path (required)
     #[serde(rename = "originalPath")]
     pub original_path: String,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub owner: Option<UserResponseDTO>,
     /// Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     #[serde(rename = "ownerId")]
@@ -2168,7 +2200,7 @@ pub struct AssetResponseDTO {
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub people: Vec<PersonResponseDTO>,
     /// Is resized
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub resized: Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub stack: Option<AssetStackResponseDTO>,
@@ -2522,7 +2554,7 @@ impl AssetResponseDTO {
 /// | `primary_asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Primary asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AssetStackResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetStackResponseDTO {
     /// Number of assets in stack (required)
@@ -2575,7 +2607,7 @@ impl AssetStackResponseDTO {
 /// | `videos` | `i64` | ✓ | Number of videos |
 ///
 /// See: <https://api.immich.app/models/AssetStatsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AssetStatsResponseDTO {
     /// Number of images (required)
@@ -2939,7 +2971,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetVisibility {
 /// | `y` | `i64` | ✓ | Top-Left Y coordinate of crop |
 ///
 /// See: <https://api.immich.app/models/CropParameters>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct CropParameters {
     /// Height of the crop (required)
@@ -3013,7 +3045,7 @@ impl CropParameters {
 /// | `time_zone` | [`String`] |  | Time zone |
 ///
 /// See: <https://api.immich.app/models/ExifResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ExifResponseDTO {
     /// City name
@@ -3487,7 +3519,7 @@ impl<'de> ::serde::Deserialize<'de> for MirrorAxis {
 /// | `axis` | [`MirrorAxis`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/MirrorParameters>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct MirrorParameters {
     /// (required)
@@ -3522,7 +3554,7 @@ impl MirrorParameters {
 /// | `role` | [`PersonUserRole`] | ✓ | Access role |
 ///
 /// See: <https://api.immich.app/models/PeopleUserResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PeopleUserResponseDTO {
     /// (required)
@@ -3621,7 +3653,7 @@ impl PeopleUserResponseDTO {
 /// | `shared_by_id` | [`UserId`](crate::id::UserId) | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$` |
 ///
 /// See: <https://api.immich.app/models/PersonOtherResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonOtherResponseDTO {
     /// (required)
@@ -3697,19 +3729,23 @@ impl PersonOtherResponseDTO {
 /// | `updated_at` | [`DateTime`](::chrono::DateTime) |  | Last update date |
 ///
 /// See: <https://api.immich.app/models/PersonResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonResponseDTO {
     /// Person date of birth (required)
     #[serde(rename = "birthDate")]
     pub birth_date: Option<::chrono::naive::NaiveDate>,
     /// Person color (hex)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub color: Option<String>,
     /// Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: PersonId,
     /// Is favorite
-    #[serde(rename = "isFavorite", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isFavorite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_favorite: Option<bool>,
     /// Is hidden (required)
     #[serde(rename = "isHidden")]
@@ -3729,7 +3765,11 @@ pub struct PersonResponseDTO {
     #[serde(rename = "thumbnailPath")]
     pub thumbnail_path: String,
     /// Last update date
-    #[serde(rename = "updatedAt", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "updatedAt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub updated_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
 }
 
@@ -3963,7 +4003,7 @@ impl<'de> ::serde::Deserialize<'de> for PersonUserRole {
 /// | `angle` | `i64` | ✓ | Rotation angle in degrees |
 ///
 /// See: <https://api.immich.app/models/RotateParameters>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct RotateParameters {
     /// Rotation angle in degrees (required)
@@ -3998,11 +4038,11 @@ impl RotateParameters {
 /// | `value` | [`String`] | ✓ | Tag value (full path) |
 ///
 /// See: <https://api.immich.app/models/TagResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TagResponseDTO {
     /// Tag color (hex)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub color: Option<String>,
     /// Creation date (required)
     #[serde(rename = "createdAt")]
@@ -4012,7 +4052,7 @@ pub struct TagResponseDTO {
     /// Tag name (required)
     pub name: String,
     /// Parent tag ID
-    #[serde(rename = "parentId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "parentId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub parent_id: Option<String>,
     /// Last update date (required)
     #[serde(rename = "updatedAt")]
@@ -4112,31 +4152,39 @@ impl TagResponseDTO {
 /// | `visibility` | [`AssetVisibility`] |  |  |
 ///
 /// See: <https://api.immich.app/models/UpdateAssetDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UpdateAssetDTO {
     /// Original date and time
-    #[serde(rename = "dateTimeOriginal", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "dateTimeOriginal",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub date_time_original: Option<String>,
     /// Asset description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub description: Option<String>,
     /// Mark as favorite
-    #[serde(rename = "isFavorite", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "isFavorite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub is_favorite: Option<bool>,
     /// Latitude coordinate
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub latitude: Option<f64>,
     /// Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(rename = "livePhotoVideoId", skip_serializing_if = "::std::option::Option::is_none")]
     pub live_photo_video_id: Option<AssetId>,
     /// Longitude coordinate
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub longitude: Option<f64>,
     /// Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated)
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub rating: Option<i64>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub visibility: Option<AssetVisibility>,
 }
 

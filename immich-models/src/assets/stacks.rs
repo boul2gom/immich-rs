@@ -14,7 +14,7 @@ pub use crate::id::{AssetId, StackId};
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs (first becomes primary, min 2) |
 ///
 /// See: <https://api.immich.app/models/StackCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct StackCreateDTO {
     /// Asset IDs (first becomes primary, min 2) (required)
@@ -48,7 +48,7 @@ impl StackCreateDTO {
 /// | `primary_asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Primary asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/StackResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct StackResponseDTO {
     /// (required)
@@ -102,11 +102,15 @@ impl StackResponseDTO {
 /// | `primary_asset_id` | [`AssetId`](crate::id::AssetId) |  | Primary asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/StackUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct StackUpdateDTO {
     /// Primary asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "primaryAssetId", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "primaryAssetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub primary_asset_id: Option<AssetId>,
 }
 

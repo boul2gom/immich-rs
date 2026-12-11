@@ -107,7 +107,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetOrderBy {
 }
 
 /// `CalendarHeatmapResponseDtoSeriesItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct CalendarHeatmapResponseSeriesItem {
     /// Activity count
@@ -165,7 +165,7 @@ impl CalendarHeatmapResponseSeriesItem {
 /// | `visibility` | [`Vec<AssetVisibility>`](crate::assets::AssetVisibility) | ✓ | Array of visibility statuses for each asset (e.g., ARCHIVE, TIMELINE, HIDDEN, LOCKED) |
 ///
 /// See: <https://api.immich.app/models/TimeBucketAssetResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TimeBucketAssetResponseDTO {
     /// Array of city names extracted from EXIF GPS data
@@ -388,7 +388,7 @@ impl TimeBucketAssetResponseDTO {
 /// | `time_bucket` | [`String`] | ✓ | Time bucket identifier in YYYY-MM-DD format representing the start of the time period |
 ///
 /// See: <https://api.immich.app/models/TimeBucketsResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TimeBucketsResponseDTO {
     /// Number of assets in this time bucket (required)

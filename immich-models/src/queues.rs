@@ -373,11 +373,11 @@ impl<'de> ::serde::Deserialize<'de> for JobName {
 /// | `failed` | `bool` |  | If true, will also remove failed jobs from the queue. |
 ///
 /// See: <https://api.immich.app/models/QueueDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueueDeleteDTO {
     /// If true, will also remove failed jobs from the queue.
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub failed: Option<bool>,
 }
 
@@ -412,13 +412,13 @@ impl QueueDeleteDTO {
 /// | `timestamp` | `i64` | ✓ | Job creation timestamp |
 ///
 /// See: <https://api.immich.app/models/QueueJobResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct QueueJobResponseDTO {
     /// Job data payload (required)
     pub data: ::serde_json::Map<String, ::serde_json::Value>,
     /// Job ID
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub id: Option<String>,
     /// (required)
     pub name: JobName,
@@ -595,7 +595,7 @@ impl<'de> ::serde::Deserialize<'de> for QueueJobStatus {
 /// | `statistics` | [`QueueStatisticsDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/QueueResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueueResponseDTO {
     /// Whether the queue is paused (required)
@@ -645,11 +645,11 @@ impl QueueResponseDTO {
 /// | `is_paused` | `bool` |  | Whether to pause the queue |
 ///
 /// See: <https://api.immich.app/models/QueueUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct QueueUpdateDTO {
     /// Whether to pause the queue
-    #[serde(rename = "isPaused", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "isPaused", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_paused: Option<bool>,
 }
 

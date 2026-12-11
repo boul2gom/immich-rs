@@ -22,7 +22,7 @@ pub use crate::activities::UserAvatarColor;
 /// | `storage_label` | [`String`] |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminCreateDTO {
     #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
@@ -30,12 +30,12 @@ pub struct UserAdminCreateDTO {
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
     pub email: String,
     /// Grant admin privileges
-    #[serde(rename = "isAdmin", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "isAdmin", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_admin: Option<bool>,
     /// User name (required)
     pub name: String,
     /// Send notification email
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub notify: Option<bool>,
     /// User password (required)
     pub password: String,
@@ -48,6 +48,7 @@ pub struct UserAdminCreateDTO {
     /// Require password change on next login
     #[serde(
         rename = "shouldChangePassword",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub should_change_password: Option<bool>,
@@ -185,11 +186,11 @@ impl UserAdminCreateDTO {
 /// | `force` | `bool` |  | Force delete even if user has assets |
 ///
 /// See: <https://api.immich.app/models/UserAdminDeleteDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminDeleteDTO {
     /// Force delete even if user has assets
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub force: Option<bool>,
 }
 
@@ -229,22 +230,22 @@ impl UserAdminDeleteDTO {
 /// | `storage_label` | [`String`] |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminUpdateDTO {
     #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
     pub avatar_color: Option<UserAvatarColor>,
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub email: Option<String>,
     /// Grant admin privileges
-    #[serde(rename = "isAdmin", skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(rename = "isAdmin", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_admin: Option<bool>,
     /// User name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
     /// User password
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
     /// PIN code (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
@@ -255,6 +256,7 @@ pub struct UserAdminUpdateDTO {
     /// Require password change on next login
     #[serde(
         rename = "shouldChangePassword",
+        default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub should_change_password: Option<bool>,
