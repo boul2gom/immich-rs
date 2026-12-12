@@ -29,7 +29,7 @@ serde_urlencoded = "0.7.1"
 toml = "1.2.3"
 serde-saphyr = "3.0.0"
 uuid = { version = "1.29.3", features = ["serde"] }
-chrono = { version = "0.4.45", features = ["serde"] }
+chrono = { version = "0.4.46", features = ["serde"] }
 
 # Concurrency & State
 arc-swap = "1.9.5"
