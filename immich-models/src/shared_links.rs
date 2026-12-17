@@ -7,6 +7,7 @@
 pub use crate::albums::AlbumResponseDTO;
 pub use crate::assets::AssetResponseDTO;
 pub use crate::id::{AlbumId, AssetId, SharedLinkId, UserId};
+pub use crate::redact::Redact;
 
 /// Error reason if failed
 ///
@@ -245,7 +246,7 @@ pub struct SharedLinkCreateDTO {
     pub expires_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     /// Link password
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// Show metadata
     #[serde(rename = "showMetadata", default = "crate::common::defaults::default_bool::<true>")]
     pub show_metadata: bool,
@@ -337,13 +338,13 @@ impl SharedLinkCreateDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }
@@ -411,7 +412,7 @@ pub struct SharedLinkEditDTO {
     pub expires_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     /// Link password
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// Show metadata
     #[serde(
         rename = "showMetadata",
@@ -489,13 +490,13 @@ impl SharedLinkEditDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }
@@ -536,21 +537,21 @@ impl SharedLinkEditDTO {
 #[non_exhaustive]
 pub struct SharedLinkLoginDTO {
     /// Shared link password (required)
-    pub password: String,
+    pub password: Redact<String>,
 }
 
 impl SharedLinkLoginDTO {
     /// Creates a new [`SharedLinkLoginDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(password: impl Into<String>) -> Self {
+    pub fn new(password: impl Into<Redact<String>>) -> Self {
         Self {
             password: password.into(),
         }
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = value.into();
         self
     }
@@ -600,9 +601,9 @@ pub struct SharedLinkResponseDTO {
     /// Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: SharedLinkId,
     /// Encryption key (base64url) (required)
-    pub key: String,
+    pub key: Redact<String>,
     /// Has password (required)
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// Show metadata (required)
     #[serde(rename = "showMetadata")]
     pub show_metadata: bool,
@@ -626,7 +627,7 @@ impl SharedLinkResponseDTO {
         assets: impl IntoIterator<Item = AssetResponseDTO>,
         created_at: ::chrono::DateTime<::chrono::offset::Utc>,
         id: impl Into<SharedLinkId>,
-        key: impl Into<String>,
+        key: impl Into<Redact<String>>,
         show_metadata: bool,
         type_: SharedLinkType,
         user_id: impl Into<UserId>,
@@ -716,19 +717,19 @@ impl SharedLinkResponseDTO {
     }
     /// Sets `key`.
     #[must_use]
-    pub fn key(mut self, value: impl Into<String>) -> Self {
+    pub fn key(mut self, value: impl Into<Redact<String>>) -> Self {
         self.key = value.into();
         self
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }

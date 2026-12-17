@@ -210,7 +210,7 @@ async fn full_user_workflow() -> Result<()> {
 
     let bearer = immich_rs::ImmichClient::builder()
         .base_url(&base_url)
-        .bearer_token(login.access_token)
+        .bearer_token(login.access_token.into_inner())
         .build()
         .context("build bearer client")?;
 
@@ -252,7 +252,7 @@ async fn full_user_workflow() -> Result<()> {
 
     let client = immich_rs::ImmichClient::builder()
         .base_url(&base_url)
-        .api_key(api_key.secret)
+        .api_key(api_key.secret.into_inner())
         .build()
         .context("build API-key client")?;
 

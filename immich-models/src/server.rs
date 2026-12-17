@@ -6,6 +6,7 @@
 
 pub use crate::authentication::UserLicense;
 pub use crate::id::UserId;
+pub use crate::redact::Redact;
 
 /// `LicenseKeyDTO`
 ///
@@ -20,17 +21,17 @@ pub use crate::id::UserId;
 pub struct LicenseKeyDTO {
     /// Activation key (required)
     #[serde(rename = "activationKey")]
-    pub activation_key: String,
+    pub activation_key: Redact<String>,
     /// License key (format: /^IM(SV|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV|CL)(-[\dA-Za-z]{4}){8}$`) (required)
     #[serde(rename = "licenseKey")]
-    pub license_key: String,
+    pub license_key: Redact<String>,
 }
 
 impl LicenseKeyDTO {
     /// Creates a new [`LicenseKeyDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(activation_key: impl Into<String>, license_key: impl Into<String>) -> Self {
+    pub fn new(activation_key: impl Into<Redact<String>>, license_key: impl Into<Redact<String>>) -> Self {
         Self {
             activation_key: activation_key.into(),
             license_key: license_key.into(),
@@ -38,13 +39,13 @@ impl LicenseKeyDTO {
     }
     /// Sets `activation_key`.
     #[must_use]
-    pub fn activation_key(mut self, value: impl Into<String>) -> Self {
+    pub fn activation_key(mut self, value: impl Into<Redact<String>>) -> Self {
         self.activation_key = value.into();
         self
     }
     /// Sets `license_key`.
     #[must_use]
-    pub fn license_key(mut self, value: impl Into<String>) -> Self {
+    pub fn license_key(mut self, value: impl Into<Redact<String>>) -> Self {
         self.license_key = value.into();
         self
     }

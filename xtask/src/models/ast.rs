@@ -52,6 +52,73 @@ pub fn transform_typed_ids(file: &mut syn::File) {
     }
 }
 
+/// Rewrites secret `String` fields listed in [`crate::common::secrets::SECRET_FIELDS`] to
+/// `Redact<String>` (`immich_models::Redact`), whose `Debug` and `Display` output is always `<redacted>`.
+///
+/// Must run after the derive transforms (the derives were computed for `String`, and `Redact<T>` implements
+/// every derived trait whenever `T` does) and before constructors and setters are generated.
+///
+/// Returns the sorted `Struct.field` names of list entries that were not found in `file`. That is normal for
+/// partial specifications; for the real Immich specification it means the list is stale after an `OpenAPI`
+/// update (`xtask/tests/secrets_guard.rs` fails in that case).
+///
+/// # Errors
+/// Returns an error if a listed field exists but is not a `String` or `Option<String>`.
+pub fn transform_redact_secrets(file: &mut syn::File) -> anyhow::Result<Vec<String>> {
+    let mut pending: HashSet<(String, String)> = crate::common::secrets::SECRET_FIELDS
+        .iter()
+        .flat_map(|(name, fields)| fields.iter().map(move |f| ((*name).to_string(), (*f).to_string())))
+        .collect();
+
+    for item in &mut file.items {
+        let syn::Item::Struct(s) = item else {
+            continue;
+        };
+        let syn::Fields::Named(named) = &mut s.fields else {
+            continue;
+        };
+        let struct_name = s.ident.to_string();
+        for field in &mut named.named {
+            let wire_name = get_wire_field_name(field);
+            let field_snake = crate::common::naming::to_snake_case(&wire_name);
+            if !crate::common::secrets::is_secret_field(&struct_name, &field_snake) {
+                continue;
+            }
+            if !rewrite_string_to_redact(&mut field.ty) {
+                anyhow::bail!(
+                    "secret field `{struct_name}.{field_snake}` is not a `String` or `Option<String>`: \
+                     update `xtask/src/common/secrets.rs`"
+                );
+            }
+            pending.remove(&(struct_name.clone(), field_snake));
+        }
+    }
+
+    let mut missing: Vec<String> = pending.into_iter().map(|(s, f)| format!("{s}.{f}")).collect();
+    missing.sort();
+    Ok(missing)
+}
+
+fn rewrite_string_to_redact(ty: &mut syn::Type) -> bool {
+    let syn::Type::Path(tp) = ty else {
+        return false;
+    };
+    let Some(last) = tp.path.segments.last_mut() else {
+        return false;
+    };
+    if last.ident == "String" && matches!(last.arguments, syn::PathArguments::None) {
+        *ty = syn::parse_quote!(Redact<String>);
+        return true;
+    }
+    if last.ident == "Option"
+        && let syn::PathArguments::AngleBracketed(args) = &mut last.arguments
+        && let Some(syn::GenericArgument::Type(inner_ty)) = args.args.first_mut()
+    {
+        return rewrite_string_to_redact(inner_ty);
+    }
+    false
+}
+
 fn rewrite_uuid_to_typed_id(ty: &mut syn::Type, id_name: &str) {
     let syn::Type::Path(tp) = ty else {
         return;
@@ -723,6 +790,22 @@ pub fn is_string_type(ty: &syn::Type) -> bool {
 }
 
 #[must_use]
+pub fn is_redact_string_type(ty: &syn::Type) -> bool {
+    let syn::Type::Path(tp) = ty else {
+        return false;
+    };
+    let Some(seg) = tp.path.segments.last() else {
+        return false;
+    };
+    seg.ident == "Redact"
+        && matches!(
+            &seg.arguments,
+            syn::PathArguments::AngleBracketed(args)
+                if matches!(args.args.first(), Some(syn::GenericArgument::Type(inner)) if is_string_type(inner))
+        )
+}
+
+#[must_use]
 pub fn is_typed_id_type(ty: &syn::Type) -> bool {
     if let syn::Type::Path(tp) = ty
         && let Some(seg) = tp.path.segments.last()
@@ -916,7 +999,7 @@ fn ergonomic_param_and_conv(
     param_ident: &syn::Ident,
     ty: &syn::Type,
 ) -> (proc_macro2::TokenStream, proc_macro2::TokenStream) {
-    if is_string_type(ty) || is_typed_id_type(ty) {
+    if is_string_type(ty) || is_typed_id_type(ty) || is_redact_string_type(ty) {
         (quote! { #param_ident: impl Into<#ty> }, quote! { #param_ident.into() })
     } else if let Some(elem_ty) = extract_vec_inner(ty) {
         if is_u8_type(elem_ty) {

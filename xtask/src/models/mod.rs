@@ -10,7 +10,8 @@ use anyhow::{Context, Result};
 use ast::{
     ImportCollector, transform_add_constructors_and_setters, transform_add_derives, transform_add_skip_serializing_if,
     transform_binary_types, transform_clean_std_paths, transform_fix_default_impls, transform_fix_from_str,
-    transform_forward_compatible_enums, transform_inject_docs, transform_rename_types, transform_typed_ids,
+    transform_forward_compatible_enums, transform_inject_docs, transform_redact_secrets, transform_rename_types,
+    transform_typed_ids,
 };
 use io::write_modules;
 use modules::split_modules;
@@ -138,6 +139,13 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     transform_typed_ids(&mut file);
     transform_forward_compatible_enums(&mut file);
     transform_add_derives(&mut file);
+    let missing_secrets = transform_redact_secrets(&mut file)?;
+    if !missing_secrets.is_empty() {
+        println!(
+            "[xtask] warning: secret fields not found in the models: {} (update `xtask/src/common/secrets.rs`)",
+            missing_secrets.join(", ")
+        );
+    }
     transform_add_skip_serializing_if(&mut file, &schema_docs, &rename_map);
     transform_fix_from_str(&mut file);
     transform_fix_default_impls(&mut file);
