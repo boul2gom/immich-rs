@@ -120,7 +120,7 @@ async fn client_login_flow() -> Result<()> {
     assert_eq!(client.bearer_token(), None);
 
     let login_res = client.login("jane@example.com", "mypassword").await?;
-    assert_eq!(login_res.access_token, "returned-jwt-access-token");
+    assert_eq!(login_res.access_token.expose(), "returned-jwt-access-token");
     assert_eq!(client.bearer_token().as_deref(), Some("returned-jwt-access-token"));
 
     // Server check should now carry the Bearer token

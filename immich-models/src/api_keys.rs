@@ -5,6 +5,7 @@
 //! `OpenAPI` data models for `api_keys`.
 
 pub use crate::id::ApiKeyId;
+pub use crate::redact::Redact;
 
 /// `ApiKeyCreateDTO`
 ///
@@ -83,7 +84,7 @@ pub struct ApiKeyCreateResponseDTO {
     /// List of permissions (required)
     pub permissions: Vec<Permission>,
     /// API key secret (only shown once) (required)
-    pub secret: String,
+    pub secret: Redact<String>,
     /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -99,7 +100,7 @@ impl ApiKeyCreateResponseDTO {
         id: impl Into<ApiKeyId>,
         name: impl Into<String>,
         permissions: impl IntoIterator<Item = Permission>,
-        secret: impl Into<String>,
+        secret: impl Into<Redact<String>>,
         updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     ) -> Self {
         Self {
@@ -144,7 +145,7 @@ impl ApiKeyCreateResponseDTO {
     }
     /// Sets `secret`.
     #[must_use]
-    pub fn secret(mut self, value: impl Into<String>) -> Self {
+    pub fn secret(mut self, value: impl Into<Redact<String>>) -> Self {
         self.secret = value.into();
         self
     }

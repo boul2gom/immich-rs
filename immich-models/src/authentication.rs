@@ -6,6 +6,7 @@
 
 pub use crate::activities::UserAvatarColor;
 pub use crate::id::{ClusterGroupId, UserId};
+pub use crate::redact::Redact;
 pub use crate::server::LicenseResponseDTO;
 
 /// `AuthStatusResponseDTO`
@@ -120,16 +121,16 @@ pub struct ChangePasswordDTO {
     pub invalidate_sessions: bool,
     /// New password (min 8 characters) (required)
     #[serde(rename = "newPassword")]
-    pub new_password: String,
+    pub new_password: Redact<String>,
     /// Current password (required)
-    pub password: String,
+    pub password: Redact<String>,
 }
 
 impl ChangePasswordDTO {
     /// Creates a new [`ChangePasswordDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(new_password: impl Into<String>, password: impl Into<String>) -> Self {
+    pub fn new(new_password: impl Into<Redact<String>>, password: impl Into<Redact<String>>) -> Self {
         Self {
             invalidate_sessions: <bool>::default(),
             new_password: new_password.into(),
@@ -144,13 +145,13 @@ impl ChangePasswordDTO {
     }
     /// Sets `new_password`.
     #[must_use]
-    pub fn new_password(mut self, value: impl Into<String>) -> Self {
+    pub fn new_password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.new_password = value.into();
         self
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = value.into();
         self
     }
@@ -176,14 +177,14 @@ pub struct LoginCredentialDTO {
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
     pub email: String,
     /// User password (required)
-    pub password: String,
+    pub password: Redact<String>,
 }
 
 impl LoginCredentialDTO {
     /// Creates a new [`LoginCredentialDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(email: impl Into<String>, password: impl Into<String>) -> Self {
+    pub fn new(email: impl Into<String>, password: impl Into<Redact<String>>) -> Self {
         Self {
             email: email.into(),
             password: password.into(),
@@ -197,7 +198,7 @@ impl LoginCredentialDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = value.into();
         self
     }
@@ -222,7 +223,7 @@ impl LoginCredentialDTO {
 pub struct LoginResponseDTO {
     /// Access token (required)
     #[serde(rename = "accessToken")]
-    pub access_token: String,
+    pub access_token: Redact<String>,
     /// Is admin user (required)
     #[serde(rename = "isAdmin")]
     pub is_admin: bool,
@@ -250,7 +251,7 @@ impl LoginResponseDTO {
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(
-        access_token: impl Into<String>,
+        access_token: impl Into<Redact<String>>,
         is_admin: bool,
         is_onboarded: bool,
         name: impl Into<String>,
@@ -272,7 +273,7 @@ impl LoginResponseDTO {
     }
     /// Sets `access_token`.
     #[must_use]
-    pub fn access_token(mut self, value: impl Into<String>) -> Self {
+    pub fn access_token(mut self, value: impl Into<Redact<String>>) -> Self {
         self.access_token = value.into();
         self
     }
@@ -402,21 +403,21 @@ impl OAuthAuthorizeResponseDTO {
 #[non_exhaustive]
 pub struct OAuthBackchannelLogoutDTO {
     /// `OAuth` logout token (required)
-    pub logout_token: String,
+    pub logout_token: Redact<String>,
 }
 
 impl OAuthBackchannelLogoutDTO {
     /// Creates a new [`OAuthBackchannelLogoutDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(logout_token: impl Into<String>) -> Self {
+    pub fn new(logout_token: impl Into<Redact<String>>) -> Self {
         Self {
             logout_token: logout_token.into(),
         }
     }
     /// Sets `logout_token`.
     #[must_use]
-    pub fn logout_token(mut self, value: impl Into<String>) -> Self {
+    pub fn logout_token(mut self, value: impl Into<Redact<String>>) -> Self {
         self.logout_token = value.into();
         self
     }
@@ -440,7 +441,7 @@ pub struct OAuthCallbackDTO {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub code_verifier: Option<String>,
+    pub code_verifier: Option<Redact<String>>,
     /// `OAuth` state parameter
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub state: Option<String>,
@@ -461,13 +462,13 @@ impl OAuthCallbackDTO {
     }
     /// Sets `code_verifier`.
     #[must_use]
-    pub fn code_verifier(mut self, value: impl Into<String>) -> Self {
+    pub fn code_verifier(mut self, value: impl Into<Redact<String>>) -> Self {
         self.code_verifier = Some(value.into());
         self
     }
     /// Sets or clears `code_verifier`.
     #[must_use]
-    pub fn set_code_verifier(mut self, value: Option<String>) -> Self {
+    pub fn set_code_verifier(mut self, value: Option<Redact<String>>) -> Self {
         self.code_verifier = value;
         self
     }
@@ -575,20 +576,20 @@ impl OAuthConfigDTO {
 pub struct PinCodeChangeDTO {
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`) (required)
     #[serde(rename = "newPinCode")]
-    pub new_pin_code: String,
+    pub new_pin_code: Redact<String>,
     /// User password (required if PIN code is not provided)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
 }
 
 impl PinCodeChangeDTO {
     /// Creates a new [`PinCodeChangeDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(new_pin_code: impl Into<String>) -> Self {
+    pub fn new(new_pin_code: impl Into<Redact<String>>) -> Self {
         Self {
             new_pin_code: new_pin_code.into(),
             password: None,
@@ -597,31 +598,31 @@ impl PinCodeChangeDTO {
     }
     /// Sets `new_pin_code`.
     #[must_use]
-    pub fn new_pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn new_pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.new_pin_code = value.into();
         self
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = Some(value.into());
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
-    pub fn set_pin_code(mut self, value: Option<String>) -> Self {
+    pub fn set_pin_code(mut self, value: Option<Redact<String>>) -> Self {
         self.pin_code = value;
         self
     }
@@ -640,10 +641,10 @@ impl PinCodeChangeDTO {
 pub struct PinCodeResetDTO {
     /// User password (required if PIN code is not provided)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
 }
 
 impl PinCodeResetDTO {
@@ -658,25 +659,25 @@ impl PinCodeResetDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = Some(value.into());
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
-    pub fn set_pin_code(mut self, value: Option<String>) -> Self {
+    pub fn set_pin_code(mut self, value: Option<Redact<String>>) -> Self {
         self.pin_code = value;
         self
     }
@@ -694,21 +695,21 @@ impl PinCodeResetDTO {
 pub struct PinCodeSetupDTO {
     /// PIN code (4-6 digits) (pattern: `^\d{6}$`) (required)
     #[serde(rename = "pinCode")]
-    pub pin_code: String,
+    pub pin_code: Redact<String>,
 }
 
 impl PinCodeSetupDTO {
     /// Creates a new [`PinCodeSetupDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(pin_code: impl Into<String>) -> Self {
+    pub fn new(pin_code: impl Into<Redact<String>>) -> Self {
         Self {
             pin_code: pin_code.into(),
         }
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = value.into();
         self
     }
@@ -727,10 +728,10 @@ impl PinCodeSetupDTO {
 pub struct SessionUnlockDTO {
     /// User password (required if PIN code is not provided)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
 }
 
 impl SessionUnlockDTO {
@@ -745,25 +746,25 @@ impl SessionUnlockDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = Some(value.into());
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
-    pub fn set_pin_code(mut self, value: Option<String>) -> Self {
+    pub fn set_pin_code(mut self, value: Option<Redact<String>>) -> Self {
         self.pin_code = value;
         self
     }
@@ -786,14 +787,14 @@ pub struct SignUpDTO {
     /// User name (required)
     pub name: String,
     /// User password (required)
-    pub password: String,
+    pub password: Redact<String>,
 }
 
 impl SignUpDTO {
     /// Creates a new [`SignUpDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(email: impl Into<String>, name: impl Into<String>, password: impl Into<String>) -> Self {
+    pub fn new(email: impl Into<String>, name: impl Into<String>, password: impl Into<Redact<String>>) -> Self {
         Self {
             email: email.into(),
             name: name.into(),
@@ -814,7 +815,7 @@ impl SignUpDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = value.into();
         self
     }
@@ -1095,10 +1096,10 @@ pub struct UserLicense {
     pub activated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Activation key (required)
     #[serde(rename = "activationKey")]
-    pub activation_key: String,
+    pub activation_key: Redact<String>,
     /// License key (format: /^IM(SV|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV|CL)(-[\dA-Za-z]{4}){8}$`) (required)
     #[serde(rename = "licenseKey")]
-    pub license_key: String,
+    pub license_key: Redact<String>,
 }
 
 impl UserLicense {
@@ -1107,8 +1108,8 @@ impl UserLicense {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(
         activated_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        activation_key: impl Into<String>,
-        license_key: impl Into<String>,
+        activation_key: impl Into<Redact<String>>,
+        license_key: impl Into<Redact<String>>,
     ) -> Self {
         Self {
             activated_at,
@@ -1124,13 +1125,13 @@ impl UserLicense {
     }
     /// Sets `activation_key`.
     #[must_use]
-    pub fn activation_key(mut self, value: impl Into<String>) -> Self {
+    pub fn activation_key(mut self, value: impl Into<Redact<String>>) -> Self {
         self.activation_key = value.into();
         self
     }
     /// Sets `license_key`.
     #[must_use]
-    pub fn license_key(mut self, value: impl Into<String>) -> Self {
+    pub fn license_key(mut self, value: impl Into<Redact<String>>) -> Self {
         self.license_key = value.into();
         self
     }

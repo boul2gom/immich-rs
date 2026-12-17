@@ -9,6 +9,7 @@ pub use crate::albums::{AlbumUserRole, AssetOrder};
 pub use crate::assets::{AssetEditAction, AssetTypeEnum, AssetVisibility};
 pub use crate::id::{AlbumId, AssetId, FaceId, MemoryId, PersonId, StackId, UserId};
 pub use crate::memories::{MemoryType, MemoryTypeV1};
+pub use crate::redact::Redact;
 pub use crate::users::UserMetadataKey;
 
 /// `SyncAckDeleteDTO`
@@ -2525,7 +2526,7 @@ pub struct SyncAuthUserV1 {
     pub oauth_id: String,
     /// User pin code (required)
     #[serde(rename = "pinCode")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
     /// User profile changed at (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -2632,13 +2633,13 @@ impl SyncAuthUserV1 {
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = Some(value.into());
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
-    pub fn set_pin_code(mut self, value: Option<String>) -> Self {
+    pub fn set_pin_code(mut self, value: Option<Redact<String>>) -> Self {
         self.pin_code = value;
         self
     }
@@ -2724,7 +2725,7 @@ pub struct SyncAuthUserV2 {
     pub oauth_id: Option<String>,
     /// User pin code (required)
     #[serde(rename = "pinCode")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
     /// User profile changed at (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -2836,13 +2837,13 @@ impl SyncAuthUserV2 {
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = Some(value.into());
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
-    pub fn set_pin_code(mut self, value: Option<String>) -> Self {
+    pub fn set_pin_code(mut self, value: Option<Redact<String>>) -> Self {
         self.pin_code = value;
         self
     }

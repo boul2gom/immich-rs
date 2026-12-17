@@ -9,6 +9,7 @@ pub mod admin;
 pub use crate::activities::UserAvatarColor;
 pub use crate::albums::AssetOrder;
 pub use crate::id::UserId;
+pub use crate::redact::Redact;
 pub use crate::timeline::CalendarHeatmapResponseSeriesItem;
 
 /// `AlbumsResponse`
@@ -2202,7 +2203,7 @@ pub struct UserUpdateMeDTO {
     pub name: Option<String>,
     /// User password (deprecated, use change password endpoint)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
 }
 
 impl UserUpdateMeDTO {
@@ -2255,13 +2256,13 @@ impl UserUpdateMeDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }

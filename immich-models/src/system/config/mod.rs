@@ -7,6 +7,7 @@
 pub mod notifications;
 
 pub use crate::common::{CqMode, TranscodeHwAccel};
+pub use crate::redact::Redact;
 
 /// `AdminConfigBackupsDTO`
 ///
@@ -2111,7 +2112,7 @@ pub struct AdminConfigOAuthDTO {
     pub client_id: String,
     /// Client secret (required)
     #[serde(rename = "clientSecret")]
-    pub client_secret: String,
+    pub client_secret: Redact<String>,
     /// Default storage quota (required)
     #[serde(rename = "defaultStorageQuota")]
     pub default_storage_quota: Option<i64>,
@@ -2165,7 +2166,7 @@ impl AdminConfigOAuthDTO {
         auto_register: bool,
         button_text: impl Into<String>,
         client_id: impl Into<String>,
-        client_secret: impl Into<String>,
+        client_secret: impl Into<Redact<String>>,
         enabled: bool,
         end_session_endpoint: impl Into<String>,
         issuer_url: impl Into<String>,
@@ -2244,7 +2245,7 @@ impl AdminConfigOAuthDTO {
     }
     /// Sets `client_secret`.
     #[must_use]
-    pub fn client_secret(mut self, value: impl Into<String>) -> Self {
+    pub fn client_secret(mut self, value: impl Into<Redact<String>>) -> Self {
         self.client_secret = value.into();
         self
     }
@@ -2685,7 +2686,7 @@ pub struct AdminConfigSmtpTransportDTO {
     #[serde(rename = "ignoreCert")]
     pub ignore_cert: bool,
     /// SMTP password (required)
-    pub password: String,
+    pub password: Redact<String>,
     /// SMTP server port (required)
     pub port: u16,
     /// Whether to use secure connection (TLS/SSL) (required)
@@ -2701,7 +2702,7 @@ impl AdminConfigSmtpTransportDTO {
     pub fn new(
         host: impl Into<String>,
         ignore_cert: bool,
-        password: impl Into<String>,
+        password: impl Into<Redact<String>>,
         port: u16,
         secure: bool,
         username: impl Into<String>,
@@ -2729,7 +2730,7 @@ impl AdminConfigSmtpTransportDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = value.into();
         self
     }

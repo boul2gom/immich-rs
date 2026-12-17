@@ -5,6 +5,7 @@
 //! `OpenAPI` data models for `admin`.
 
 pub use crate::activities::UserAvatarColor;
+pub use crate::redact::Redact;
 
 /// `UserAdminCreateDTO`
 ///
@@ -38,10 +39,10 @@ pub struct UserAdminCreateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub notify: Option<bool>,
     /// User password (required)
-    pub password: String,
+    pub password: Redact<String>,
     /// PIN code (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
     /// Storage quota in bytes
     #[serde(rename = "quotaSizeInBytes", skip_serializing_if = "::std::option::Option::is_none")]
     pub quota_size_in_bytes: Option<i64>,
@@ -61,7 +62,7 @@ impl UserAdminCreateDTO {
     /// Creates a new [`UserAdminCreateDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(email: impl Into<String>, name: impl Into<String>, password: impl Into<String>) -> Self {
+    pub fn new(email: impl Into<String>, name: impl Into<String>, password: impl Into<Redact<String>>) -> Self {
         Self {
             avatar_color: None,
             email: email.into(),
@@ -125,19 +126,19 @@ impl UserAdminCreateDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = value.into();
         self
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = Some(value.into());
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
-    pub fn set_pin_code(mut self, value: Option<String>) -> Self {
+    pub fn set_pin_code(mut self, value: Option<Redact<String>>) -> Self {
         self.pin_code = value;
         self
     }
@@ -246,10 +247,10 @@ pub struct UserAdminUpdateDTO {
     pub name: Option<String>,
     /// User password
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// PIN code (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
     /// Storage quota in bytes
     #[serde(rename = "quotaSizeInBytes", skip_serializing_if = "::std::option::Option::is_none")]
     pub quota_size_in_bytes: Option<i64>,
@@ -332,25 +333,25 @@ impl UserAdminUpdateDTO {
     }
     /// Sets `password`.
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
+    pub fn password(mut self, value: impl Into<Redact<String>>) -> Self {
         self.password = Some(value.into());
         self
     }
     /// Sets or clears `password`.
     #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
+    pub fn set_password(mut self, value: Option<Redact<String>>) -> Self {
         self.password = value;
         self
     }
     /// Sets `pin_code`.
     #[must_use]
-    pub fn pin_code(mut self, value: impl Into<String>) -> Self {
+    pub fn pin_code(mut self, value: impl Into<Redact<String>>) -> Self {
         self.pin_code = Some(value.into());
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
-    pub fn set_pin_code(mut self, value: Option<String>) -> Self {
+    pub fn set_pin_code(mut self, value: Option<Redact<String>>) -> Self {
         self.pin_code = value;
         self
     }
