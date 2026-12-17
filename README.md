@@ -141,6 +141,8 @@ If you only need the `OpenAPI` data models and DTOs without network or HTTP depe
 immich-models = "1.2.2"
 ```
 
+> **Minimum supported Rust version (MSRV):** `immich-rs` requires **Rust 1.98** or newer, `immich-models` requires **Rust 1.89** or newer. Both use the Rust 2024 edition.
+
 ---
 
 ## 🔌 Optional features
