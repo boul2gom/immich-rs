@@ -1,6 +1,7 @@
 [package]
 name = "immich-models"
 edition.workspace = true
+rust-version = "1.89"
 version.workspace = true
 
 authors.workspace = true

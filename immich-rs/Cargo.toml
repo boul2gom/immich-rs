@@ -1,6 +1,7 @@
 [package]
 name = "immich-rs"
 edition.workspace = true
+rust-version = "1.98"
 version.workspace = true
 
 authors.workspace = true
