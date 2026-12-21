@@ -36,7 +36,7 @@ arc-swap = "1.9.5"
 bytes = "1.12.2"
 
 # Async & Network
-tokio = { version = "1.54.2" }
+tokio = { version = "1.55.0" }
 tokio-util = { version = "0.7.20" }
 reqwest = { version = "0.13.5", default-features = false }
 tower-service = "0.3.3"
