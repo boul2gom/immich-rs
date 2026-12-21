@@ -71,7 +71,7 @@ Add `immich-models` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-immich-models = "1.2.2"
+immich-models = "1.2.3"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 ```
