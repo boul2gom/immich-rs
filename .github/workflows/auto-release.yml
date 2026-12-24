@@ -21,7 +21,7 @@ on:
           - major
         default: 'auto'
       target_crate:
-        description: 'Target crate for manual release level (applies to all by default)'
+        description: 'Informational only: both crates are version-locked, so release_type always applies to the whole workspace'
         required: false
         type: choice
         options:
@@ -134,23 +134,59 @@ jobs:
       - name: 🛠️ Set up Rust toolchain
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
-      - name: 🚀 Check Semver compatibility (immich-rs)
-        id: semver
-        continue-on-error: true
-        if: ${{ needs.check_updates.outputs.has_updates == 'true' }}
-        uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
+      - name: 📌 Install cargo-semver-checks
+        if: ${{ needs.check_updates.outputs.has_updates == 'true' || needs.check_updates.outputs.has_models_updates == 'true' }}
+        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
-          package: immich-rs
-          feature-group: all-features
+          tool: cargo-semver-checks
 
-      - name: 🚀 Check Semver compatibility (immich-models)
+      - name: 🚀 Classify SemVer change (immich-rs)
+        id: semver
+        if: ${{ needs.check_updates.outputs.has_updates == 'true' }}
+        run: |
+          # cargo-semver-checks exit codes: 0 = compatible, 100 = lint failure (SemVer violation), anything else = operational error.
+          # Operational errors (network, rustdoc format lag, ...) must FAIL the job and never be mistaken for a breaking change.
+          set +e
+          cargo semver-checks check-release -p immich-rs --all-features --release-type patch
+          RC=$?
+          if [ "$RC" -eq 0 ]; then
+            BUMP=patch
+          elif [ "$RC" -eq 100 ]; then
+            cargo semver-checks check-release -p immich-rs --all-features --release-type minor
+            RC=$?
+            if [ "$RC" -eq 0 ]; then BUMP=minor
+            elif [ "$RC" -eq 100 ]; then BUMP=major
+            else echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"; exit 1
+            fi
+          else
+            echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"
+            exit 1
+          fi
+          echo "Required SemVer bump for immich-rs: $BUMP"
+          echo "bump=$BUMP" >> "$GITHUB_OUTPUT"
+
+      - name: 🚀 Classify SemVer change (immich-models)
         id: semver_models
-        continue-on-error: true
         if: ${{ needs.check_updates.outputs.has_models_updates == 'true' }}
-        uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
-        with:
-          package: immich-models
-          feature-group: default-features
+        run: |
+          set +e
+          cargo semver-checks check-release -p immich-models --default-features --release-type patch
+          RC=$?
+          if [ "$RC" -eq 0 ]; then
+            BUMP=patch
+          elif [ "$RC" -eq 100 ]; then
+            cargo semver-checks check-release -p immich-models --default-features --release-type minor
+            RC=$?
+            if [ "$RC" -eq 0 ]; then BUMP=minor
+            elif [ "$RC" -eq 100 ]; then BUMP=major
+            else echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"; exit 1
+            fi
+          else
+            echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"
+            exit 1
+          fi
+          echo "Required SemVer bump for immich-models: $BUMP"
+          echo "bump=$BUMP" >> "$GITHUB_OUTPUT"
 
       - name: 🔍 Resolve release type (immich-rs)
         id: resolve
@@ -170,12 +206,23 @@ jobs:
           elif [[ ("${{ github.event.inputs.target_crate }}" == "all" || "${{ github.event.inputs.target_crate }}" == "immich-rs" || -z "${{ github.event.inputs.target_crate }}") && "${{ github.event.inputs.release_type }}" == "patch" ]]; then
             echo "📌 Forced patch release for immich-rs"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          elif [[ "${{ steps.semver.outcome }}" == "success" ]]; then
+          elif [[ "${{ steps.semver.outputs.bump }}" == "patch" ]]; then
             echo "✅ No breaking changes detected — releasing as patch"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          else
-            echo "⚠️ Breaking changes detected — releasing as minor"
+          elif [[ "${{ steps.semver.outputs.bump }}" == "minor" ]]; then
+            echo "✨ Additive changes detected — releasing as minor"
             echo "resolved_type=minor" >> $GITHUB_OUTPUT
+          elif [[ "${{ steps.semver.outputs.bump }}" == "major" ]]; then
+            if [[ "${RS_VER%%.*}" == "0" ]]; then
+              echo "⚠️ Breaking changes detected (0.x) — releasing as minor"
+              echo "resolved_type=minor" >> $GITHUB_OUTPUT
+            else
+              echo "⚠️ Breaking changes detected — releasing as major"
+              echo "resolved_type=major" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "::error::Unable to determine the SemVer bump for immich-rs"
+            exit 1
           fi
 
       - name: 🔍 Resolve release type (immich-models)
@@ -196,22 +243,48 @@ jobs:
           elif [[ ("${{ github.event.inputs.target_crate }}" == "all" || "${{ github.event.inputs.target_crate }}" == "immich-models" || -z "${{ github.event.inputs.target_crate }}") && "${{ github.event.inputs.release_type }}" == "patch" ]]; then
             echo "📌 Forced patch release for immich-models"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          elif [[ "${{ steps.semver_models.outcome }}" == "success" ]]; then
+          elif [[ "${{ steps.semver_models.outputs.bump }}" == "patch" ]]; then
             echo "✅ No breaking changes detected — releasing immich-models as patch"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          else
-            echo "⚠️ Breaking changes detected — releasing immich-models as minor"
+          elif [[ "${{ steps.semver_models.outputs.bump }}" == "minor" ]]; then
+            echo "✨ Additive changes detected — releasing immich-models as minor"
             echo "resolved_type=minor" >> $GITHUB_OUTPUT
+          elif [[ "${{ steps.semver_models.outputs.bump }}" == "major" ]]; then
+            if [[ "${MODELS_VER%%.*}" == "0" ]]; then
+              echo "⚠️ Breaking changes detected (0.x) — releasing immich-models as minor"
+              echo "resolved_type=minor" >> $GITHUB_OUTPUT
+            else
+              echo "⚠️ Breaking changes detected — releasing immich-models as major"
+              echo "resolved_type=major" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "::error::Unable to determine the SemVer bump for immich-models"
+            exit 1
           fi
 
       - name: 🔄 Harmonize workspace release type
         id: harmonize
-        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' && needs.check_updates.outputs.has_updates == 'true' }}
+        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' || needs.check_updates.outputs.has_updates == 'true' }}
         run: |
           RS_TYPE="${{ steps.resolve.outputs.resolved_type }}"
           MODELS_TYPE="${{ steps.resolve_models.outputs.resolved_type }}"
+          MANUAL_TYPE="${{ github.event.inputs.release_type }}"
 
-          if [ -n "$RS_TYPE" ] && [ -n "$MODELS_TYPE" ]; then
+          # Both crates share `version.workspace = true`: they must always be released in lockstep.
+          if [[ -n "$MANUAL_TYPE" && "$MANUAL_TYPE" != "auto" && ( -n "$RS_TYPE" || -n "$MODELS_TYPE" ) ]]; then
+            echo "Manual release level '$MANUAL_TYPE' applies to the whole workspace"
+            echo "final_type=$MANUAL_TYPE" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          if [[ "${{ steps.resolve.outcome }}" == "success" && "${{ steps.resolve_models.outcome }}" == "success" ]]; then
+            if { [ -z "$RS_TYPE" ] && [ -n "$MODELS_TYPE" ]; } || { [ -n "$RS_TYPE" ] && [ -z "$MODELS_TYPE" ]; }; then
+              echo "::error::Partial publish state detected (immich-rs='$RS_TYPE', immich-models='$MODELS_TYPE'): one crate is unpublished at the current workspace version while the other is not. Resolve manually before releasing."
+              exit 1
+            fi
+          fi
+
+          if [ -n "$RS_TYPE" ] || [ -n "$MODELS_TYPE" ]; then
             if [[ "$RS_TYPE" == "major" || "$MODELS_TYPE" == "major" ]]; then
               FINAL_TYPE="major"
             elif [[ "$RS_TYPE" == "minor" || "$MODELS_TYPE" == "minor" ]]; then
@@ -279,7 +352,7 @@ jobs:
           git_committer_email: "actions-bot@boul2gom.com"
 
       - name: 🚀 Publish immich-models to crates.io
-        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' }}
+        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' || needs.semver_gate.outputs.resolved_models_type != '' }}
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
@@ -303,7 +376,7 @@ jobs:
           fi
 
       - name: ⏳ Wait for crates.io index propagation
-        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' && needs.check_updates.outputs.has_updates == 'true' }}
+        if: ${{ (needs.check_updates.outputs.has_models_updates == 'true' || needs.semver_gate.outputs.resolved_models_type != '') && needs.check_updates.outputs.has_updates == 'true' }}
         run: |
           MODELS_VER=$(grep -m 1 "^version = " Cargo.toml | cut -d '"' -f 2)
           echo "Waiting for immich-models $MODELS_VER to appear on crates.io..."

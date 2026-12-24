@@ -5,11 +5,13 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Never cancel a run on `main`: a later (e.g. Renovate) push would otherwise replace an in-flight E2E run with a skipped one.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check-spell:
@@ -17,12 +19,50 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      run_e2e: ${{ steps.changes.outputs.run_e2e }}
     steps:
       - name: 📁 Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: 📝 Check spelling
         uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+
+      - name: 🔍 Detect OpenAPI schema or E2E changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "run_e2e=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            CHANGED=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          elif [[ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            CHANGED=$(git diff --name-only "${BEFORE_SHA}..${HEAD_SHA}")
+          else
+            CHANGED=$(git diff --name-only HEAD~1..HEAD)
+          fi
+
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          # Generated schema code, spec, hand-written SDK runtime code and the E2E suite itself.
+          # Routine dependency / GitHub Actions / docs updates do not match and skip the E2E job.
+          if grep -qE '^(open-api/|immich-models/src/|immich-rs/src/|immich-rs/tests/e2e_workflow_tests\.rs$|immich-rs/tests/assets/)' <<< "$CHANGED"; then
+            echo "Schema or E2E changes detected — enabling E2E job."
+            echo "run_e2e=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No schema or E2E changes detected — skipping E2E job."
+            echo "run_e2e=false" >> "$GITHUB_OUTPUT"
+          fi
 
   check-format:
     name: 💄 Check formatting
@@ -193,8 +233,9 @@ jobs:
   e2e:
     name: 🚀 E2E Seeded Demo Instance (Docker)
     runs-on: ubuntu-latest
-    needs: [build-and-test, doc-tests]
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    needs: [check-spell, build-and-test, doc-tests]
+    if: needs.check-spell.outputs.run_e2e == 'true' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    timeout-minutes: 20
     env:
       CLICOLOR: 1
     permissions:
@@ -217,25 +258,40 @@ jobs:
 
       - name: 🐳 Pull Immich Docker images with retry
         run: |
+          IMMICH_VERSION=$(sed -n 's/^pub const TARGET_IMMICH_VERSION: &str = "\(.*\)";/\1/p' immich-models/src/lib.rs)
+          if [ -z "$IMMICH_VERSION" ]; then
+            echo "::error::Failed to extract TARGET_IMMICH_VERSION from immich-models/src/lib.rs"
+            exit 1
+          fi
+          echo "Resolved target Immich version: $IMMICH_VERSION"
+          echo "IMMICH_E2E_VERSION=$IMMICH_VERSION" >> "$GITHUB_ENV"
+
           images=(
             "valkey/valkey:8.0-alpine"
             "ghcr.io/immich-app/postgres:18-vectorchord1.1.1"
-            "ghcr.io/immich-app/immich-server:release"
+            "ghcr.io/immich-app/immich-server:${IMMICH_VERSION}"
           )
           for img in "${images[@]}"; do
             echo "::group::Pulling $img"
+            pulled=false
             for attempt in {1..3}; do
               if docker pull "$img"; then
+                pulled=true
                 break
               fi
               echo "Pull failed on attempt $attempt, retrying in 5s..."
               sleep 5
             done
             echo "::endgroup::"
+            if [ "$pulled" != "true" ]; then
+              echo "::error::Failed to pull $img after 3 attempts"
+              exit 1
+            fi
           done
 
       - name: 🚀 Run E2E Seeded Demo Workflow Tests
         run: cargo test -p immich-rs --test e2e_workflow_tests -- --ignored --nocapture
         env:
           RUST_LOG: info
+          IMMICH_RUN_E2E: "1"
           TESTCONTAINERS_RYUK_DISABLED: "true"
