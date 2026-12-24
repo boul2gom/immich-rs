@@ -40,6 +40,7 @@ scratch.rs
 # Runtime & Temporary outputs
 libs/
 temp/
+.codegraph/
 *.log
 logs/
 
