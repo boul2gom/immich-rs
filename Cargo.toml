@@ -50,7 +50,7 @@ httpdate = "1.0.4"
 http = "1.6.0"
 
 # Error & Observability
-thiserror = "2.0.21"
+thiserror = "2.0.24"
 anyhow = "1.0.105"
 tracing = "0.1.45"
 opentelemetry = { version = "0.33.1", default-features = false, features = ["metrics"] }
