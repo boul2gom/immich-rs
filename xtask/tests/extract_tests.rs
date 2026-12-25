@@ -89,6 +89,7 @@ fn extract_endpoints_fuses_path_level_params_and_normalizes_dto_names() {
         paginator: None,
         is_raw_response: false,
         deprecated: false,
+        deprecated_since: None,
     };
 
     assert_eq!(endpoints[0], expected);
@@ -271,4 +272,27 @@ fn face_endpoints_resolve_id_to_the_entity_the_server_expects() {
         resolve_endpoint_param_id("deleteFace", "assets/faces", "id"),
         Some("FaceId")
     );
+}
+
+#[test]
+fn deprecated_endpoints_name_the_immich_version_as_semver() {
+    let since = |version: &str| {
+        let spec = json!({
+            "paths": { "/jobs": { "get": {
+                "operationId": "getJobs",
+                "tags": ["Jobs"],
+                "deprecated": true,
+                "x-immich-history": [
+                    { "version": "v1", "state": "Added" },
+                    { "version": version, "state": "Deprecated" }
+                ],
+                "responses": { "204": { "description": "" } }
+            } } }
+        });
+        extract_endpoints(&spec).unwrap().remove(0).deprecated_since
+    };
+
+    assert_eq!(since("v3.2.1").as_deref(), Some("3.2.1"));
+    assert_eq!(since("v3.3").as_deref(), Some("3.3.0"));
+    assert_eq!(since("v1").as_deref(), Some("1.0.0"));
 }

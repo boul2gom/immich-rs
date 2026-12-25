@@ -670,7 +670,7 @@ impl<'a> Config<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.0", note = "Deprecated since Immich v3.2.0.")]
     pub fn get_config(&self) -> GetConfigBuilder<'a> {
         GetConfigBuilder {
             client: self.client,
@@ -691,7 +691,7 @@ impl<'a> Config<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.0", note = "Deprecated since Immich v3.2.0.")]
     pub fn get_config_defaults(&self) -> GetConfigDefaultsBuilder<'a> {
         GetConfigDefaultsBuilder {
             client: self.client,
@@ -845,7 +845,7 @@ impl<'a> Config<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.0", note = "Deprecated since Immich v3.2.0.")]
     pub fn update_config(&self, body: impl Into<AdminConfigDTO>) -> UpdateConfigBuilder<'a> {
         UpdateConfigBuilder {
             client: self.client,

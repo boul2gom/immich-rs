@@ -1461,7 +1461,7 @@ impl<'a> Search<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.0", note = "Deprecated since Immich v3.2.0.")]
     pub fn search_large_assets(&self) -> SearchLargeAssetsBuilder<'a> {
         SearchLargeAssetsBuilder {
             client: self.client,

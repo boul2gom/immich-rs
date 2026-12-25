@@ -75,6 +75,7 @@ fn codegen_client_builder_and_urlencoded_endpoint_match_snapshot() {
             paginator: None,
             is_raw_response: false,
             deprecated: false,
+            deprecated_since: None,
         },
         EndpointDef {
             description: None,
@@ -93,6 +94,7 @@ fn codegen_client_builder_and_urlencoded_endpoint_match_snapshot() {
             paginator: None,
             is_raw_response: false,
             deprecated: false,
+            deprecated_since: None,
         },
     ];
 

@@ -46,6 +46,17 @@ pub struct EndpointDef {
     pub paginator: Option<crate::client::detect_pagination::PaginatorDef>,
     pub is_raw_response: bool,
     pub deprecated: bool,
+    /// Immich version that deprecated the endpoint, as `SemVer` without the `v`.
+    pub deprecated_since: Option<String>,
+}
+
+/// Reads the deprecation version from `x-immich-history`, completing short versions: `v3.3` gives `3.3.0`.
+fn deprecated_since(op: &Value) -> Option<String> {
+    let history = op.get("x-immich-history")?.as_array()?;
+    let entry = history.iter().find(|entry| entry["state"] == "Deprecated")?;
+    let version = entry["version"].as_str()?.trim_start_matches('v');
+    let missing = 2_usize.saturating_sub(version.matches('.').count());
+    Some(format!("{version}{}", ".0".repeat(missing)))
 }
 
 fn parse_param(p: &Value) -> Result<Option<ParamDef>> {
@@ -228,6 +239,7 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                     .get("deprecated")
                     .and_then(serde_json::Value::as_bool)
                     .unwrap_or(false),
+                deprecated_since: deprecated_since(op),
             });
         }
     }

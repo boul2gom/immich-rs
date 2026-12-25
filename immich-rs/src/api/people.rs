@@ -1422,7 +1422,7 @@ impl<'a> People<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.1", note = "Deprecated since Immich v3.2.1.")]
     pub fn merge_person_legacy(
         &self,
         id: impl Into<PersonId>,

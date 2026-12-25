@@ -42,10 +42,15 @@ pub(crate) fn param_ident(_endpoint: &EndpointDef, param_name: &str) -> proc_mac
 }
 
 pub(crate) fn deprecated_attr(endpoint: &EndpointDef) -> TokenStream {
-    if endpoint.deprecated {
-        quote! { #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")] }
+    if !endpoint.deprecated {
+        return quote! {};
+    }
+    if let Some(since) = &endpoint.deprecated_since {
+        // rustdoc shows `since` as if it were a version of this crate, so the note names Immich.
+        let note = format!("Deprecated since Immich v{since}.");
+        quote! { #[deprecated(since = #since, note = #note)] }
     } else {
-        quote! {}
+        quote! { #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")] }
     }
 }
 

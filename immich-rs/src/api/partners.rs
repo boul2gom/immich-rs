@@ -361,7 +361,7 @@ impl<'a> Partners<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "1.0.0", note = "Deprecated since Immich v1.0.0.")]
     pub fn create_partner_deprecated(&self, id: impl Into<UserId>) -> CreatePartnerDeprecatedBuilder<'a> {
         CreatePartnerDeprecatedBuilder {
             client: self.client,
