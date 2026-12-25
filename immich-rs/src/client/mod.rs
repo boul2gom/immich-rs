@@ -34,7 +34,7 @@ impl std::fmt::Debug for ClientState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ClientState")
             .field("raw_http", &self.raw_http)
-            .field("base_url", &self.base_url)
+            .field("base_url", &crate::utils::without_userinfo(&self.base_url))
             .field("auth", &**self.auth.load())
             .field("retry_policy", &self.retry_policy)
             .finish_non_exhaustive()

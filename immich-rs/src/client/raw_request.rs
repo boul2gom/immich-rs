@@ -122,10 +122,20 @@ impl<'a> RawRequestBuilder<'a> {
 
 impl std::fmt::Debug for RawRequestBuilder<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // `key` and `slug` open a shared link.
+        let query: Vec<_> = self
+            .query
+            .iter()
+            .map(|(name, value)| match name.as_str() {
+                "key" | "slug" => (name.as_str(), "[REDACTED]"),
+                _ => (name.as_str(), value.as_str()),
+            })
+            .collect();
         f.debug_struct("RawRequestBuilder")
             .field("method", &self.method)
-            .field("path", &self.path)
-            .field("query", &self.query)
+            // A query written in the path by mistake may hold a secret too.
+            .field("path", &self.path.split('?').next().unwrap_or_default())
+            .field("query", &query)
             .field("has_body", &self.body.is_some())
             .field("body_content_type", &self.body_content_type)
             .finish_non_exhaustive()

@@ -8,6 +8,7 @@ use anyhow::Result;
 use futures_util::StreamExt;
 use immich_models::admin::maintenance::IntegrityReport;
 use immich_models::albums::CreateAlbumDTO;
+use immich_models::assets::downloads::DownloadArchiveDTO;
 use immich_rs::{UploadOptions, calculate_file_checksum};
 use pretty_assertions::assert_eq;
 use tempfile::tempdir;
@@ -835,6 +836,16 @@ async fn builder_debug_redacts_shared_link_key_and_slug_but_not_metadata_key() {
         "{shared}"
     );
     assert!(shared.contains(&id.to_string()), "{shared}");
+
+    let archive = format!(
+        "{:?}",
+        client
+            .assets()
+            .downloads()
+            .download_archive(DownloadArchiveDTO::new([id]))
+            .key("share-key")
+    );
+    assert!(archive.contains("body:") && !archive.contains("share-key"), "{archive}");
 
     let without_key = format!("{:?}", client.assets().get_asset_info(id));
     assert!(without_key.contains("key: None, slug: None"), "{without_key}");

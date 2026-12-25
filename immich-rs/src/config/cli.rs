@@ -41,7 +41,7 @@ mod cli_impl {
 
     use super::{Error, Result, resolve_from_env_with};
 
-    #[derive(Deserialize, Debug)]
+    #[derive(Deserialize)]
     struct ImmichCliConfig {
         #[serde(alias = "instanceUrl", alias = "instance_url", alias = "url")]
         instance_url: String,
@@ -49,7 +49,7 @@ mod cli_impl {
         api_key: String,
     }
 
-    #[derive(Deserialize, Debug)]
+    #[derive(Deserialize)]
     struct ImmichGoConfig {
         #[serde(alias = "server", alias = "url", alias = "instance_url", alias = "instanceUrl")]
         server: String,

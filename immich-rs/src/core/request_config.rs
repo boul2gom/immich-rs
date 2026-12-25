@@ -7,13 +7,26 @@ use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use crate::error::{Error, Result};
 
 /// Per-request configuration options that override or extend client defaults.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct RequestConfig {
     /// Optional per-request timeout.
     pub timeout: Option<Duration>,
     /// Custom headers added to this specific request.
     pub headers: HeaderMap,
     invalid_header: Option<String>,
+}
+
+impl std::fmt::Debug for RequestConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // `headers` is public, so its values may not have gone through `insert_header`.
+        let mut headers = self.headers.clone();
+        crate::utils::mark_sensitive(&mut headers);
+        f.debug_struct("RequestConfig")
+            .field("timeout", &self.timeout)
+            .field("headers", &headers)
+            .field("invalid_header", &self.invalid_header)
+            .finish()
+    }
 }
 
 impl RequestConfig {
@@ -39,7 +52,8 @@ impl RequestConfig {
         V: TryInto<HeaderValue>,
     {
         match (name.try_into(), value.try_into()) {
-            (Ok(k), Ok(v)) => {
+            (Ok(k), Ok(mut v)) => {
+                v.set_sensitive(true);
                 self.headers.insert(k, v);
             }
             (Err(_), _) => {

@@ -183,3 +183,68 @@ async fn byte_stream_filename_returns_none_for_missing_or_malformed_header() {
 
     assert_eq!(stream.filename(), None);
 }
+
+#[tokio::test]
+async fn byte_stream_debug_hides_every_session_cookie_but_keeps_useful_headers() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/auth/login"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_raw("{}", "application/json")
+                .append_header("set-cookie", "immich_access_token=hunter2; HttpOnly")
+                .append_header("set-cookie", "immich_other=hunter2-bis"),
+        )
+        .mount(&server)
+        .await;
+    let client = immich_rs::ImmichClient::new(server.uri(), "k").unwrap();
+
+    let stream = client.post("/auth/login").send().await.unwrap();
+    let shown = format!("{stream:?} {:?}", stream.headers());
+    assert!(
+        shown.contains("set-cookie") && shown.contains("application/json"),
+        "{shown}"
+    );
+    assert!(!shown.contains("hunter2"), "{shown}");
+    assert_eq!(
+        stream.headers().get("set-cookie").unwrap(),
+        "immich_access_token=hunter2; HttpOnly"
+    );
+
+    let response = stream.into_inner().unwrap();
+    assert!(!format!("{response:?}").contains("hunter2"), "{response:?}");
+}
+
+#[tokio::test]
+async fn bytes_error_on_truncated_body_keeps_the_host_but_not_the_share_key() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let _ = socket.read(&mut [0; 4096]).await.unwrap();
+        socket
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\nabc")
+            .await
+            .unwrap();
+    });
+    let client = immich_rs::ImmichClient::builder()
+        .base_url(format!("http://{addr}"))
+        .api_key("k")
+        .max_retries(0)
+        .build()
+        .unwrap();
+
+    let download = async {
+        let stream = client.get("/x").query_param("key", "hunter2").await.unwrap();
+        stream.bytes().await.unwrap_err()
+    };
+    let err = tokio::time::timeout(std::time::Duration::from_secs(10), download)
+        .await
+        .expect("the truncated body must fail, not hang");
+
+    assert!(matches!(err, immich_rs::Error::Transport(_)), "{err:?}");
+    assert!(err.to_string().contains(&format!("{addr}/x")), "{err}");
+    assert!(!format!("{err} {err:?}").contains("hunter2"), "{err:?}");
+}

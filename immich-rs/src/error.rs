@@ -133,8 +133,10 @@ pub enum Error {
     },
 
     /// Network or HTTP transport error.
+    ///
+    /// Its URL keeps the host and path, without credentials or query parameters.
     #[error("Network or protocol error: {0}")]
-    Transport(#[from] reqwest::Error),
+    Transport(#[source] reqwest::Error),
 
     /// JSON serialization or deserialization failure.
     #[error("Data parsing error: {0}")]
@@ -155,6 +157,16 @@ pub enum Error {
     /// Real-time Socket.IO connection or protocol error.
     #[error("Socket.IO error: {0}")]
     SocketIo(String),
+}
+
+impl From<reqwest::Error> for Error {
+    fn from(mut err: reqwest::Error) -> Self {
+        if let Some(url) = err.url_mut() {
+            *url = crate::utils::without_userinfo(url);
+            url.set_query(None);
+        }
+        Self::Transport(err)
+    }
 }
 
 impl From<immich_models::common::error::ConversionError> for Error {
@@ -244,6 +256,14 @@ pub fn classify_error_code(status: StatusCode, message: &str, error_field: Optio
 }
 
 impl Error {
+    /// Cleans the URL of a [`Self::Transport`] that a custom connector or layer built without going through `From`.
+    pub(crate) fn without_url_secrets(self) -> Self {
+        match self {
+            Self::Transport(err) => Self::from(err),
+            other => other,
+        }
+    }
+
     pub(crate) async fn from_api_response(module: &'static str, resp: reqwest::Response) -> Self {
         let status = resp.status();
         let retry_after =

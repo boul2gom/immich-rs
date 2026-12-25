@@ -21,7 +21,7 @@ pub(crate) fn build_endpoint_url(base_url: &Url, segments: &[PathSegment<'_>]) -
     {
         let mut path_segments = url
             .path_segments_mut()
-            .map_err(|()| Error::Validation(format!("base_url cannot be a base URL: {base_url}")))?;
+            .map_err(|()| Error::Validation("base_url cannot be a base URL".into()))?;
         path_segments.pop_if_empty();
 
         for seg in segments {
@@ -84,7 +84,7 @@ impl ImmichClient {
         let url = request.url();
         let host = url.host_str().unwrap_or_default().to_string();
         let port = url.port_or_known_default().unwrap_or(80);
-        let mut clean_url = url.clone();
+        let mut clean_url = crate::utils::without_userinfo(url);
         clean_url.set_query(None);
         let url_str = clean_url.to_string();
 
@@ -105,7 +105,7 @@ impl ImmichClient {
             #[cfg(feature = "opentelemetry")]
             let start_time = crate::core::time::Instant::now();
 
-            let result = service.call(request).await;
+            let result = service.call(request).await.map_err(Error::without_url_secrets);
 
             #[cfg(feature = "opentelemetry")]
             {
