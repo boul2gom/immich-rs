@@ -156,11 +156,11 @@ async fn forbidden_response_maps_to_auth_error() -> Result<()> {
 
     Mock::given(method("POST"))
         .and(path("/auth/validateToken"))
-        .respond_with(ResponseTemplate::new(403).set_body_json(serde_json::json!({
-            "message": ["Forbidden", "Token expired"],
-            "correlationId": "req-123",
-            "statusCode": 403
-        })))
+        .respond_with(
+            ResponseTemplate::new(403)
+                .insert_header("X-Correlation-ID", "req-123")
+                .set_body_json(serde_json::json!({"message": ["Forbidden", "Token expired"]})),
+        )
         .mount(&server)
         .await;
 
