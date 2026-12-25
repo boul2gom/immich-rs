@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-27
+
+This branch keeps `immich-rs` maintained for Immich v3. For Immich v4, use `3.x`: the README has a [compatibility table](README.md#-compatibility).
+
+### Fixed
+- **Correlation ID of an error**: `Error::correlation_id()` reads the `X-Correlation-ID` header, where Immich sends it. It used to look only in the body, so it was always `None`.
+
 ## [2.0.0] - 2026-12-25
 
 ### Added
