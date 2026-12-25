@@ -11,10 +11,10 @@ pub use crate::plugins::{WorkflowTrigger, WorkflowType};
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] |  | Workflow description |
+/// | `description` | [`String`](::std::string::String) |  | Workflow description |
 /// | `enabled` | `bool` |  | Workflow enabled |
 /// | `logging` | `bool` |  | Workflow logs run results |
-/// | `name` | [`String`] |  | Workflow name |
+/// | `name` | [`String`](::std::string::String) |  | Workflow name |
 /// | `steps` | [`Vec<WorkflowStepDTO>`](crate::workflows::WorkflowStepDTO) |  |  |
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
 ///
@@ -140,9 +140,9 @@ impl WorkflowCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `at` | [`DateTime`](::chrono::DateTime) | ✓ | Workflow run date/time (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Workflow run date/time (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | Workflow log entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `last_step` | `object` |  | Last step ran, if the workflow ended early |
+/// | `last_step` | [`WorkflowLogEntryLastStep`] |  | Last step ran, if the workflow ended early |
 /// | `result` | [`WorkflowResult`] | ✓ |  |
 /// | `trigger_data_id` | [`Uuid`](::uuid::Uuid) |  | Workflow trigger data ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
 ///
@@ -263,15 +263,15 @@ impl WorkflowLogEntryLastStep {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `created_at` | [`String`] | ✓ | Creation date |
-/// | `description` | [`String`] | ✓ | Workflow description |
+/// | `created_at` | [`String`](::std::string::String) | ✓ | Creation date |
+/// | `description` | [`String`](::std::string::String) | ✓ | Workflow description |
 /// | `enabled` | `bool` | ✓ | Workflow enabled |
-/// | `id` | [`WorkflowId`](crate::id::WorkflowId) | ✓ | Workflow ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`WorkflowId`] | ✓ | Workflow ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `logging` | `bool` | ✓ | Workflow logs run results |
-/// | `name` | [`String`] | ✓ | Workflow name |
+/// | `name` | [`String`](::std::string::String) | ✓ | Workflow name |
 /// | `steps` | [`Vec<WorkflowStepDTO>`](crate::workflows::WorkflowStepDTO) | ✓ | Workflow steps |
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
-/// | `updated_at` | [`String`] | ✓ | Update date |
+/// | `updated_at` | [`String`](::std::string::String) | ✓ | Update date |
 ///
 /// See: <https://api.immich.app/models/WorkflowResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -500,8 +500,8 @@ impl<'de> ::serde::Deserialize<'de> for WorkflowResult {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] | ✓ | Workflow description |
-/// | `name` | [`String`] | ✓ | Workflow name |
+/// | `description` | [`String`](::std::string::String) | ✓ | Workflow description |
+/// | `name` | [`String`](::std::string::String) | ✓ | Workflow name |
 /// | `steps` | [`Vec<WorkflowShareStepDTO>`](crate::workflows::WorkflowShareStepDTO) | ✓ | Workflow steps |
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
 ///
@@ -573,9 +573,9 @@ impl WorkflowShareResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `config` | `object` | ✓ | Step configuration |
+/// | `config` | `Map<String, Value>` | ✓ | Step configuration |
 /// | `enabled` | `bool` |  | Step is enabled |
-/// | `method` | [`String`] | ✓ | Step plugin method |
+/// | `method` | [`String`](::std::string::String) | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/WorkflowShareStepDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -637,9 +637,9 @@ impl WorkflowShareStepDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `config` | `object` | ✓ | Step configuration |
+/// | `config` | `Map<String, Value>` | ✓ | Step configuration |
 /// | `enabled` | `bool` |  | Step is enabled |
-/// | `method` | [`String`] | ✓ | Step plugin method |
+/// | `method` | [`String`](::std::string::String) | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/WorkflowStepDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -742,10 +742,10 @@ impl WorkflowTriggerResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] |  | Workflow description |
+/// | `description` | [`String`](::std::string::String) |  | Workflow description |
 /// | `enabled` | `bool` |  | Workflow enabled |
 /// | `logging` | `bool` |  | Workflow logs run results |
-/// | `name` | [`String`] |  | Workflow name |
+/// | `name` | [`String`](::std::string::String) |  | Workflow name |
 /// | `steps` | [`Vec<WorkflowStepDTO>`](crate::workflows::WorkflowStepDTO) |  |  |
 /// | `trigger` | [`WorkflowTrigger`] |  | Workflow trigger type |
 ///

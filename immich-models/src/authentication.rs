@@ -12,11 +12,11 @@ pub use crate::server::LicenseResponseDTO;
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `expires_at` | [`String`] |  | Session expiration date |
+/// | `expires_at` | [`String`](::std::string::String) |  | Session expiration date |
 /// | `is_elevated` | `bool` | ✓ | Is elevated session |
 /// | `password` | `bool` | ✓ | Has password set |
 /// | `pin_code` | `bool` | ✓ | Has PIN code set |
-/// | `pin_expires_at` | [`String`] |  | PIN expiration date |
+/// | `pin_expires_at` | [`String`](::std::string::String) |  | PIN expiration date |
 ///
 /// See: <https://api.immich.app/models/AuthStatusResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -108,8 +108,8 @@ impl AuthStatusResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `invalidate_sessions` | `bool` |  | Invalidate all other sessions |
-/// | `new_password` | [`String`] | ✓ | New password (min 8 characters) |
-/// | `password` | [`String`] | ✓ | Current password |
+/// | `new_password` | [`String`](::std::string::String) | ✓ | New password (min 8 characters) |
+/// | `password` | [`String`](::std::string::String) | ✓ | Current password |
 ///
 /// See: <https://api.immich.app/models/ChangePasswordDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -176,8 +176,8 @@ impl From<LicenseResponseDTO> for UserLicense {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `password` | [`String`] | ✓ | User password |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `password` | [`String`](::std::string::String) | ✓ | User password |
 ///
 /// See: <https://api.immich.app/models/LoginCredentialDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -226,14 +226,14 @@ impl LoginCredentialDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `access_token` | [`String`] | ✓ | Access token |
+/// | `access_token` | [`String`](::std::string::String) | ✓ | Access token |
 /// | `is_admin` | `bool` | ✓ | Is admin user |
 /// | `is_onboarded` | `bool` | ✓ | Is onboarded |
-/// | `name` | [`String`] | ✓ | User name |
-/// | `profile_image_path` | [`String`] | ✓ | Profile image path |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
+/// | `profile_image_path` | [`String`](::std::string::String) | ✓ | Profile image path |
 /// | `should_change_password` | `bool` | ✓ | Should change password |
-/// | `user_email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/LoginResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -358,7 +358,7 @@ impl LoginResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `redirect_uri` | [`String`] | ✓ | Redirect URI |
+/// | `redirect_uri` | [`String`](::std::string::String) | ✓ | Redirect URI |
 /// | `successful` | `bool` | ✓ | Logout successful |
 ///
 /// See: <https://api.immich.app/models/LogoutResponseDto>
@@ -400,7 +400,7 @@ impl LogoutResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `url` | [`String`] | ✓ | `OAuth` authorization URL |
+/// | `url` | [`String`](::std::string::String) | ✓ | `OAuth` authorization URL |
 ///
 /// See: <https://api.immich.app/models/OAuthAuthorizeResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -437,7 +437,7 @@ impl OAuthAuthorizeResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `logout_token` | [`String`] | ✓ | `OAuth` logout token |
+/// | `logout_token` | [`String`](::std::string::String) | ✓ | `OAuth` logout token |
 ///
 /// See: <https://api.immich.app/models/OAuthBackchannelLogoutDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -476,9 +476,9 @@ impl OAuthBackchannelLogoutDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `code_verifier` | [`String`] |  | `OAuth` code verifier (PKCE) |
-/// | `state` | [`String`] |  | `OAuth` state parameter |
-/// | `url` | [`String`] | ✓ | `OAuth` callback URL |
+/// | `code_verifier` | [`String`](::std::string::String) |  | `OAuth` code verifier (PKCE) |
+/// | `state` | [`String`](::std::string::String) |  | `OAuth` state parameter |
+/// | `url` | [`String`](::std::string::String) | ✓ | `OAuth` callback URL |
 ///
 /// See: <https://api.immich.app/models/OAuthCallbackDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -555,9 +555,9 @@ impl OAuthCallbackDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `code_challenge` | [`String`] |  | `OAuth` code challenge (PKCE) |
-/// | `redirect_uri` | [`String`] | ✓ | `OAuth` redirect URI |
-/// | `state` | [`String`] |  | `OAuth` state parameter |
+/// | `code_challenge` | [`String`](::std::string::String) |  | `OAuth` code challenge (PKCE) |
+/// | `redirect_uri` | [`String`](::std::string::String) | ✓ | `OAuth` redirect URI |
+/// | `state` | [`String`](::std::string::String) |  | `OAuth` state parameter |
 ///
 /// See: <https://api.immich.app/models/OAuthConfigDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -635,9 +635,9 @@ impl OAuthConfigDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `new_pin_code` | [`String`] | ✓ | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
-/// | `password` | [`String`] |  | User password (required if PIN code is not provided) |
-/// | `pin_code` | [`String`] |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `new_pin_code` | [`String`](::std::string::String) | ✓ | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `password` | [`String`](::std::string::String) |  | User password (required if PIN code is not provided) |
+/// | `pin_code` | [`String`](::std::string::String) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeChangeDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -711,8 +711,8 @@ impl PinCodeChangeDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `password` | [`String`] |  | User password (required if PIN code is not provided) |
-/// | `pin_code` | [`String`] |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `password` | [`String`](::std::string::String) |  | User password (required if PIN code is not provided) |
+/// | `pin_code` | [`String`](::std::string::String) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeResetDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -775,7 +775,7 @@ impl PinCodeResetDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `pin_code` | [`String`] | ✓ | PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `pin_code` | [`String`](::std::string::String) | ✓ | PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeSetupDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -815,8 +815,8 @@ impl PinCodeSetupDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `password` | [`String`] |  | User password (required if PIN code is not provided) |
-/// | `pin_code` | [`String`] |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `password` | [`String`](::std::string::String) |  | User password (required if PIN code is not provided) |
+/// | `pin_code` | [`String`](::std::string::String) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/SessionUnlockDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -879,9 +879,9 @@ impl SessionUnlockDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `name` | [`String`] | ✓ | User name |
-/// | `password` | [`String`] | ✓ | User password |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
+/// | `password` | [`String`](::std::string::String) | ✓ | User password |
 ///
 /// See: <https://api.immich.app/models/SignUpDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -941,23 +941,23 @@ impl SignUpDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] | ✓ |  |
-/// | `cluster_group_id` | [`ClusterGroupId`](crate::id::ClusterGroupId) | ✓ | Cluster group the user is a member of (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `deleted_at` | [`DateTime`](::chrono::DateTime) | ✓ | Deletion date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `cluster_group_id` | [`ClusterGroupId`] | ✓ | Cluster group the user is a member of (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `deleted_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Deletion date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_admin` | `bool` | ✓ | Is admin user |
 /// | `license` | [`UserLicense`] | ✓ |  |
-/// | `name` | [`String`] | ✓ | User name |
-/// | `oauth_id` | [`String`] | ✓ | `OAuth` ID |
-/// | `profile_changed_at` | [`DateTime`](::chrono::DateTime) | ✓ | Profile change date |
-/// | `profile_image_path` | [`String`] | ✓ | Profile image path |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
+/// | `oauth_id` | [`String`](::std::string::String) | ✓ | `OAuth` ID |
+/// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Profile change date |
+/// | `profile_image_path` | [`String`](::std::string::String) | ✓ | Profile image path |
 /// | `quota_size_in_bytes` | `i64` | ✓ | Storage quota in bytes |
 /// | `quota_usage_in_bytes` | `i64` | ✓ | Storage usage in bytes |
 /// | `should_change_password` | `bool` | ✓ | Require password change on next login |
 /// | `status` | [`UserStatus`] | ✓ |  |
-/// | `storage_label` | [`String`] | ✓ | Storage label |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `storage_label` | [`String`](::std::string::String) | ✓ | Storage label |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 ///
 /// See: <https://api.immich.app/models/UserAdminResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1198,9 +1198,9 @@ impl UserAdminResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `activated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Activation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `activation_key` | [`String`] | ✓ | Activation key |
-/// | `license_key` | [`String`] | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
+/// | `activated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Activation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `activation_key` | [`String`](::std::string::String) | ✓ | Activation key |
+/// | `license_key` | [`String`](::std::string::String) | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
 ///
 /// See: <https://api.immich.app/models/UserLicense>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]

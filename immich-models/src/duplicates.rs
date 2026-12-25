@@ -42,7 +42,7 @@ impl DuplicateResolveDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `duplicate_id` | [`DuplicateId`](crate::id::DuplicateId) | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$` |
+/// | `duplicate_id` | [`DuplicateId`] | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$` |
 /// | `keep_asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs to keep |
 /// | `trash_asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs to trash or delete |
 ///
@@ -101,7 +101,7 @@ impl DuplicateResolveGroupDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `assets` | [`Vec<AssetResponseDTO>`](crate::assets::AssetResponseDTO) | ✓ | Duplicate assets |
-/// | `duplicate_id` | [`DuplicateId`](crate::id::DuplicateId) | ✓ | Duplicate group ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `duplicate_id` | [`DuplicateId`] | ✓ | Duplicate group ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `suggested_keep_asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Suggested asset IDs to keep based on file size and EXIF data |
 ///
 /// See: <https://api.immich.app/models/DuplicateResponseDto>

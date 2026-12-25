@@ -1351,61 +1351,85 @@ impl<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::Buil
         self.schema_docs.get(original)
     }
 
-    fn format_doc_type(
-        &self,
-        struct_name: &str,
-        field_snake: &str,
-        type_hint: &str,
-        in_scope_types: &HashSet<String>,
-    ) -> String {
-        if let Some(id_name) = crate::common::id_mapping::resolve_struct_field_id(struct_name, field_snake) {
-            if type_hint.starts_with("Vec<") {
-                return format!("[`Vec<{id_name}>`](crate::id::{id_name})");
-            }
-            return format!("[`{id_name}`](crate::id::{id_name})");
+    /// Doc-table cell for a field type: its real Rust type, `Option` layers dropped (the "Required" column says it).
+    fn format_doc_type(&self, ty: &syn::Type, in_scope_types: &HashSet<String>) -> String {
+        let mut ty = ty;
+        while let Some(inner) = extract_option_inner(ty) {
+            ty = inner;
         }
+        let display = doc_type_display(ty);
+        let mut leaves = Vec::new();
+        doc_type_leaves(ty, &mut leaves);
+        let [leaf] = leaves.as_slice() else {
+            return format!("`{display}`");
+        };
+        if let Some(mod_path) = self.type_to_module.get(leaf) {
+            if *leaf == display && in_scope_types.contains(leaf) {
+                return format!("[`{leaf}`]");
+            }
+            return format!("[`{display}`](crate::{}::{leaf})", mod_path.replace('/', "::"));
+        }
+        let target = match leaf.as_str() {
+            "String" => "::std::string::String",
+            "Uuid" => "::uuid::Uuid",
+            "DateTime" => "::chrono::DateTime",
+            _ => return format!("`{display}`"),
+        };
+        format!("[`{display}`]({target})")
+    }
+}
 
-        if type_hint == "Uuid" {
-            return "[`Uuid`](::uuid::Uuid)".to_string();
-        }
-        if type_hint == "DateTime" {
-            return "[`DateTime`](::chrono::DateTime)".to_string();
-        }
-        if type_hint == "String" {
-            return "[`String`]".to_string();
-        }
-        if type_hint == "Bytes (as String)" {
-            return "`Vec<u8>`".to_string();
-        }
-        if let Some(inner) = type_hint.strip_prefix("Vec<").and_then(|s| s.strip_suffix('>')) {
-            if inner == "Uuid" {
-                return "[`Vec<Uuid>`](::uuid::Uuid)".to_string();
+/// Last-segment spelling of a type, generics included: `::std::vec::Vec<AlbumId>` -> `Vec<AlbumId>`.
+fn doc_type_display(ty: &syn::Type) -> String {
+    match ty {
+        syn::Type::Path(tp) => tp.path.segments.last().map_or_else(String::new, |seg| {
+            let args: Vec<String> = match &seg.arguments {
+                syn::PathArguments::AngleBracketed(a) => a
+                    .args
+                    .iter()
+                    .filter_map(|arg| match arg {
+                        syn::GenericArgument::Type(t) => Some(doc_type_display(t)),
+                        _ => None,
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            if args.is_empty() {
+                seg.ident.to_string()
+            } else {
+                format!("{}<{}>", seg.ident, args.join(", "))
             }
-            if inner == "DateTime" {
-                return "[`Vec<DateTime>`](::chrono::DateTime)".to_string();
-            }
-            if inner == "String" {
-                return "[`Vec<String>`](::std::vec::Vec)".to_string();
-            }
-            let rust_inner = crate::common::naming::rename_type(inner);
-            if let Some(mod_path) = self.type_to_module.get(&rust_inner) {
-                let mod_rs = mod_path.replace('/', "::");
-                return format!("[`Vec<{rust_inner}>`](crate::{mod_rs}::{rust_inner})");
-            }
-            return format!("`Vec<{rust_inner}>`");
-        }
-        if type_hint.chars().next().is_some_and(char::is_uppercase) {
-            let rust_type = crate::common::naming::rename_type(type_hint);
-            if let Some(mod_path) = self.type_to_module.get(&rust_type) {
-                if in_scope_types.contains(&rust_type) {
-                    return format!("[`{rust_type}`]");
+        }),
+        syn::Type::Tuple(t) => format!(
+            "({})",
+            t.elems.iter().map(doc_type_display).collect::<Vec<_>>().join(", ")
+        ),
+        other => other.to_token_stream().to_string(),
+    }
+}
+
+/// Named types a field type is made of, outermost container excluded: `Vec<AlbumId>` -> `[AlbumId]`.
+fn doc_type_leaves(ty: &syn::Type, out: &mut Vec<String>) {
+    match ty {
+        syn::Type::Path(tp) => {
+            let Some(seg) = tp.path.segments.last() else { return };
+            let before = out.len();
+            // `DateTime<Utc>`: the time zone is not a type worth linking.
+            if seg.ident != "DateTime"
+                && let syn::PathArguments::AngleBracketed(a) = &seg.arguments
+            {
+                for arg in &a.args {
+                    if let syn::GenericArgument::Type(t) = arg {
+                        doc_type_leaves(t, out);
+                    }
                 }
-                let mod_rs = mod_path.replace('/', "::");
-                return format!("[`{rust_type}`](crate::{mod_rs}::{rust_type})");
             }
-            return format!("`{rust_type}`");
+            if out.len() == before {
+                out.push(seg.ident.to_string());
+            }
         }
-        format!("`{type_hint}`")
+        syn::Type::Tuple(t) => t.elems.iter().for_each(|e| doc_type_leaves(e, out)),
+        _ => {}
     }
 }
 
@@ -1524,7 +1548,11 @@ impl<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::Buil
                     let field_snake = crate::common::naming::to_snake_case(&prop.original_name);
                     let field_escaped = crate::common::naming::escape_rust_keyword(&field_snake);
                     let req = if prop.required { "✓" } else { "" };
-                    let type_display = self.format_doc_type(&rust_name, &field_snake, &prop.type_hint, &in_scope_types);
+                    let type_display = item
+                        .fields
+                        .iter()
+                        .find(|f| get_wire_field_name(f) == prop.original_name)
+                        .map_or_else(String::new, |f| self.format_doc_type(&f.ty, &in_scope_types));
                     let desc = crate::common::doc::sanitize_table_cell(prop.description.as_deref().unwrap_or(""));
                     doc_lines.push(format!("| `{field_escaped}` | {type_display} | {req} | {desc} |"));
                 }

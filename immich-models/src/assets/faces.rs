@@ -11,12 +11,12 @@ pub use crate::id::{AssetId, FaceId, PersonId, UserId};
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `height` | `i64` | ✓ | Face bounding box height |
 /// | `image_height` | `i64` | ✓ | Image height in pixels |
 /// | `image_width` | `i64` | ✓ | Image width in pixels |
-/// | `person_id` | [`PersonId`](crate::id::PersonId) | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `user_id` | [`UserId`](crate::id::UserId) |  | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `person_id` | [`PersonId`] | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] |  | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `width` | `i64` | ✓ | Face bounding box width |
 /// | `x` | `i64` | ✓ | Face bounding box X coordinate |
 /// | `y` | `i64` | ✓ | Face bounding box Y coordinate |
@@ -175,7 +175,7 @@ impl AssetFaceDeleteDTO {
 /// | `bounding_box_x2` | `i64` | ✓ | Bounding box X2 coordinate |
 /// | `bounding_box_y1` | `i64` | ✓ | Bounding box Y1 coordinate |
 /// | `bounding_box_y2` | `i64` | ✓ | Bounding box Y2 coordinate |
-/// | `id` | [`FaceId`](crate::id::FaceId) | ✓ | Face ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`FaceId`] | ✓ | Face ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `image_height` | `i64` | ✓ | Image height in pixels |
 /// | `image_width` | `i64` | ✓ | Image width in pixels |
 /// | `person` | [`PersonResponseDTO`] | ✓ |  |
@@ -312,7 +312,7 @@ impl AssetFaceResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `id` | [`FaceId`](crate::id::FaceId) | ✓ | Face ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`FaceId`] | ✓ | Face ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/FaceDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

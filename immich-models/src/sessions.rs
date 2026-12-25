@@ -10,9 +10,9 @@ pub use crate::id::SessionId;
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `device_os` | [`String`] |  | Device OS |
-/// | `device_type` | [`String`] |  | Device type |
-/// | `duration` | `i64` |  | Session duration in seconds |
+/// | `device_os` | [`String`](::std::string::String) |  | Device OS |
+/// | `device_type` | [`String`](::std::string::String) |  | Device type |
+/// | `duration` | `NonZeroU64` |  | Session duration in seconds |
 ///
 /// See: <https://api.immich.app/models/SessionCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -86,16 +86,16 @@ impl SessionCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `app_version` | [`String`] | ✓ | App version |
-/// | `created_at` | [`String`] | ✓ | Creation date |
+/// | `app_version` | [`String`](::std::string::String) | ✓ | App version |
+/// | `created_at` | [`String`](::std::string::String) | ✓ | Creation date |
 /// | `current` | `bool` | ✓ | Is current session |
-/// | `device_os` | [`String`] | ✓ | Device OS |
-/// | `device_type` | [`String`] | ✓ | Device type |
-/// | `expires_at` | [`String`] |  | Expiration date |
-/// | `id` | [`SessionId`](crate::id::SessionId) | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `device_os` | [`String`](::std::string::String) | ✓ | Device OS |
+/// | `device_type` | [`String`](::std::string::String) | ✓ | Device type |
+/// | `expires_at` | [`String`](::std::string::String) |  | Expiration date |
+/// | `id` | [`SessionId`] | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_pending_sync_reset` | `bool` | ✓ | Is pending sync reset |
-/// | `token` | [`String`] | ✓ | Session token |
-/// | `updated_at` | [`String`] | ✓ | Last update date |
+/// | `token` | [`String`](::std::string::String) | ✓ | Session token |
+/// | `updated_at` | [`String`](::std::string::String) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/SessionCreateResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -256,15 +256,15 @@ impl SessionCreateResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `app_version` | [`String`] | ✓ | App version |
-/// | `created_at` | [`String`] | ✓ | Creation date |
+/// | `app_version` | [`String`](::std::string::String) | ✓ | App version |
+/// | `created_at` | [`String`](::std::string::String) | ✓ | Creation date |
 /// | `current` | `bool` | ✓ | Is current session |
-/// | `device_os` | [`String`] | ✓ | Device OS |
-/// | `device_type` | [`String`] | ✓ | Device type |
-/// | `expires_at` | [`String`] |  | Expiration date |
-/// | `id` | [`SessionId`](crate::id::SessionId) | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `device_os` | [`String`](::std::string::String) | ✓ | Device OS |
+/// | `device_type` | [`String`](::std::string::String) | ✓ | Device type |
+/// | `expires_at` | [`String`](::std::string::String) |  | Expiration date |
+/// | `id` | [`SessionId`] | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_pending_sync_reset` | `bool` | ✓ | Is pending sync reset |
-/// | `updated_at` | [`String`] | ✓ | Last update date |
+/// | `updated_at` | [`String`](::std::string::String) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/SessionResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

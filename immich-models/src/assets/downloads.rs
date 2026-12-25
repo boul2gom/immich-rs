@@ -10,7 +10,7 @@ pub use crate::id::{AlbumId, AssetId, UserId};
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `archive_name` | [`String`] |  | The name of the archive to download, without extension |
+/// | `archive_name` | [`String`](::std::string::String) |  | The name of the archive to download, without extension |
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs |
 /// | `edited` | `bool` |  | Download edited asset if available |
 ///
@@ -122,10 +122,10 @@ impl DownloadArchiveInfo {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_id` | [`AlbumId`](crate::id::AlbumId) |  | Album ID to download (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `archive_size` | `i64` |  | Archive size limit in bytes |
+/// | `album_id` | [`AlbumId`] |  | Album ID to download (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `archive_size` | `NonZeroU64` |  | Archive size limit in bytes |
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) |  | Asset IDs to download |
-/// | `user_id` | [`UserId`](crate::id::UserId) |  | User ID to download assets from (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] |  | User ID to download assets from (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/DownloadInfoDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]

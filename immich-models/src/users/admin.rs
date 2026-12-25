@@ -11,15 +11,15 @@ pub use crate::activities::UserAvatarColor;
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] |  |  |
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `is_admin` | `bool` |  | Grant admin privileges |
-/// | `name` | [`String`] | ✓ | User name |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
 /// | `notify` | `bool` |  | Send notification email |
-/// | `password` | [`String`] | ✓ | User password |
-/// | `pin_code` | [`String`] |  | PIN code (pattern: `^\d{6}$`) |
+/// | `password` | [`String`](::std::string::String) | ✓ | User password |
+/// | `pin_code` | [`String`](::std::string::String) |  | PIN code (pattern: `^\d{6}$`) |
 /// | `quota_size_in_bytes` | `i64` |  | Storage quota in bytes |
 /// | `should_change_password` | `bool` |  | Require password change on next login |
-/// | `storage_label` | [`String`] |  | Storage label |
+/// | `storage_label` | [`String`](::std::string::String) |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -284,14 +284,14 @@ impl UserAdminDeleteDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] |  |  |
-/// | `email` | [`String`] |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `email` | [`String`](::std::string::String) |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `is_admin` | `bool` |  | Grant admin privileges |
-/// | `name` | [`String`] |  | User name |
-/// | `password` | [`String`] |  | User password |
-/// | `pin_code` | [`String`] |  | PIN code (pattern: `^\d{6}$`) |
+/// | `name` | [`String`](::std::string::String) |  | User name |
+/// | `password` | [`String`](::std::string::String) |  | User password |
+/// | `pin_code` | [`String`](::std::string::String) |  | PIN code (pattern: `^\d{6}$`) |
 /// | `quota_size_in_bytes` | `i64` |  | Storage quota in bytes |
 /// | `should_change_password` | `bool` |  | Require password change on next login |
-/// | `storage_label` | [`String`] |  | Storage label |
+/// | `storage_label` | [`String`](::std::string::String) |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminUpdateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]

@@ -8,14 +8,14 @@
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `day_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available day format options for storage template |
-/// | `hour_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available hour format options for storage template |
-/// | `minute_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available minute format options for storage template |
-/// | `month_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available month format options for storage template |
-/// | `preset_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available preset template options |
-/// | `second_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available second format options for storage template |
-/// | `week_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available week format options for storage template |
-/// | `year_options` | [`Vec<String>`](::std::vec::Vec) | ✓ | Available year format options for storage template |
+/// | `day_options` | [`Vec<String>`](::std::string::String) | ✓ | Available day format options for storage template |
+/// | `hour_options` | [`Vec<String>`](::std::string::String) | ✓ | Available hour format options for storage template |
+/// | `minute_options` | [`Vec<String>`](::std::string::String) | ✓ | Available minute format options for storage template |
+/// | `month_options` | [`Vec<String>`](::std::string::String) | ✓ | Available month format options for storage template |
+/// | `preset_options` | [`Vec<String>`](::std::string::String) | ✓ | Available preset template options |
+/// | `second_options` | [`Vec<String>`](::std::string::String) | ✓ | Available second format options for storage template |
+/// | `week_options` | [`Vec<String>`](::std::string::String) | ✓ | Available week format options for storage template |
+/// | `year_options` | [`Vec<String>`](::std::string::String) | ✓ | Available year format options for storage template |
 ///
 /// See: <https://api.immich.app/models/SystemConfigTemplateStorageOptionDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

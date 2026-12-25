@@ -43,22 +43,22 @@ impl AddUsersDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_name` | [`String`] | ✓ | Album name |
-/// | `album_thumbnail_asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `album_name` | [`String`](::std::string::String) | ✓ | Album name |
+/// | `album_thumbnail_asset_id` | [`AssetId`] | ✓ | Thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `album_users` | [`Vec<AlbumUserResponseDTO>`](crate::albums::AlbumUserResponseDTO) | ✓ | First entry is always the album owner. Second entry is the auth user, if it differs from the owner. The rest are ordered alphabetically. |
 /// | `asset_count` | `i64` | ✓ | Number of assets |
 /// | `contributor_counts` | [`Vec<ContributorCountResponseDTO>`](crate::albums::ContributorCountResponseDTO) |  |  |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date |
-/// | `description` | [`String`] | ✓ | Album description |
-/// | `end_date` | [`DateTime`](::chrono::DateTime) |  | UTC representation of (local) end date (latest asset) |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date |
+/// | `description` | [`String`](::std::string::String) | ✓ | Album description |
+/// | `end_date` | [`DateTime<Utc>`](::chrono::DateTime) |  | UTC representation of (local) end date (latest asset) |
 /// | `has_shared_link` | `bool` | ✓ | Has shared link |
-/// | `id` | [`AlbumId`](crate::id::AlbumId) | ✓ | Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`AlbumId`] | ✓ | Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_activity_enabled` | `bool` | ✓ | Activity feed enabled |
-/// | `last_modified_asset_timestamp` | [`DateTime`](::chrono::DateTime) |  | Last modified asset timestamp |
+/// | `last_modified_asset_timestamp` | [`DateTime<Utc>`](::chrono::DateTime) |  | Last modified asset timestamp |
 /// | `order` | [`AssetOrder`] |  |  |
 /// | `shared` | `bool` | ✓ | Is shared album |
-/// | `start_date` | [`DateTime`](::chrono::DateTime) |  | UTC representation of (local) start date (earliest asset) |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date |
+/// | `start_date` | [`DateTime<Utc>`](::chrono::DateTime) |  | UTC representation of (local) start date (earliest asset) |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/AlbumResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -344,7 +344,7 @@ impl AlbumStatisticsResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `role` | [`AlbumUserRole`] |  | Album user role |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AlbumUserAddDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -387,7 +387,7 @@ impl AlbumUserAddDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `role` | [`AlbumUserRole`] | ✓ |  |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AlbumUserCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -873,7 +873,7 @@ impl<'de> ::serde::Deserialize<'de> for BulkIdErrorReason {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `error` | [`BulkIdErrorReason`] |  |  |
-/// | `error_message` | [`String`] |  |  |
+/// | `error_message` | [`String`](::std::string::String) |  |  |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `success` | `bool` | ✓ | Whether operation succeeded |
 ///
@@ -981,7 +981,7 @@ impl BulkIdsDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `asset_count` | `i64` | ✓ | Number of assets contributed |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/ContributorCountResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1023,10 +1023,10 @@ impl ContributorCountResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_name` | [`String`] | ✓ | Album name |
+/// | `album_name` | [`String`](::std::string::String) | ✓ | Album name |
 /// | `album_users` | [`Vec<AlbumUserCreateDTO>`](crate::albums::AlbumUserCreateDTO) |  | Album users |
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) |  | Initial asset IDs |
-/// | `description` | [`String`] |  | Album description |
+/// | `description` | [`String`](::std::string::String) |  | Album description |
 ///
 /// See: <https://api.immich.app/models/CreateAlbumDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1104,12 +1104,12 @@ impl CreateAlbumDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `city` | [`String`] | ✓ | City name |
-/// | `country` | [`String`] | ✓ | Country name |
-/// | `id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `city` | [`String`](::std::string::String) | ✓ | City name |
+/// | `country` | [`String`](::std::string::String) | ✓ | Country name |
+/// | `id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `lat` | `f64` | ✓ | Latitude |
 /// | `lon` | `f64` | ✓ | Longitude |
-/// | `state` | [`String`] | ✓ | State/Province name |
+/// | `state` | [`String`](::std::string::String) | ✓ | State/Province name |
 ///
 /// See: <https://api.immich.app/models/MapMarkerResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -1203,9 +1203,9 @@ impl MapMarkerResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_name` | [`String`] |  | Album name |
-/// | `album_thumbnail_asset_id` | [`AssetId`](crate::id::AssetId) |  | Album thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `description` | [`String`] |  | Album description |
+/// | `album_name` | [`String`](::std::string::String) |  | Album name |
+/// | `album_thumbnail_asset_id` | [`AssetId`] |  | Album thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `description` | [`String`](::std::string::String) |  | Album description |
 /// | `is_activity_enabled` | `bool` |  | Enable activity feed |
 /// | `order` | [`AssetOrder`] |  |  |
 ///

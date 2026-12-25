@@ -112,8 +112,8 @@ impl<'de> ::serde::Deserialize<'de> for IntegrityReport {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `items` | `Vec<object>` | ✓ |  |
-/// | `next_cursor` | [`String`] |  |  |
+/// | `items` | [`Vec<IntegrityReportResponseItemsItem>`](crate::admin::maintenance::IntegrityReportResponseItemsItem) | ✓ |  |
+/// | `next_cursor` | [`String`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/IntegrityReportResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -369,7 +369,7 @@ impl<'de> ::serde::Deserialize<'de> for MaintenanceAction {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `username` | [`String`] | ✓ | Maintenance username |
+/// | `username` | [`String`](::std::string::String) | ✓ | Maintenance username |
 ///
 /// See: <https://api.immich.app/models/MaintenanceAuthDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -492,7 +492,7 @@ impl MaintenanceDetectInstallStorageFolderDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `token` | [`String`] |  | Maintenance token |
+/// | `token` | [`String`](::std::string::String) |  | Maintenance token |
 ///
 /// See: <https://api.immich.app/models/MaintenanceLoginDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -538,10 +538,10 @@ impl MaintenanceLoginDTO {
 /// |-------|------|:--------:|-------------|
 /// | `action` | [`MaintenanceAction`] | ✓ |  |
 /// | `active` | `bool` | ✓ |  |
-/// | `error` | [`String`] |  |  |
-/// | `futo_backups_job_id` | [`String`] |  | FUTO Backups job ID |
+/// | `error` | [`String`](::std::string::String) |  |  |
+/// | `futo_backups_job_id` | [`String`](::std::string::String) |  | FUTO Backups job ID |
 /// | `progress` | `i64` |  |  |
-/// | `task` | [`String`] |  |  |
+/// | `task` | [`String`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/MaintenanceStatusResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -647,9 +647,9 @@ impl MaintenanceStatusResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `action` | [`MaintenanceAction`] | ✓ |  |
-/// | `restore_backup_filename` | [`String`] |  | Restore backup filename |
-/// | `rollback_repository_id` | [`String`] |  | Rollback repository ID |
-/// | `rollback_snapshot_id` | [`String`] |  | Rollback snapshot ID |
+/// | `restore_backup_filename` | [`String`](::std::string::String) |  | Restore backup filename |
+/// | `rollback_repository_id` | [`String`](::std::string::String) |  | Rollback repository ID |
+/// | `rollback_snapshot_id` | [`String`](::std::string::String) |  | Rollback snapshot ID |
 ///
 /// See: <https://api.immich.app/models/SetMaintenanceModeDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

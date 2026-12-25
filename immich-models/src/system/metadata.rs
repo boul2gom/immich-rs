@@ -38,8 +38,8 @@ impl AdminOnboardingUpdateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `last_import_file_name` | [`String`] | ✓ | Last import file name |
-/// | `last_update` | [`String`] | ✓ | Last update timestamp |
+/// | `last_import_file_name` | [`String`](::std::string::String) | ✓ | Last import file name |
+/// | `last_update` | [`String`](::std::string::String) | ✓ | Last update timestamp |
 ///
 /// See: <https://api.immich.app/models/ReverseGeocodingStateResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

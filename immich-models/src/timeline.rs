@@ -144,24 +144,24 @@ impl CalendarHeatmapResponseSeriesItem {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `city` | [`Vec<String>`](::std::vec::Vec) |  | Array of city names extracted from EXIF GPS data |
-/// | `country` | [`Vec<String>`](::std::vec::Vec) |  | Array of country names extracted from EXIF GPS data |
-/// | `created_at` | [`Vec<String>`](::std::vec::Vec) | ✓ | Array of UTC timestamps when each asset was originally uploaded to Immich |
-/// | `duration` | `Vec<i64>` | ✓ | Array of video/gif durations in milliseconds (null for static images) |
-/// | `file_created_at` | [`Vec<String>`](::std::vec::Vec) | ✓ | Array of file creation timestamps in UTC |
-/// | `id` | [`Vec<String>`](::std::vec::Vec) | ✓ | Array of asset IDs in the time bucket |
+/// | `city` | [`Vec<Option<String>>`](::std::string::String) |  | Array of city names extracted from EXIF GPS data |
+/// | `country` | [`Vec<Option<String>>`](::std::string::String) |  | Array of country names extracted from EXIF GPS data |
+/// | `created_at` | [`Vec<String>`](::std::string::String) | ✓ | Array of UTC timestamps when each asset was originally uploaded to Immich |
+/// | `duration` | `Vec<Option<i64>>` | ✓ | Array of video/gif durations in milliseconds (null for static images) |
+/// | `file_created_at` | [`Vec<String>`](::std::string::String) | ✓ | Array of file creation timestamps in UTC |
+/// | `id` | [`Vec<String>`](::std::string::String) | ✓ | Array of asset IDs in the time bucket |
 /// | `is_favorite` | `Vec<bool>` | ✓ | Array indicating whether each asset is favorited |
 /// | `is_image` | `Vec<bool>` | ✓ | Array indicating whether each asset is an image (false for videos) |
 /// | `is_trashed` | `Vec<bool>` | ✓ | Array indicating whether each asset is in the trash |
-/// | `latitude` | `Vec<f64>` |  | Array of latitude coordinates extracted from EXIF GPS data |
-/// | `live_photo_video_id` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Array of live photo video asset IDs (null for non-live photos) |
+/// | `latitude` | `Vec<Option<f64>>` |  | Array of latitude coordinates extracted from EXIF GPS data |
+/// | `live_photo_video_id` | [`Vec<Option<String>>`](::std::string::String) | ✓ | Array of live photo video asset IDs (null for non-live photos) |
 /// | `local_offset_hours` | `Vec<f64>` | ✓ | Array of UTC offset hours at the time each photo was taken. Positive values are east of UTC, negative values are west of UTC. Values may be fractional (e.g., 5.5 for +05:30, -9.75 for -09:45). Applying this offset to '`fileCreatedAt`' will give you the time the photo was taken from the photographer's perspective. |
-/// | `longitude` | `Vec<f64>` |  | Array of longitude coordinates extracted from EXIF GPS data |
-/// | `owner_id` | [`Vec<UserId>`](crate::id::UserId) | ✓ | Array of owner IDs for each asset |
-/// | `projection_type` | [`Vec<String>`](::std::vec::Vec) | ✓ | Array of projection types for 360° content (e.g., "EQUIRECTANGULAR", "CUBEFACE", "CYLINDRICAL") |
+/// | `longitude` | `Vec<Option<f64>>` |  | Array of longitude coordinates extracted from EXIF GPS data |
+/// | `owner_id` | [`Vec<String>`](::std::string::String) | ✓ | Array of owner IDs for each asset |
+/// | `projection_type` | [`Vec<Option<String>>`](::std::string::String) | ✓ | Array of projection types for 360° content (e.g., "EQUIRECTANGULAR", "CUBEFACE", "CYLINDRICAL") |
 /// | `ratio` | `Vec<f64>` | ✓ | Array of aspect ratios (width/height) for each asset |
-/// | `stack` | `Vec<Vec<String>>` |  | Array of stack information as \[stackId, assetCount\] tuples (null for non-stacked assets) |
-/// | `thumbhash` | [`Vec<String>`](::std::vec::Vec) | ✓ | Array of `BlurHash` strings for generating asset previews (base64 encoded) |
+/// | `stack` | `Vec<Option<[String ; 2usize]>>` |  | Array of stack information as \[stackId, assetCount\] tuples (null for non-stacked assets) |
+/// | `thumbhash` | [`Vec<Option<String>>`](::std::string::String) | ✓ | Array of `BlurHash` strings for generating asset previews (base64 encoded) |
 /// | `visibility` | [`Vec<AssetVisibility>`](crate::assets::AssetVisibility) | ✓ | Array of visibility statuses for each asset (e.g., ARCHIVE, TIMELINE, HIDDEN, LOCKED) |
 ///
 /// See: <https://api.immich.app/models/TimeBucketAssetResponseDto>
@@ -385,7 +385,7 @@ impl TimeBucketAssetResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `count` | `i64` | ✓ | Number of assets in this time bucket |
-/// | `time_bucket` | [`String`] | ✓ | Time bucket identifier in YYYY-MM-DD format representing the start of the time period |
+/// | `time_bucket` | [`String`](::std::string::String) | ✓ | Time bucket identifier in YYYY-MM-DD format representing the start of the time period |
 ///
 /// See: <https://api.immich.app/models/TimeBucketsResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

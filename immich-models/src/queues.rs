@@ -406,8 +406,8 @@ impl QueueDeleteDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `data` | `object` | ✓ | Job data payload |
-/// | `id` | [`String`] |  | Job ID |
+/// | `data` | `Map<String, Value>` | ✓ | Job data payload |
+/// | `id` | [`String`](::std::string::String) |  | Job ID |
 /// | `name` | [`JobName`] | ✓ |  |
 /// | `timestamp` | `i64` | ✓ | Job creation timestamp |
 ///

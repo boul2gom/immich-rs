@@ -13,7 +13,6 @@ pub struct PropDoc {
     /// camelCase name from the `OpenAPI` spec.
     pub original_name: String,
     pub description: Option<String>,
-    pub type_hint: String,
     pub required: bool,
     pub nullable: bool,
 }
@@ -69,7 +68,6 @@ pub fn extract_schema_docs(spec: &serde_json::Value) -> HashMap<String, SchemaDo
                             nullable: prop_schema["nullable"] == true,
                             original_name: prop_name.clone(),
                             description,
-                            type_hint: extract_type_hint(prop_schema),
                         }
                     })
                     .collect()
@@ -87,36 +85,6 @@ pub fn extract_schema_docs(spec: &serde_json::Value) -> HashMap<String, SchemaDo
     }
 
     docs
-}
-
-#[must_use]
-pub fn extract_type_hint(schema: &serde_json::Value) -> String {
-    if let Some(ref_str) = schema.get("$ref").and_then(|v| v.as_str()) {
-        return ref_str.split('/').next_back().unwrap_or("unknown").to_string();
-    }
-    let fmt = schema.get("format").and_then(|v| v.as_str()).unwrap_or("");
-    let ty = schema.get("type").and_then(|v| v.as_str()).unwrap_or("");
-    match (ty, fmt) {
-        ("string", "uuid") => "Uuid".into(),
-        ("string", "date-time") => "DateTime".into(),
-        ("string", "binary") => "Bytes (as String)".into(),
-        ("string", _) => "String".into(),
-        ("integer", _) => "i64".into(),
-        ("number", _) => "f64".into(),
-        ("boolean", _) => "bool".into(),
-        ("array", _) => {
-            let inner = schema.get("items").map_or_else(|| "unknown".into(), extract_type_hint);
-            format!("Vec<{inner}>")
-        }
-        _ => {
-            for key in &["allOf", "oneOf", "anyOf"] {
-                if let Some(first) = schema.get(key).and_then(|v| v.as_array()).and_then(|a| a.first()) {
-                    return extract_type_hint(first);
-                }
-            }
-            "object".into()
-        }
-    }
 }
 
 /// Map each schema name → the set of `OpenAPI` tags that reference it.

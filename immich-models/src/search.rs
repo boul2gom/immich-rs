@@ -41,12 +41,12 @@ impl BoolFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `ne` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `eq` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `ne` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
 ///
 /// See: <https://api.immich.app/models/DateFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -164,12 +164,12 @@ impl DateFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `ne` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `eq` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `ne` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
 ///
 /// See: <https://api.immich.app/models/DateFilterNullable>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -629,45 +629,45 @@ impl IdsFilter {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `checksum` | [`String`] |  | Filter by file checksum |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `cursor` | [`String`] |  | Cursor for the next page of results |
-/// | `description` | [`String`] |  | Filter by description text |
-/// | `encoded_video_path` | [`String`] |  | Filter by encoded video file path |
+/// | `checksum` | [`String`](::std::string::String) |  | Filter by file checksum |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `cursor` | [`String`](::std::string::String) |  | Cursor for the next page of results |
+/// | `description` | [`String`](::std::string::String) |  | Filter by description text |
+/// | `encoded_video_path` | [`String`](::std::string::String) |  | Filter by encoded video file path |
 /// | `filter` | [`SearchFilter`] |  |  |
-/// | `id` | [`AssetId`](crate::id::AssetId) |  | Filter by asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`AssetId`] |  | Filter by asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
 /// | `order` | [`AssetOrder`] |  | Sort order |
 /// | `order_by` | [`SearchOrder`] |  |  |
-/// | `original_file_name` | [`String`] |  | Filter by original file name |
-/// | `original_path` | [`String`] |  | Filter by original file path |
-/// | `page` | `i64` |  | Page number |
+/// | `original_file_name` | [`String`](::std::string::String) |  | Filter by original file name |
+/// | `original_path` | [`String`](::std::string::String) |  | Filter by original file path |
+/// | `page` | `NonZeroU64` |  | Page number |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `preview_path` | [`String`] |  | Filter by preview file path |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `size` | `i64` |  | Number of results to return |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `preview_path` | [`String`](::std::string::String) |  | Filter by preview file path |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `size` | `NonZeroU64` |  | Number of results to return |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `thumbnail_path` | [`String`] |  | Filter by thumbnail file path |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `thumbnail_path` | [`String`](::std::string::String) |  | Filter by thumbnail file path |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 /// | `with_deleted` | `bool` |  | Include deleted assets |
 /// | `with_exif` | `bool` |  | Include EXIF data in response |
@@ -1911,11 +1911,11 @@ impl NumberFilterNullable {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `admin1name` | [`String`] |  | Administrative level 1 name (state/province) |
-/// | `admin2name` | [`String`] |  | Administrative level 2 name (county/district) |
+/// | `admin1name` | [`String`](::std::string::String) |  | Administrative level 1 name (state/province) |
+/// | `admin2name` | [`String`](::std::string::String) |  | Administrative level 2 name (county/district) |
 /// | `latitude` | `f64` | ✓ | Latitude coordinate |
 /// | `longitude` | `f64` | ✓ | Longitude coordinate |
-/// | `name` | [`String`] | ✓ | Place name |
+/// | `name` | [`String`](::std::string::String) | ✓ | Place name |
 ///
 /// See: <https://api.immich.app/models/PlacesResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -1997,33 +1997,33 @@ impl PlacesResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `filter` | [`SearchFilter`] |  |  |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `size` | `i64` |  | Number of results to return |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `size` | `NonZeroU64` |  | Number of results to return |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 /// | `with_deleted` | `bool` |  | Include deleted assets |
 /// | `with_exif` | `bool` |  | Include EXIF data in response |
@@ -2819,8 +2819,8 @@ impl SearchAlbumResponseDTO {
 /// | `count` | `i64` | ✓ | Number of assets in this page |
 /// | `facets` | [`Vec<SearchFacetResponseDTO>`](crate::search::SearchFacetResponseDTO) | ✓ |  |
 /// | `items` | [`Vec<AssetResponseDTO>`](crate::assets::AssetResponseDTO) | ✓ |  |
-/// | `next_cursor` | [`String`] | ✓ | Cursor for the next page of results |
-/// | `next_page` | [`String`] | ✓ | Next page token |
+/// | `next_cursor` | [`String`](::std::string::String) | ✓ | Cursor for the next page of results |
+/// | `next_page` | [`String`](::std::string::String) | ✓ | Next page token |
 /// | `total` | `i64` | ✓ | Total number of matching assets |
 ///
 /// See: <https://api.immich.app/models/SearchAssetResponseDto>
@@ -2917,7 +2917,7 @@ impl SearchAssetResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `data` | [`AssetResponseDTO`] | ✓ |  |
-/// | `value` | [`String`] | ✓ | Explore value |
+/// | `value` | [`String`](::std::string::String) | ✓ | Explore value |
 ///
 /// See: <https://api.immich.app/models/SearchExploreItem>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -2957,7 +2957,7 @@ impl SearchExploreItem {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `field_name` | [`String`] | ✓ | Explore field name |
+/// | `field_name` | [`String`](::std::string::String) | ✓ | Explore field name |
 /// | `items` | [`Vec<SearchExploreItem>`](crate::search::SearchExploreItem) | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SearchExploreResponseDto>
@@ -3000,7 +3000,7 @@ impl SearchExploreResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `count` | `i64` | ✓ | Number of assets with this facet value |
-/// | `value` | [`String`] | ✓ | Facet value |
+/// | `value` | [`String`](::std::string::String) | ✓ | Facet value |
 ///
 /// See: <https://api.immich.app/models/SearchFacetCountResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -3041,7 +3041,7 @@ impl SearchFacetCountResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `counts` | [`Vec<SearchFacetCountResponseDTO>`](crate::search::SearchFacetCountResponseDTO) | ✓ |  |
-/// | `field_name` | [`String`] | ✓ | Facet field name |
+/// | `field_name` | [`String`](::std::string::String) | ✓ | Facet field name |
 ///
 /// See: <https://api.immich.app/models/SearchFacetResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -3082,7 +3082,7 @@ impl SearchFacetResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_ids` | [`AlbumId`](crate::id::AlbumId) |  |  |
+/// | `album_ids` | [`IdsFilter`] |  |  |
 /// | `checksum` | [`StringFilter`] |  |  |
 /// | `city` | [`StringFilterNullable`] |  |  |
 /// | `country` | [`StringFilterNullable`] |  |  |
@@ -3099,17 +3099,17 @@ impl SearchFacetResponseDTO {
 /// | `is_motion` | [`BoolFilter`] |  |  |
 /// | `is_offline` | [`BoolFilter`] |  |  |
 /// | `lens_model` | [`StringFilterNullable`] |  |  |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  |  |
+/// | `library_id` | [`IdFilterNullable`] |  |  |
 /// | `make` | [`StringFilterNullable`] |  |  |
 /// | `model` | [`StringFilterNullable`] |  |  |
 /// | `ocr` | [`StringSimilarityFilter`] |  |  |
 /// | `or` | [`Vec<SearchFilterBranch>`](crate::search::SearchFilterBranch) |  |  |
 /// | `original_file_name` | [`StringPatternFilter`] |  |  |
 /// | `original_path` | [`StringPatternFilter`] |  |  |
-/// | `person_ids` | [`PersonId`](crate::id::PersonId) |  |  |
+/// | `person_ids` | [`IdsFilter`] |  |  |
 /// | `rating` | [`NumberFilterNullable`] |  |  |
 /// | `state` | [`StringFilterNullable`] |  |  |
-/// | `tag_ids` | [`TagId`](crate::id::TagId) |  |  |
+/// | `tag_ids` | [`IdsFilter`] |  |  |
 /// | `taken_at` | [`DateFilter`] |  |  |
 /// | `trashed_at` | [`DateFilterNullable`] |  |  |
 /// | `type_` | [`EnumFilterAssetType`] |  |  |
@@ -3686,7 +3686,7 @@ impl SearchFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_ids` | [`AlbumId`](crate::id::AlbumId) |  |  |
+/// | `album_ids` | [`IdsFilter`] |  |  |
 /// | `checksum` | [`StringFilter`] |  |  |
 /// | `city` | [`StringFilterNullable`] |  |  |
 /// | `country` | [`StringFilterNullable`] |  |  |
@@ -3703,16 +3703,16 @@ impl SearchFilter {
 /// | `is_motion` | [`BoolFilter`] |  |  |
 /// | `is_offline` | [`BoolFilter`] |  |  |
 /// | `lens_model` | [`StringFilterNullable`] |  |  |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  |  |
+/// | `library_id` | [`IdFilterNullable`] |  |  |
 /// | `make` | [`StringFilterNullable`] |  |  |
 /// | `model` | [`StringFilterNullable`] |  |  |
 /// | `ocr` | [`StringSimilarityFilter`] |  |  |
 /// | `original_file_name` | [`StringPatternFilter`] |  |  |
 /// | `original_path` | [`StringPatternFilter`] |  |  |
-/// | `person_ids` | [`PersonId`](crate::id::PersonId) |  |  |
+/// | `person_ids` | [`IdsFilter`] |  |  |
 /// | `rating` | [`NumberFilterNullable`] |  |  |
 /// | `state` | [`StringFilterNullable`] |  |  |
-/// | `tag_ids` | [`TagId`](crate::id::TagId) |  |  |
+/// | `tag_ids` | [`IdsFilter`] |  |  |
 /// | `taken_at` | [`DateFilter`] |  |  |
 /// | `trashed_at` | [`DateFilterNullable`] |  |  |
 /// | `type_` | [`EnumFilterAssetType`] |  |  |
@@ -4622,37 +4622,37 @@ impl<'de> ::serde::Deserialize<'de> for SearchSuggestionType {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `filter` | [`SearchFilter`] |  |  |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `language` | [`String`] |  | Search language code |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
-/// | `page` | `i64` |  | Page number |
+/// | `language` | [`String`](::std::string::String) |  | Search language code |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
+/// | `page` | `NonZeroU64` |  | Page number |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `query` | [`String`] |  | Natural language search query |
-/// | `query_asset_id` | [`AssetId`](crate::id::AssetId) |  | Asset ID to use as search reference (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `size` | `i64` |  | Number of results to return |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `query` | [`String`](::std::string::String) |  | Natural language search query |
+/// | `query_asset_id` | [`AssetId`] |  | Asset ID to use as search reference (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `size` | `NonZeroU64` |  | Number of results to return |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 /// | `with_deleted` | `bool` |  | Include deleted assets |
 /// | `with_exif` | `bool` |  | Include EXIF data in response |
@@ -5408,33 +5408,33 @@ impl Default for SmartSearchDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `description` | [`String`] |  | Filter by description text |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `description` | [`String`](::std::string::String) |  | Filter by description text |
 /// | `filter` | [`SearchFilter`] |  |  |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 ///
 /// See: <https://api.immich.app/models/StatisticsSearchDto>
@@ -6047,10 +6047,10 @@ impl StatisticsSearchDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`String`] |  |  |
-/// | `in_` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `ne` | [`String`] |  |  |
-/// | `not_in` | [`Vec<String>`](::std::vec::Vec) |  |  |
+/// | `eq` | [`String`](::std::string::String) |  |  |
+/// | `in_` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `ne` | [`String`](::std::string::String) |  |  |
+/// | `not_in` | [`Vec<String>`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/StringFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -6120,10 +6120,10 @@ impl StringFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`String`] |  |  |
-/// | `in_` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `ne` | [`String`] |  |  |
-/// | `not_in` | [`Vec<String>`](::std::vec::Vec) |  |  |
+/// | `eq` | [`String`](::std::string::String) |  |  |
+/// | `in_` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `ne` | [`String`](::std::string::String) |  |  |
+/// | `not_in` | [`Vec<String>`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/StringFilterNullable>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -6213,14 +6213,14 @@ impl StringFilterNullable {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `ends_with` | [`String`] |  |  |
-/// | `eq` | [`String`] |  |  |
-/// | `in_` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `like` | [`String`] |  |  |
-/// | `ne` | [`String`] |  |  |
-/// | `not_in` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `not_like` | [`String`] |  |  |
-/// | `starts_with` | [`String`] |  |  |
+/// | `ends_with` | [`String`](::std::string::String) |  |  |
+/// | `eq` | [`String`](::std::string::String) |  |  |
+/// | `in_` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `like` | [`String`](::std::string::String) |  |  |
+/// | `ne` | [`String`](::std::string::String) |  |  |
+/// | `not_in` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `not_like` | [`String`](::std::string::String) |  |  |
+/// | `starts_with` | [`String`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/StringPatternFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -6374,7 +6374,7 @@ impl StringPatternFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `matches` | [`String`] | ✓ |  |
+/// | `matches` | [`String`](::std::string::String) | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/StringSimilarityFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

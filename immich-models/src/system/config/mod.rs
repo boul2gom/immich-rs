@@ -58,7 +58,7 @@ impl AdminConfigBackupsDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `enabled` | `bool` | ✓ | Whether the task is enabled |
-/// | `model_name` | [`String`] | ✓ | Name of the model to use |
+/// | `model_name` | [`String`](::std::string::String) | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigClipDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -99,7 +99,7 @@ impl AdminConfigClipDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression |
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `keep_last_amount` | `i64` | ✓ | Keep last amount |
 ///
@@ -473,22 +473,22 @@ impl AdminConfigDuplicateDetectionDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `accel` | `TranscodeHWAccel` | ✓ |  |
+/// | `accel` | [`TranscodeHwAccel`] | ✓ |  |
 /// | `accel_decode` | `bool` | ✓ | Accelerated decode |
 /// | `accepted_audio_codecs` | [`Vec<AudioCodec>`](crate::system::config::AudioCodec) | ✓ | Accepted audio codecs |
 /// | `accepted_containers` | [`Vec<VideoContainer>`](crate::system::config::VideoContainer) | ✓ | Accepted containers |
 /// | `accepted_video_codecs` | [`Vec<VideoCodec>`](crate::system::config::VideoCodec) | ✓ | Accepted video codecs |
 /// | `bframes` | `i64` | ✓ | B-frames |
-/// | `cq_mode` | `CQMode` | ✓ |  |
+/// | `cq_mode` | [`CqMode`] | ✓ |  |
 /// | `crf` | `i64` | ✓ | CRF |
 /// | `gop_size` | `i64` | ✓ | GOP size |
-/// | `max_bitrate` | [`String`] | ✓ | Max bitrate |
-/// | `preferred_hw_device` | [`String`] | ✓ | Preferred hardware device |
-/// | `preset` | [`String`] | ✓ | Preset |
+/// | `max_bitrate` | [`String`](::std::string::String) | ✓ | Max bitrate |
+/// | `preferred_hw_device` | [`String`](::std::string::String) | ✓ | Preferred hardware device |
+/// | `preset` | [`String`](::std::string::String) | ✓ | Preset |
 /// | `realtime` | [`AdminConfigFFmpegRealtimeDTO`] | ✓ |  |
 /// | `refs` | `i64` | ✓ | References |
 /// | `target_audio_codec` | [`AudioCodec`] | ✓ |  |
-/// | `target_resolution` | [`String`] | ✓ | Target resolution |
+/// | `target_resolution` | [`String`](::std::string::String) | ✓ | Target resolution |
 /// | `target_video_codec` | [`VideoCodec`] | ✓ |  |
 /// | `temporal_aq` | `bool` | ✓ | Temporal AQ |
 /// | `threads` | `i64` | ✓ | Threads |
@@ -839,7 +839,7 @@ impl AdminConfigFacesDTO {
 /// | `max_distance` | `f64` | ✓ | Maximum distance threshold for face recognition |
 /// | `min_faces` | `i64` | ✓ | Minimum number of faces required for recognition |
 /// | `min_score` | `f64` | ✓ | Minimum confidence score for face detection |
-/// | `model_name` | [`String`] | ✓ | Name of the model to use |
+/// | `model_name` | [`String`](::std::string::String) | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigFacialRecognitionDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -1188,7 +1188,7 @@ impl AdminConfigIntegrityChecksDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression for when the integrity check should run |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression for when the integrity check should run |
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `percentage_limit` | `f64` | ✓ | Percentage limit of the integrity checksum job |
 /// | `time_limit` | `i64` | ✓ | How long the integrity checksum job may run for |
@@ -1252,7 +1252,7 @@ impl AdminConfigIntegrityChecksumJobDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression for when the integrity check should run |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression for when the integrity check should run |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigIntegrityJobDto>
@@ -1555,7 +1555,7 @@ impl AdminConfigLibraryDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigLibraryScanDto>
@@ -1721,7 +1721,7 @@ impl AdminConfigMachineLearningAvailabilityChecksDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `facial_recognition` | [`AdminConfigFacialRecognitionDTO`] | ✓ |  |
 /// | `ocr` | [`AdminConfigOcrDTO`] | ✓ |  |
-/// | `urls` | [`Vec<String>`](::std::vec::Vec) | ✓ | ML service URLs |
+/// | `urls` | [`Vec<String>`](::std::string::String) | ✓ | ML service URLs |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMachineLearningDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -1817,9 +1817,9 @@ impl AdminConfigMachineLearningDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `dark_style` | [`String`] | ✓ | Dark map style URL |
+/// | `dark_style` | [`String`](::std::string::String) | ✓ | Dark map style URL |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `light_style` | [`String`] | ✓ | Light map style URL |
+/// | `light_style` | [`String`](::std::string::String) | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMapDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1941,7 +1941,7 @@ impl AdminConfigNewVersionCheckDTO {
 /// | `database_cleanup` | `bool` | ✓ | Database cleanup |
 /// | `generate_memories` | `bool` | ✓ | Generate memories |
 /// | `missing_thumbnails` | `bool` | ✓ | Missing thumbnails |
-/// | `start_time` | [`String`] | ✓ | Start time (HH:MM) (pattern: `^(?:[01]\d\|2[0-3]):[0-5]\d$`) |
+/// | `start_time` | [`String`](::std::string::String) | ✓ | Start time (HH:MM) (pattern: `^(?:[01]\d\|2[0-3]):[0-5]\d$`) |
 /// | `sync_quota_usage` | `bool` | ✓ | Sync quota usage |
 ///
 /// See: <https://api.immich.app/models/AdminConfigNightlyTasksDto>
@@ -2060,26 +2060,26 @@ impl AdminConfigNotificationsDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `account_management_url` | [`String`] |  | Account management URL |
+/// | `account_management_url` | [`String`](::std::string::String) |  | Account management URL |
 /// | `allow_insecure_requests` | `bool` | ✓ | Allow insecure requests |
 /// | `auto_launch` | `bool` | ✓ | Auto launch |
 /// | `auto_register` | `bool` | ✓ | Auto register |
-/// | `button_text` | [`String`] | ✓ | Button text |
-/// | `client_id` | [`String`] | ✓ | Client ID |
-/// | `client_secret` | [`String`] | ✓ | Client secret |
+/// | `button_text` | [`String`](::std::string::String) | ✓ | Button text |
+/// | `client_id` | [`String`](::std::string::String) | ✓ | Client ID |
+/// | `client_secret` | [`String`](::std::string::String) | ✓ | Client secret |
 /// | `default_storage_quota` | `i64` | ✓ | Default storage quota |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `end_session_endpoint` | [`String`] | ✓ | End session endpoint |
-/// | `issuer_url` | [`String`] | ✓ | Issuer URL |
+/// | `end_session_endpoint` | [`String`](::std::string::String) | ✓ | End session endpoint |
+/// | `issuer_url` | [`String`](::std::string::String) | ✓ | Issuer URL |
 /// | `mobile_override_enabled` | `bool` | ✓ | Mobile override enabled |
-/// | `mobile_redirect_uri` | [`String`] | ✓ | Mobile redirect URI (set to empty string to disable) |
-/// | `profile_signing_algorithm` | [`String`] | ✓ | Profile signing algorithm |
-/// | `prompt` | [`String`] | ✓ | `OAuth` prompt parameter (e.g. `select_account`, login, consent) |
-/// | `role_claim` | [`String`] | ✓ | Role claim |
-/// | `scope` | [`String`] | ✓ | Scope |
-/// | `signing_algorithm` | [`String`] | ✓ | Signing algorithm |
-/// | `storage_label_claim` | [`String`] | ✓ | Storage label claim |
-/// | `storage_quota_claim` | [`String`] | ✓ | Storage quota claim |
+/// | `mobile_redirect_uri` | [`String`](::std::string::String) | ✓ | Mobile redirect URI (set to empty string to disable) |
+/// | `profile_signing_algorithm` | [`String`](::std::string::String) | ✓ | Profile signing algorithm |
+/// | `prompt` | [`String`](::std::string::String) | ✓ | `OAuth` prompt parameter (e.g. `select_account`, login, consent) |
+/// | `role_claim` | [`String`](::std::string::String) | ✓ | Role claim |
+/// | `scope` | [`String`](::std::string::String) | ✓ | Scope |
+/// | `signing_algorithm` | [`String`](::std::string::String) | ✓ | Signing algorithm |
+/// | `storage_label_claim` | [`String`](::std::string::String) | ✓ | Storage label claim |
+/// | `storage_quota_claim` | [`String`](::std::string::String) | ✓ | Storage quota claim |
 /// | `timeout` | `i64` | ✓ | Timeout |
 /// | `token_endpoint_auth_method` | [`OAuthTokenEndpointAuthMethod`] | ✓ |  |
 ///
@@ -2383,7 +2383,7 @@ impl AdminConfigOAuthDTO {
 /// | `max_resolution` | `i64` | ✓ | Maximum resolution for OCR processing |
 /// | `min_detection_score` | `f64` | ✓ | Minimum confidence score for text detection |
 /// | `min_recognition_score` | `f64` | ✓ | Minimum confidence score for text recognition |
-/// | `model_name` | [`String`] | ✓ | Name of the model to use |
+/// | `model_name` | [`String`](::std::string::String) | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigOcrDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -2460,8 +2460,8 @@ impl AdminConfigOcrDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `additional_domains` | [`Vec<String>`](::std::vec::Vec) | ✓ | Additional domains |
-/// | `domain` | [`String`] | ✓ | Passkey domain |
+/// | `additional_domains` | [`Vec<String>`](::std::string::String) | ✓ | Additional domains |
+/// | `domain` | [`String`](::std::string::String) | ✓ | Passkey domain |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigPasskeyDto>
@@ -2576,8 +2576,8 @@ impl AdminConfigReverseGeocodingDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `external_domain` | [`String`] | ✓ | External domain |
-/// | `login_page_message` | [`String`] | ✓ | Login page message |
+/// | `external_domain` | [`String`](::std::string::String) | ✓ | External domain |
+/// | `login_page_message` | [`String`](::std::string::String) | ✓ | Login page message |
 /// | `public_users` | `bool` | ✓ | Public users |
 ///
 /// See: <https://api.immich.app/models/AdminConfigServerDto>
@@ -2631,8 +2631,8 @@ impl AdminConfigServerDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `enabled` | `bool` | ✓ | Whether SMTP email notifications are enabled |
-/// | `from` | [`String`] | ✓ | Email address to send from |
-/// | `reply_to` | [`String`] | ✓ | Email address for replies |
+/// | `from` | [`String`](::std::string::String) | ✓ | Email address to send from |
+/// | `reply_to` | [`String`](::std::string::String) | ✓ | Email address for replies |
 /// | `transport` | [`AdminConfigSmtpTransportDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpDto>
@@ -2697,12 +2697,12 @@ impl AdminConfigSmtpDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `host` | [`String`] | ✓ | SMTP server hostname |
+/// | `host` | [`String`](::std::string::String) | ✓ | SMTP server hostname |
 /// | `ignore_cert` | `bool` | ✓ | Whether to ignore SSL certificate errors |
-/// | `password` | [`String`] | ✓ | SMTP password |
+/// | `password` | [`String`](::std::string::String) | ✓ | SMTP password |
 /// | `port` | `i64` | ✓ | SMTP server port |
 /// | `secure` | `bool` | ✓ | Whether to use secure connection (TLS/SSL) |
-/// | `username` | [`String`] | ✓ | SMTP username |
+/// | `username` | [`String`](::std::string::String) | ✓ | SMTP username |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpTransportDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2801,7 +2801,7 @@ impl AdminConfigSmtpTransportDTO {
 /// |-------|------|:--------:|-------------|
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `hash_verification_enabled` | `bool` | ✓ | Hash verification enabled |
-/// | `template` | [`String`] | ✓ | Template |
+/// | `template` | [`String`](::std::string::String) | ✓ | Template |
 ///
 /// See: <https://api.immich.app/models/AdminConfigStorageTemplateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2851,9 +2851,9 @@ impl AdminConfigStorageTemplateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_invite_template` | [`String`] | ✓ | Album invite template |
-/// | `album_update_template` | [`String`] | ✓ | Album update template |
-/// | `welcome_template` | [`String`] | ✓ | Welcome template |
+/// | `album_invite_template` | [`String`](::std::string::String) | ✓ | Album invite template |
+/// | `album_update_template` | [`String`](::std::string::String) | ✓ | Album update template |
+/// | `welcome_template` | [`String`](::std::string::String) | ✓ | Welcome template |
 ///
 /// See: <https://api.immich.app/models/AdminConfigTemplateEmailsDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2938,7 +2938,7 @@ impl AdminConfigTemplatesDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `custom_css` | [`String`] | ✓ | Custom CSS for theming |
+/// | `custom_css` | [`String`](::std::string::String) | ✓ | Custom CSS for theming |
 ///
 /// See: <https://api.immich.app/models/AdminConfigThemeDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -3760,9 +3760,9 @@ impl PublicConfigFFmpegRealtimeDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `dark_style` | [`String`] | ✓ | Dark map style URL |
+/// | `dark_style` | [`String`](::std::string::String) | ✓ | Dark map style URL |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `light_style` | [`String`] | ✓ | Light map style URL |
+/// | `light_style` | [`String`](::std::string::String) | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/PublicConfigMapDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -3814,7 +3814,7 @@ impl PublicConfigMapDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `auto_launch` | `bool` | ✓ | Auto launch |
-/// | `button_text` | [`String`] | ✓ | Button text |
+/// | `button_text` | [`String`](::std::string::String) | ✓ | Button text |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/PublicConfigOAuthDto>
@@ -3924,7 +3924,7 @@ impl PublicConfigPasswordLoginDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `login_page_message` | [`String`] | ✓ | Login page message |
+/// | `login_page_message` | [`String`](::std::string::String) | ✓ | Login page message |
 ///
 /// See: <https://api.immich.app/models/PublicConfigServerDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -4807,9 +4807,9 @@ impl UserConfigMachineLearningDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `dark_style` | [`String`] | ✓ | Dark map style URL |
+/// | `dark_style` | [`String`](::std::string::String) | ✓ | Dark map style URL |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `light_style` | [`String`] | ✓ | Light map style URL |
+/// | `light_style` | [`String`](::std::string::String) | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/UserConfigMapDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -4889,9 +4889,9 @@ impl UserConfigNotificationsDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `account_management_url` | [`String`] |  | Account management URL |
+/// | `account_management_url` | [`String`](::std::string::String) |  | Account management URL |
 /// | `auto_launch` | `bool` | ✓ | Auto launch |
-/// | `button_text` | [`String`] | ✓ | Button text |
+/// | `button_text` | [`String`](::std::string::String) | ✓ | Button text |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigOAuthDto>
@@ -5073,8 +5073,8 @@ impl UserConfigReverseGeocodingDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `external_domain` | [`String`] | ✓ | External domain |
-/// | `login_page_message` | [`String`] | ✓ | Login page message |
+/// | `external_domain` | [`String`](::std::string::String) | ✓ | External domain |
+/// | `login_page_message` | [`String`](::std::string::String) | ✓ | Login page message |
 /// | `public_users` | `bool` | ✓ | Public users |
 ///
 /// See: <https://api.immich.app/models/UserConfigServerDto>

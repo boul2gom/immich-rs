@@ -85,9 +85,9 @@ impl TagBulkAssetsResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `color` | [`String`] |  | Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
-/// | `name` | [`String`] | ✓ | Tag name (pattern: `^[^/]*$`) |
-/// | `parent_id` | [`TagId`](crate::id::TagId) |  | Parent tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `color` | [`String`](::std::string::String) |  | Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
+/// | `name` | [`String`](::std::string::String) | ✓ | Tag name (pattern: `^[^/]*$`) |
+/// | `parent_id` | [`TagId`] |  | Parent tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/TagCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -171,8 +171,8 @@ impl TagCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `color` | [`String`] |  | Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
-/// | `name` | [`String`] |  | Tag name (pattern: `^[^/]*$`) |
+/// | `color` | [`String`](::std::string::String) |  | Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
+/// | `name` | [`String`](::std::string::String) |  | Tag name (pattern: `^[^/]*$`) |
 ///
 /// See: <https://api.immich.app/models/TagUpdateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -236,7 +236,7 @@ impl TagUpdateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `tags` | [`Vec<String>`](::std::vec::Vec) | ✓ | Tag names to upsert |
+/// | `tags` | [`Vec<String>`](::std::string::String) | ✓ | Tag names to upsert |
 ///
 /// See: <https://api.immich.app/models/TagUpsertDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

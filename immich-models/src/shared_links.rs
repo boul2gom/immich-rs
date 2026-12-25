@@ -148,7 +148,7 @@ impl AssetIdsDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `error` | [`AssetIdErrorReason`] |  |  |
 /// | `success` | `bool` | ✓ | Whether operation succeeded |
 ///
@@ -206,15 +206,15 @@ impl AssetIdsResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_id` | [`AlbumId`](crate::id::AlbumId) |  | Album ID (for album sharing) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `album_id` | [`AlbumId`] |  | Album ID (for album sharing) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `allow_download` | `bool` |  | Allow downloads |
 /// | `allow_upload` | `bool` |  | Allow uploads |
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) |  | Asset IDs (for individual assets) |
-/// | `description` | [`String`] |  | Link description |
-/// | `expires_at` | [`DateTime`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `password` | [`String`] |  | Link password |
+/// | `description` | [`String`](::std::string::String) |  | Link description |
+/// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `password` | [`String`](::std::string::String) |  | Link password |
 /// | `show_metadata` | `bool` |  | Show metadata |
-/// | `slug` | [`String`] |  | Custom URL slug |
+/// | `slug` | [`String`](::std::string::String) |  | Custom URL slug |
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SharedLinkCreateDto>
@@ -443,11 +443,11 @@ impl SharedLinkCreateDTO {
 /// |-------|------|:--------:|-------------|
 /// | `allow_download` | `bool` |  | Allow downloads |
 /// | `allow_upload` | `bool` |  | Allow uploads |
-/// | `description` | [`String`] |  | Link description |
-/// | `expires_at` | [`DateTime`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `password` | [`String`] |  | Link password |
+/// | `description` | [`String`](::std::string::String) |  | Link description |
+/// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `password` | [`String`](::std::string::String) |  | Link password |
 /// | `show_metadata` | `bool` |  | Show metadata |
-/// | `slug` | [`String`] |  | Custom URL slug |
+/// | `slug` | [`String`](::std::string::String) |  | Custom URL slug |
 ///
 /// See: <https://api.immich.app/models/SharedLinkEditDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -654,7 +654,7 @@ impl SharedLinkEditDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `password` | [`String`] | ✓ | Shared link password |
+/// | `password` | [`String`](::std::string::String) | ✓ | Shared link password |
 ///
 /// See: <https://api.immich.app/models/SharedLinkLoginDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -697,16 +697,16 @@ impl SharedLinkLoginDTO {
 /// | `allow_download` | `bool` | ✓ | Allow downloads |
 /// | `allow_upload` | `bool` | ✓ | Allow uploads |
 /// | `assets` | [`Vec<AssetResponseDTO>`](crate::assets::AssetResponseDTO) | ✓ |  |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `description` | [`String`] | ✓ | Link description |
-/// | `expires_at` | [`DateTime`](::chrono::DateTime) | ✓ | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `id` | [`SharedLinkId`](crate::id::SharedLinkId) | ✓ | Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `key` | [`String`] | ✓ | Encryption key (base64url) |
-/// | `password` | [`String`] | ✓ | Has password |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `description` | [`String`](::std::string::String) | ✓ | Link description |
+/// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `id` | [`SharedLinkId`] | ✓ | Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `key` | [`String`](::std::string::String) | ✓ | Encryption key (base64url) |
+/// | `password` | [`String`](::std::string::String) | ✓ | Has password |
 /// | `show_metadata` | `bool` | ✓ | Show metadata |
-/// | `slug` | [`String`] | ✓ | Custom URL slug |
+/// | `slug` | [`String`](::std::string::String) | ✓ | Custom URL slug |
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/SharedLinkResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, PartialEq, PartialOrd)]

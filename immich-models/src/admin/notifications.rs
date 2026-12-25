@@ -11,13 +11,13 @@ pub use crate::notifications::{NotificationLevel, NotificationType};
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `data` | `object` |  | Additional notification data |
-/// | `description` | [`String`] |  | Notification description |
+/// | `data` | `Map<String, Value>` |  | Additional notification data |
+/// | `description` | [`String`](::std::string::String) |  | Notification description |
 /// | `level` | [`NotificationLevel`] |  |  |
-/// | `read_at` | [`DateTime`](::chrono::DateTime) |  | Date when notification was read (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `title` | [`String`] | ✓ | Notification title |
+/// | `read_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Date when notification was read (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `title` | [`String`](::std::string::String) | ✓ | Notification title |
 /// | `type_` | [`NotificationType`] |  |  |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID to send notification to (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | User ID to send notification to (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/NotificationCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -151,7 +151,7 @@ impl NotificationCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `template` | [`String`] | ✓ | Template name |
+/// | `template` | [`String`](::std::string::String) | ✓ | Template name |
 ///
 /// See: <https://api.immich.app/models/TemplateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -182,8 +182,8 @@ impl TemplateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `html` | [`String`] | ✓ | Template HTML content |
-/// | `name` | [`String`] | ✓ | Template name |
+/// | `html` | [`String`](::std::string::String) | ✓ | Template HTML content |
+/// | `name` | [`String`](::std::string::String) | ✓ | Template name |
 ///
 /// See: <https://api.immich.app/models/TemplateResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -223,7 +223,7 @@ impl TemplateResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `message_id` | [`String`] | ✓ | Email message ID |
+/// | `message_id` | [`String`](::std::string::String) | ✓ | Email message ID |
 ///
 /// See: <https://api.immich.app/models/TestEmailResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

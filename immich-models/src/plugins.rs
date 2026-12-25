@@ -10,14 +10,14 @@ pub use crate::id::PluginId;
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] | ✓ | Description |
+/// | `description` | [`String`](::std::string::String) | ✓ | Description |
 /// | `host_functions` | `bool` | ✓ |  |
-/// | `key` | [`String`] | ✓ | Key |
-/// | `name` | [`String`] | ✓ | Name |
-/// | `schema` | `object` |  |  |
-/// | `title` | [`String`] | ✓ | Title |
+/// | `key` | [`String`](::std::string::String) | ✓ | Key |
+/// | `name` | [`String`](::std::string::String) | ✓ | Name |
+/// | `schema` | `Map<String, Value>` |  |  |
+/// | `title` | [`String`](::std::string::String) | ✓ | Title |
 /// | `types` | [`Vec<WorkflowType>`](crate::plugins::WorkflowType) | ✓ | Workflow types |
-/// | `ui_hints` | [`Vec<String>`](::std::vec::Vec) | ✓ | Ui hints |
+/// | `ui_hints` | [`Vec<String>`](::std::string::String) | ✓ | Ui hints |
 ///
 /// See: <https://api.immich.app/models/PluginMethodResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -121,15 +121,15 @@ impl PluginMethodResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `author` | [`String`] | ✓ | Plugin author |
-/// | `created_at` | [`String`] | ✓ | Creation date |
-/// | `description` | [`String`] | ✓ | Plugin description |
-/// | `id` | [`PluginId`](crate::id::PluginId) | ✓ | Plugin ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `author` | [`String`](::std::string::String) | ✓ | Plugin author |
+/// | `created_at` | [`String`](::std::string::String) | ✓ | Creation date |
+/// | `description` | [`String`](::std::string::String) | ✓ | Plugin description |
+/// | `id` | [`PluginId`] | ✓ | Plugin ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `methods` | [`Vec<PluginMethodResponseDTO>`](crate::plugins::PluginMethodResponseDTO) | ✓ | Plugin methods |
-/// | `name` | [`String`] | ✓ | Plugin name |
-/// | `title` | [`String`] | ✓ | Plugin title |
-/// | `updated_at` | [`String`] | ✓ | Last update date |
-/// | `version` | [`String`] | ✓ | Plugin version |
+/// | `name` | [`String`](::std::string::String) | ✓ | Plugin name |
+/// | `title` | [`String`](::std::string::String) | ✓ | Plugin title |
+/// | `updated_at` | [`String`](::std::string::String) | ✓ | Last update date |
+/// | `version` | [`String`](::std::string::String) | ✓ | Plugin version |
 ///
 /// See: <https://api.immich.app/models/PluginResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -244,12 +244,12 @@ impl PluginResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] | ✓ | Template description |
-/// | `key` | [`String`] | ✓ | Template key (unique across all templates) |
+/// | `description` | [`String`](::std::string::String) | ✓ | Template description |
+/// | `key` | [`String`](::std::string::String) | ✓ | Template key (unique across all templates) |
 /// | `steps` | [`Vec<PluginTemplateStepResponseDTO>`](crate::plugins::PluginTemplateStepResponseDTO) | ✓ | Workflow steps |
-/// | `title` | [`String`] | ✓ | Template title |
+/// | `title` | [`String`](::std::string::String) | ✓ | Template title |
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger |
-/// | `ui_hints` | [`Vec<String>`](::std::vec::Vec) | ✓ | Ui hints, for example "smart-album" |
+/// | `ui_hints` | [`Vec<String>`](::std::string::String) | ✓ | Ui hints, for example "smart-album" |
 ///
 /// See: <https://api.immich.app/models/PluginTemplateResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -333,9 +333,9 @@ impl PluginTemplateResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `config` | `object` | ✓ | Step configuration |
+/// | `config` | `Map<String, Value>` | ✓ | Step configuration |
 /// | `enabled` | `bool` |  | Whether the step is enabled |
-/// | `method` | [`String`] | ✓ | Step plugin method |
+/// | `method` | [`String`](::std::string::String) | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/PluginTemplateStepResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]

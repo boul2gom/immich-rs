@@ -121,9 +121,9 @@ impl AvatarUpdate {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `from` | [`String`] | ✓ | Start date in UTC |
-/// | `series` | `Vec<object>` | ✓ |  |
-/// | `to` | [`String`] | ✓ | End date in UTC |
+/// | `from` | [`String`](::std::string::String) | ✓ | Start date in UTC |
+/// | `series` | [`Vec<CalendarHeatmapResponseSeriesItem>`](crate::timeline::CalendarHeatmapResponseSeriesItem) | ✓ |  |
+/// | `to` | [`String`](::std::string::String) | ✓ | End date in UTC |
 /// | `total_count` | `i64` | ✓ | Total activity count over the period |
 ///
 /// See: <https://api.immich.app/models/CalendarHeatmapResponseDto>
@@ -358,7 +358,7 @@ impl CastUpdate {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `file` | `Vec<u8>` | ✓ | Profile image file |
+/// | `file` | [`String`](::std::string::String) | ✓ | Profile image file |
 ///
 /// See: <https://api.immich.app/models/CreateProfileImageDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -387,9 +387,9 @@ impl CreateProfileImageDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `profile_changed_at` | [`DateTime`](::chrono::DateTime) | ✓ | Profile image change date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `profile_image_path` | [`String`] | ✓ | Profile image file path |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Profile image change date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `profile_image_path` | [`String`](::std::string::String) | ✓ | Profile image file path |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/CreateProfileImageResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -488,7 +488,7 @@ impl DownloadResponse {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `archive_size` | `i64` |  | Maximum archive size in bytes |
+/// | `archive_size` | `NonZeroU64` |  | Maximum archive size in bytes |
 /// | `include_embedded_videos` | `bool` |  | Whether to include embedded videos in downloads |
 ///
 /// See: <https://api.immich.app/models/DownloadUpdate>
@@ -834,7 +834,7 @@ impl MemoriesResponse {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `duration` | `i64` |  | Memory duration in seconds |
+/// | `duration` | `NonZeroU64` |  | Memory duration in seconds |
 /// | `enabled` | `bool` |  | Whether memories are enabled |
 /// | `sidebar_web` | `bool` |  | Whether memories appear in web sidebar |
 ///
@@ -1045,7 +1045,7 @@ impl PeopleResponse {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `enabled` | `bool` |  | Whether people are enabled |
-/// | `minimum_faces` | `i64` |  | People face threshold |
+/// | `minimum_faces` | `NonZeroU64` |  | People face threshold |
 /// | `sidebar_web` | `bool` |  | Whether people appear in web sidebar |
 /// | `update_strategy` | [`PersonUpdateStrategy`] |  |  |
 ///
@@ -1244,7 +1244,7 @@ impl<'de> ::serde::Deserialize<'de> for PersonUpdateStrategy {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `hide_buy_button_until` | [`String`] | ✓ | Date until which to hide buy button |
+/// | `hide_buy_button_until` | [`String`](::std::string::String) | ✓ | Date until which to hide buy button |
 /// | `show_support_badge` | `bool` | ✓ | Whether to show support badge |
 ///
 /// See: <https://api.immich.app/models/PurchaseResponse>
@@ -1287,7 +1287,7 @@ impl PurchaseResponse {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `hide_buy_button_until` | [`String`] |  | Date until which to hide buy button |
+/// | `hide_buy_button_until` | [`String`](::std::string::String) |  | Date until which to hide buy button |
 /// | `show_support_badge` | `bool` |  | Whether to show support badge |
 ///
 /// See: <https://api.immich.app/models/PurchaseUpdate>
@@ -2184,9 +2184,9 @@ impl UserPreferencesUpdateDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] |  |  |
-/// | `email` | [`String`] |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `name` | [`String`] |  | User name |
-/// | `password` | [`String`] |  | User password (deprecated, use change password endpoint) |
+/// | `email` | [`String`](::std::string::String) |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `name` | [`String`](::std::string::String) |  | User name |
+/// | `password` | [`String`](::std::string::String) |  | User password (deprecated, use change password endpoint) |
 ///
 /// See: <https://api.immich.app/models/UserUpdateMeDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
