@@ -41,6 +41,7 @@ scratch.rs
 libs/
 temp/
 .codegraph/
+docs/superpowers/
 *.log
 logs/
 
