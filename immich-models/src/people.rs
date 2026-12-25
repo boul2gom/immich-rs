@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `people`.
 
@@ -298,11 +298,20 @@ impl PeopleUpdateDTO {
 #[non_exhaustive]
 pub struct PeopleUpdateItem {
     /// Person date of birth
-    #[serde(rename = "birthDate", skip_serializing_if = "::std::option::Option::is_none")]
-    pub birth_date: Option<::chrono::naive::NaiveDate>,
+    #[serde(
+        rename = "birthDate",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub birth_date: Option<Option<::chrono::naive::NaiveDate>>,
     /// Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(
         rename = "featureFaceAssetId",
@@ -349,25 +358,37 @@ impl PeopleUpdateItem {
     /// Sets `birth_date`.
     #[must_use]
     pub fn birth_date(mut self, value: ::chrono::naive::NaiveDate) -> Self {
-        self.birth_date = Some(value);
+        self.birth_date = Some(Some(value));
         self
     }
-    /// Sets or clears `birth_date`.
+    /// Sets `birth_date`, or leaves it out of the request when `None`. Use [`birth_date_null`](Self::birth_date_null) to send `null`.
     #[must_use]
     pub fn set_birth_date(mut self, value: Option<::chrono::naive::NaiveDate>) -> Self {
-        self.birth_date = value;
+        self.birth_date = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `birth_date`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn birth_date_null(mut self) -> Self {
+        self.birth_date = Some(None);
         self
     }
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `feature_face_asset_id`.
@@ -618,11 +639,20 @@ impl<'de> ::serde::Deserialize<'de> for PeopleUsersUpsertType {
 #[non_exhaustive]
 pub struct PersonCreateDTO {
     /// Person date of birth
-    #[serde(rename = "birthDate", skip_serializing_if = "::std::option::Option::is_none")]
-    pub birth_date: Option<::chrono::naive::NaiveDate>,
+    #[serde(
+        rename = "birthDate",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub birth_date: Option<Option<::chrono::naive::NaiveDate>>,
     /// Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Mark as favorite
     #[serde(
         rename = "isFavorite",
@@ -654,25 +684,37 @@ impl PersonCreateDTO {
     /// Sets `birth_date`.
     #[must_use]
     pub fn birth_date(mut self, value: ::chrono::naive::NaiveDate) -> Self {
-        self.birth_date = Some(value);
+        self.birth_date = Some(Some(value));
         self
     }
-    /// Sets or clears `birth_date`.
+    /// Sets `birth_date`, or leaves it out of the request when `None`. Use [`birth_date_null`](Self::birth_date_null) to send `null`.
     #[must_use]
     pub fn set_birth_date(mut self, value: Option<::chrono::naive::NaiveDate>) -> Self {
-        self.birth_date = value;
+        self.birth_date = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `birth_date`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn birth_date_null(mut self) -> Self {
+        self.birth_date = Some(None);
         self
     }
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `is_favorite`.
@@ -794,11 +836,20 @@ impl PersonStatisticsResponseDTO {
 #[non_exhaustive]
 pub struct PersonUpdateDTO {
     /// Person date of birth
-    #[serde(rename = "birthDate", skip_serializing_if = "::std::option::Option::is_none")]
-    pub birth_date: Option<::chrono::naive::NaiveDate>,
+    #[serde(
+        rename = "birthDate",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub birth_date: Option<Option<::chrono::naive::NaiveDate>>,
     /// Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(
         rename = "featureFaceAssetId",
@@ -842,25 +893,37 @@ impl PersonUpdateDTO {
     /// Sets `birth_date`.
     #[must_use]
     pub fn birth_date(mut self, value: ::chrono::naive::NaiveDate) -> Self {
-        self.birth_date = Some(value);
+        self.birth_date = Some(Some(value));
         self
     }
-    /// Sets or clears `birth_date`.
+    /// Sets `birth_date`, or leaves it out of the request when `None`. Use [`birth_date_null`](Self::birth_date_null) to send `null`.
     #[must_use]
     pub fn set_birth_date(mut self, value: Option<::chrono::naive::NaiveDate>) -> Self {
-        self.birth_date = value;
+        self.birth_date = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `birth_date`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn birth_date_null(mut self) -> Self {
+        self.birth_date = Some(None);
         self
     }
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `feature_face_asset_id`.

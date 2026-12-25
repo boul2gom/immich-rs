@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `tags`.
 
@@ -94,13 +94,22 @@ impl TagBulkAssetsResponseDTO {
 #[non_exhaustive]
 pub struct TagCreateDTO {
     /// Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Tag name (pattern: `^[^/]*$`) (required)
     pub name: String,
     /// Parent tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "parentId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub parent_id: Option<TagId>,
+    #[serde(
+        rename = "parentId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub parent_id: Option<Option<TagId>>,
 }
 
 impl TagCreateDTO {
@@ -117,13 +126,19 @@ impl TagCreateDTO {
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `name`.
@@ -135,13 +150,19 @@ impl TagCreateDTO {
     /// Sets `parent_id`.
     #[must_use]
     pub fn parent_id(mut self, value: impl Into<TagId>) -> Self {
-        self.parent_id = Some(value.into());
+        self.parent_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `parent_id`.
+    /// Sets `parent_id`, or leaves it out of the request when `None`. Use [`parent_id_null`](Self::parent_id_null) to send `null`.
     #[must_use]
     pub fn set_parent_id(mut self, value: Option<TagId>) -> Self {
-        self.parent_id = value;
+        self.parent_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `parent_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn parent_id_null(mut self) -> Self {
+        self.parent_id = Some(None);
         self
     }
 }
@@ -158,8 +179,12 @@ impl TagCreateDTO {
 #[non_exhaustive]
 pub struct TagUpdateDTO {
     /// Tag color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Tag name (pattern: `^[^/]*$`)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
@@ -178,13 +203,19 @@ impl TagUpdateDTO {
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `name`.

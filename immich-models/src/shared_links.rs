@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `shared_links`.
 
@@ -238,20 +238,37 @@ pub struct SharedLinkCreateDTO {
     #[serde(rename = "assetIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub asset_ids: Vec<AssetId>,
     /// Link description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
-    #[serde(rename = "expiresAt", skip_serializing_if = "::std::option::Option::is_none")]
-    pub expires_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        rename = "expiresAt",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub expires_at: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
     /// Link password
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub password: Option<Option<String>>,
     /// Show metadata
     #[serde(rename = "showMetadata", default = "crate::common::defaults::default_bool::<true>")]
     pub show_metadata: bool,
     /// Custom URL slug
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub slug: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub slug: Option<Option<String>>,
     /// (required)
     #[serde(rename = "type")]
     pub type_: SharedLinkType,
@@ -314,37 +331,55 @@ impl SharedLinkCreateDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `expires_at`.
     #[must_use]
     pub fn expires_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.expires_at = Some(value);
+        self.expires_at = Some(Some(value));
         self
     }
-    /// Sets or clears `expires_at`.
+    /// Sets `expires_at`, or leaves it out of the request when `None`. Use [`expires_at_null`](Self::expires_at_null) to send `null`.
     #[must_use]
     pub fn set_expires_at(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.expires_at = value;
+        self.expires_at = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `expires_at`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn expires_at_null(mut self) -> Self {
+        self.expires_at = Some(None);
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `password`.
+    /// Sets `password`, or leaves it out of the request when `None`. Use [`password_null`](Self::password_null) to send `null`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `password`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn password_null(mut self) -> Self {
+        self.password = Some(None);
         self
     }
     /// Sets `show_metadata`.
@@ -356,13 +391,19 @@ impl SharedLinkCreateDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(value.into());
+        self.slug = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `slug`.
+    /// Sets `slug`, or leaves it out of the request when `None`. Use [`slug_null`](Self::slug_null) to send `null`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value;
+        self.slug = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `slug`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn slug_null(mut self) -> Self {
+        self.slug = Some(None);
         self
     }
     /// Sets `type_`.
@@ -404,14 +445,27 @@ pub struct SharedLinkEditDTO {
     )]
     pub allow_upload: Option<bool>,
     /// Link description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
-    #[serde(rename = "expiresAt", skip_serializing_if = "::std::option::Option::is_none")]
-    pub expires_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        rename = "expiresAt",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub expires_at: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
     /// Link password
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub password: Option<Option<String>>,
     /// Show metadata
     #[serde(
         rename = "showMetadata",
@@ -420,8 +474,12 @@ pub struct SharedLinkEditDTO {
     )]
     pub show_metadata: Option<bool>,
     /// Custom URL slug
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub slug: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub slug: Option<Option<String>>,
 }
 
 impl SharedLinkEditDTO {
@@ -466,37 +524,55 @@ impl SharedLinkEditDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `expires_at`.
     #[must_use]
     pub fn expires_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.expires_at = Some(value);
+        self.expires_at = Some(Some(value));
         self
     }
-    /// Sets or clears `expires_at`.
+    /// Sets `expires_at`, or leaves it out of the request when `None`. Use [`expires_at_null`](Self::expires_at_null) to send `null`.
     #[must_use]
     pub fn set_expires_at(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.expires_at = value;
+        self.expires_at = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `expires_at`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn expires_at_null(mut self) -> Self {
+        self.expires_at = Some(None);
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `password`.
+    /// Sets `password`, or leaves it out of the request when `None`. Use [`password_null`](Self::password_null) to send `null`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `password`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn password_null(mut self) -> Self {
+        self.password = Some(None);
         self
     }
     /// Sets `show_metadata`.
@@ -514,13 +590,19 @@ impl SharedLinkEditDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(value.into());
+        self.slug = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `slug`.
+    /// Sets `slug`, or leaves it out of the request when `None`. Use [`slug_null`](Self::slug_null) to send `null`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value;
+        self.slug = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `slug`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn slug_null(mut self) -> Self {
+        self.slug = Some(None);
         self
     }
 }

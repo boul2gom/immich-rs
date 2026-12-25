@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `workflows`.
 
@@ -23,8 +23,12 @@ pub use crate::plugins::{WorkflowTrigger, WorkflowType};
 #[non_exhaustive]
 pub struct WorkflowCreateDTO {
     /// Workflow description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Workflow enabled
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
@@ -32,8 +36,12 @@ pub struct WorkflowCreateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub logging: Option<bool>,
     /// Workflow name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub steps: Vec<WorkflowStepDTO>,
     /// Workflow trigger type (required)
@@ -57,13 +65,19 @@ impl WorkflowCreateDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `enabled`.
@@ -93,13 +107,19 @@ impl WorkflowCreateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `steps`.
@@ -734,8 +754,12 @@ impl WorkflowTriggerResponseDTO {
 #[non_exhaustive]
 pub struct WorkflowUpdateDTO {
     /// Workflow description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Workflow enabled
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
@@ -743,8 +767,12 @@ pub struct WorkflowUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub logging: Option<bool>,
     /// Workflow name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub steps: Vec<WorkflowStepDTO>,
     /// Workflow trigger type
@@ -769,13 +797,19 @@ impl WorkflowUpdateDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `enabled`.
@@ -805,13 +839,19 @@ impl WorkflowUpdateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `steps`.

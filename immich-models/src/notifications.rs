@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `notifications`.
 
@@ -403,8 +403,13 @@ pub struct NotificationUpdateAllDTO {
     /// Notification IDs to update (required)
     pub ids: Vec<NotificationId>,
     /// Date when notifications were read (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
-    #[serde(rename = "readAt", skip_serializing_if = "::std::option::Option::is_none")]
-    pub read_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        rename = "readAt",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub read_at: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
 }
 
 impl NotificationUpdateAllDTO {
@@ -426,13 +431,19 @@ impl NotificationUpdateAllDTO {
     /// Sets `read_at`.
     #[must_use]
     pub fn read_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.read_at = Some(value);
+        self.read_at = Some(Some(value));
         self
     }
-    /// Sets or clears `read_at`.
+    /// Sets `read_at`, or leaves it out of the request when `None`. Use [`read_at_null`](Self::read_at_null) to send `null`.
     #[must_use]
     pub fn set_read_at(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.read_at = value;
+        self.read_at = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `read_at`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn read_at_null(mut self) -> Self {
+        self.read_at = Some(None);
         self
     }
 }
@@ -448,8 +459,13 @@ impl NotificationUpdateAllDTO {
 #[non_exhaustive]
 pub struct NotificationUpdateDTO {
     /// Date when notification was read (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
-    #[serde(rename = "readAt", skip_serializing_if = "::std::option::Option::is_none")]
-    pub read_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        rename = "readAt",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub read_at: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
 }
 
 impl NotificationUpdateDTO {
@@ -462,13 +478,19 @@ impl NotificationUpdateDTO {
     /// Sets `read_at`.
     #[must_use]
     pub fn read_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.read_at = Some(value);
+        self.read_at = Some(Some(value));
         self
     }
-    /// Sets or clears `read_at`.
+    /// Sets `read_at`, or leaves it out of the request when `None`. Use [`read_at_null`](Self::read_at_null) to send `null`.
     #[must_use]
     pub fn set_read_at(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.read_at = value;
+        self.read_at = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `read_at`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn read_at_null(mut self) -> Self {
+        self.read_at = Some(None);
         self
     }
 }

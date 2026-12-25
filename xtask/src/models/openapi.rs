@@ -15,6 +15,7 @@ pub struct PropDoc {
     pub description: Option<String>,
     pub type_hint: String,
     pub required: bool,
+    pub nullable: bool,
 }
 
 #[must_use]
@@ -65,6 +66,7 @@ pub fn extract_schema_docs(spec: &serde_json::Value) -> HashMap<String, SchemaDo
                         };
                         PropDoc {
                             required: is_required,
+                            nullable: prop_schema["nullable"] == true,
                             original_name: prop_name.clone(),
                             description,
                             type_hint: extract_type_hint(prop_schema),

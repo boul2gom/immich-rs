@@ -615,7 +615,7 @@ fn forward_compatible_enums_and_dto_constructors_work() {
     // 2. DTO constructor + fluent setter
     let dto = CreateAlbumDTO::new("Summer Trip").description("Photos from vacation");
     assert_eq!(dto.album_name, "Summer Trip");
-    assert_eq!(dto.description.as_deref(), Some("Photos from vacation"));
+    assert_eq!(dto.description, Some(Some("Photos from vacation".to_string())));
     assert_eq!(dto.asset_ids.len(), 0);
 }
 
@@ -642,7 +642,7 @@ fn enums_parse_known_values_and_reject_unknown_ones() {
 #[test]
 fn builders_expose_set_option_variants_and_accept_string_slices() {
     let dto = CreateAlbumDTO::new("Holidays").description("Summer");
-    assert_eq!(dto.description.as_deref(), Some("Summer"));
+    assert_eq!(dto.description, Some(Some("Summer".to_string())));
     let cleared = dto.set_description(None);
     assert_eq!(cleared.description, None);
 }

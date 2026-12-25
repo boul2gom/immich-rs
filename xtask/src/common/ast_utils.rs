@@ -9,7 +9,7 @@ use syn::visit_mut::VisitMut;
 pub fn inject_unified_header(code: &str) -> String {
     let header = "// @generated Made by @boul2gom with `immich-rs` - do not edit by hand.\n\
                   // Re-run `cargo xtask generate` to update.\n\
-                  #![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]\n\n";
+                  #![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]\n\n";
     let code = code.trim_start_matches("// @generated\n\n");
     let code = code.trim_start_matches("// @generated\n");
     format!("{header}{code}")

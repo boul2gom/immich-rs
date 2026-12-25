@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `assets`.
 
@@ -98,8 +98,13 @@ pub struct AssetBulkUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub description: Option<String>,
     /// Duplicate ID
-    #[serde(rename = "duplicateId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub duplicate_id: Option<String>,
+    #[serde(
+        rename = "duplicateId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub duplicate_id: Option<Option<String>>,
     /// Asset IDs to update (required)
     pub ids: Vec<AssetId>,
     /// Mark as favorite
@@ -116,8 +121,12 @@ pub struct AssetBulkUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub longitude: Option<f64>,
     /// Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<i64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<i64>>,
     /// Time zone (IANA timezone)
     #[serde(rename = "timeZone", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub time_zone: Option<String>,
@@ -183,13 +192,19 @@ impl AssetBulkUpdateDTO {
     /// Sets `duplicate_id`.
     #[must_use]
     pub fn duplicate_id(mut self, value: impl Into<String>) -> Self {
-        self.duplicate_id = Some(value.into());
+        self.duplicate_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `duplicate_id`.
+    /// Sets `duplicate_id`, or leaves it out of the request when `None`. Use [`duplicate_id_null`](Self::duplicate_id_null) to send `null`.
     #[must_use]
     pub fn set_duplicate_id(mut self, value: Option<String>) -> Self {
-        self.duplicate_id = value;
+        self.duplicate_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `duplicate_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn duplicate_id_null(mut self) -> Self {
+        self.duplicate_id = Some(None);
         self
     }
     /// Sets `ids`.
@@ -237,13 +252,19 @@ impl AssetBulkUpdateDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: i64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<i64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `time_zone`.
@@ -4176,14 +4197,23 @@ pub struct UpdateAssetDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub latitude: Option<f64>,
     /// Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "livePhotoVideoId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub live_photo_video_id: Option<AssetId>,
+    #[serde(
+        rename = "livePhotoVideoId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub live_photo_video_id: Option<Option<AssetId>>,
     /// Longitude coordinate
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub longitude: Option<f64>,
     /// Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<i64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<i64>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub visibility: Option<AssetVisibility>,
 }
@@ -4255,13 +4285,19 @@ impl UpdateAssetDTO {
     /// Sets `live_photo_video_id`.
     #[must_use]
     pub fn live_photo_video_id(mut self, value: impl Into<AssetId>) -> Self {
-        self.live_photo_video_id = Some(value.into());
+        self.live_photo_video_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `live_photo_video_id`.
+    /// Sets `live_photo_video_id`, or leaves it out of the request when `None`. Use [`live_photo_video_id_null`](Self::live_photo_video_id_null) to send `null`.
     #[must_use]
     pub fn set_live_photo_video_id(mut self, value: Option<AssetId>) -> Self {
-        self.live_photo_video_id = value;
+        self.live_photo_video_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `live_photo_video_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn live_photo_video_id_null(mut self) -> Self {
+        self.live_photo_video_id = Some(None);
         self
     }
     /// Sets `longitude`.
@@ -4279,13 +4315,19 @@ impl UpdateAssetDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: i64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<i64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `visibility`.

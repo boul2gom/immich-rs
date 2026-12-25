@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `search`.
 
@@ -176,8 +176,12 @@ impl DateFilter {
 #[non_exhaustive]
 pub struct DateFilterNullable {
     /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
     /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub gt: Option<::chrono::DateTime<::chrono::offset::Utc>>,
@@ -191,8 +195,12 @@ pub struct DateFilterNullable {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub lte: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
 }
 
 impl DateFilterNullable {
@@ -212,13 +220,19 @@ impl DateFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.eq = Some(value);
+        self.eq = Some(Some(value));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `gt`.
@@ -272,13 +286,19 @@ impl DateFilterNullable {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.ne = Some(value);
+        self.ne = Some(Some(value));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
 }
@@ -493,11 +513,19 @@ impl IdFilter {
 #[non_exhaustive]
 pub struct IdFilterNullable {
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<::uuid::Uuid>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<::uuid::Uuid>>,
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<::uuid::Uuid>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<::uuid::Uuid>>,
 }
 
 impl IdFilterNullable {
@@ -510,25 +538,37 @@ impl IdFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: ::uuid::Uuid) -> Self {
-        self.eq = Some(value);
+        self.eq = Some(Some(value));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<::uuid::Uuid>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: ::uuid::Uuid) -> Self {
-        self.ne = Some(value);
+        self.ne = Some(Some(value));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<::uuid::Uuid>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
 }
@@ -645,11 +685,19 @@ pub struct MetadataSearchDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub checksum: Option<String>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
     /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
@@ -714,17 +762,35 @@ pub struct MetadataSearchDTO {
     )]
     pub is_offline: Option<bool>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -761,17 +827,30 @@ pub struct MetadataSearchDTO {
     )]
     pub preview_path: Option<String>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Number of results to return
     #[serde(default = "crate::common::defaults::default_nzu64::<::std::num::NonZeroU64, 250>")]
     pub size: ::std::num::NonZeroU64,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
     /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
@@ -925,25 +1004,37 @@ impl MetadataSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -1093,49 +1184,73 @@ impl MetadataSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -1231,13 +1346,19 @@ impl MetadataSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `size`.
@@ -1249,25 +1370,37 @@ impl MetadataSearchDTO {
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -1634,8 +1767,12 @@ impl NumberFilter {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct NumberFilterNullable {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<f64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<f64>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub gt: Option<f64>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -1646,8 +1783,12 @@ pub struct NumberFilterNullable {
     pub lt: Option<f64>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub lte: Option<f64>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<f64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<f64>>,
     #[serde(rename = "notIn", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub not_in: Vec<f64>,
 }
@@ -1671,13 +1812,19 @@ impl NumberFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: f64) -> Self {
-        self.eq = Some(value);
+        self.eq = Some(Some(value));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<f64>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `gt`.
@@ -1737,13 +1884,19 @@ impl NumberFilterNullable {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: f64) -> Self {
-        self.ne = Some(value);
+        self.ne = Some(Some(value));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<f64>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
     /// Sets `not_in`.
@@ -1885,11 +2038,19 @@ pub struct RandomSearchDTO {
     #[serde(rename = "albumIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub album_ids: Vec<AlbumId>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
     /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
@@ -1938,17 +2099,35 @@ pub struct RandomSearchDTO {
     )]
     pub is_offline: Option<bool>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -1956,17 +2135,30 @@ pub struct RandomSearchDTO {
     #[serde(rename = "personIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub person_ids: Vec<PersonId>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Number of results to return
     #[serde(default = "crate::common::defaults::default_nzu64::<::std::num::NonZeroU64, 250>")]
     pub size: ::std::num::NonZeroU64,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
     /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
@@ -2089,25 +2281,37 @@ impl RandomSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -2209,49 +2413,73 @@ impl RandomSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -2275,13 +2503,19 @@ impl RandomSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `size`.
@@ -2293,25 +2527,37 @@ impl RandomSearchDTO {
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -4419,11 +4665,19 @@ pub struct SmartSearchDTO {
     #[serde(rename = "albumIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub album_ids: Vec<AlbumId>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
     /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
@@ -4475,17 +4729,35 @@ pub struct SmartSearchDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub language: Option<String>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -4506,17 +4778,30 @@ pub struct SmartSearchDTO {
     )]
     pub query_asset_id: Option<AssetId>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Number of results to return
     #[serde(default = "crate::common::defaults::default_nzu64::<::std::num::NonZeroU64, 100>")]
     pub size: ::std::num::NonZeroU64,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
     /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
@@ -4627,25 +4912,37 @@ impl SmartSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -4759,49 +5056,73 @@ impl SmartSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -4861,13 +5182,19 @@ impl SmartSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `size`.
@@ -4879,25 +5206,37 @@ impl SmartSearchDTO {
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -5106,11 +5445,19 @@ pub struct StatisticsSearchDTO {
     #[serde(rename = "albumIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub album_ids: Vec<AlbumId>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
     /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
@@ -5162,17 +5509,35 @@ pub struct StatisticsSearchDTO {
     )]
     pub is_offline: Option<bool>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -5180,14 +5545,27 @@ pub struct StatisticsSearchDTO {
     #[serde(rename = "personIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub person_ids: Vec<PersonId>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
     /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
@@ -5282,25 +5660,37 @@ impl StatisticsSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -5414,49 +5804,73 @@ impl StatisticsSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -5480,37 +5894,55 @@ impl StatisticsSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -5697,12 +6129,20 @@ impl StringFilter {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct StringFilterNullable {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<String>>,
     #[serde(rename = "in", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub in_: Vec<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<String>>,
     #[serde(rename = "notIn", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub not_in: Vec<String>,
 }
@@ -5722,13 +6162,19 @@ impl StringFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: impl Into<String>) -> Self {
-        self.eq = Some(value.into());
+        self.eq = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<String>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `in_`.
@@ -5740,13 +6186,19 @@ impl StringFilterNullable {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: impl Into<String>) -> Self {
-        self.ne = Some(value.into());
+        self.ne = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<String>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
     /// Sets `not_in`.
@@ -5776,14 +6228,22 @@ impl StringFilterNullable {
 pub struct StringPatternFilter {
     #[serde(rename = "endsWith", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ends_with: Option<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<String>>,
     #[serde(rename = "in", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub in_: Vec<String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub like: Option<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<String>>,
     #[serde(rename = "notIn", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub not_in: Vec<String>,
     #[serde(rename = "notLike", default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -5827,13 +6287,19 @@ impl StringPatternFilter {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: impl Into<String>) -> Self {
-        self.eq = Some(value.into());
+        self.eq = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<String>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `in_`.
@@ -5857,13 +6323,19 @@ impl StringPatternFilter {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: impl Into<String>) -> Self {
-        self.ne = Some(value.into());
+        self.ne = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<String>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
     /// Sets `not_in`.

@@ -1,4 +1,5 @@
 use super::openapi::SchemaDoc;
+use super::usage::SchemaUsage;
 use super::{HashMap, HashSet, Span, ToTokens, VisitMut, quote};
 
 /// Applies centralized type renaming (`Dto` casing, `SystemConfig*` -> `Config*`, inline `Dto` stripping)
@@ -681,6 +682,69 @@ pub fn transform_add_skip_serializing_if<S1: std::hash::BuildHasher, S2: std::ha
     }
 }
 
+/// Turns the optional and nullable fields of request schemas into `Option<Option<T>>`,
+/// so that an absent field and an explicit `null` are two different values.
+///
+/// # Panics
+/// Panics if the `x_null` setter of such a field would collide with an existing field.
+pub fn transform_tri_state_fields<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    schema_docs: &HashMap<String, SchemaDoc, S1>,
+    rename_map: &HashMap<String, String, S2>,
+    usage: &SchemaUsage,
+) {
+    for item in &mut file.items {
+        let syn::Item::Struct(s) = item else {
+            continue;
+        };
+        let rust_name = s.ident.to_string();
+        let original_name = rename_map.get(&rust_name).unwrap_or(&rust_name);
+        let Some(schema_doc) = schema_docs
+            .get(original_name)
+            .filter(|_| usage.is_request(original_name))
+        else {
+            continue;
+        };
+        let field_idents: HashSet<syn::Ident> = s.fields.iter().filter_map(|f| f.ident.clone()).collect();
+
+        for field in &mut s.fields {
+            let wire_name = get_wire_field_name(field);
+            let is_tri_state = schema_doc
+                .properties
+                .iter()
+                .any(|p| p.original_name == wire_name && p.nullable && !p.required);
+            let Some(field_ident) = field
+                .ident
+                .as_ref()
+                .filter(|_| is_tri_state && is_option_type(&field.ty))
+            else {
+                continue;
+            };
+            let null_setter = null_setter_ident(field_ident);
+            assert!(
+                !field_idents.contains(&null_setter),
+                "{rust_name} already has a field named `{null_setter}`, which is the null setter of `{field_ident}`"
+            );
+
+            let rename = get_serde_rename(field).map(|name| quote! { rename = #name, });
+            field.attrs.retain(|a| !a.path().is_ident("serde"));
+            field.attrs.push(syn::parse_quote!(#[serde(
+                #rename
+                default,
+                skip_serializing_if = "Option::is_none",
+                deserialize_with = "crate::serde_helpers::double_option"
+            )]));
+            let ty = &field.ty;
+            field.ty = syn::parse_quote!(Option<#ty>);
+        }
+    }
+}
+
+/// Name of the method sending an explicit `null` for a field, without the `_` that escapes keywords (`type_`).
+fn null_setter_ident(field_ident: &syn::Ident) -> syn::Ident {
+    quote::format_ident!("{}_null", field_ident.to_string().trim_end_matches('_'))
+}
+
 #[must_use]
 pub fn is_option_type(ty: &syn::Type) -> bool {
     extract_option_inner(ty).is_some()
@@ -1004,12 +1068,31 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
 
                 let setter_doc = format!(" Sets `{f_ident}`.");
                 if let Some(inner_ty) = extract_option_inner(f_ty) {
-                    let (param_sig, conv_expr) = ergonomic_param_and_conv(&value_ident, inner_ty);
+                    let nullable_ty = extract_option_inner(inner_ty);
+                    let value_ty = nullable_ty.unwrap_or(inner_ty);
+                    let null_ident = null_setter_ident(f_ident);
+                    let (param_sig, conv_expr) = ergonomic_param_and_conv(&value_ident, value_ty);
+                    let (some_expr, set_expr, set_doc) = if nullable_ty.is_some() {
+                        (
+                            quote! { Some(Some(#conv_expr)) },
+                            quote! { value.map(Some) },
+                            format!(
+                                " Sets `{f_ident}`, or leaves it out of the request when `None`. \
+                                 Use [`{null_ident}`](Self::{null_ident}) to send `null`."
+                            ),
+                        )
+                    } else {
+                        (
+                            quote! { Some(#conv_expr) },
+                            quote! { value },
+                            format!(" Sets or clears `{f_ident}`."),
+                        )
+                    };
                     setters.push(quote! {
                         #[doc = #setter_doc]
                         #[must_use]
                         pub fn #f_ident(mut self, #param_sig) -> Self {
-                            self.#f_ident = Some(#conv_expr);
+                            self.#f_ident = #some_expr;
                             self
                         }
                     });
@@ -1017,12 +1100,25 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
                     let set_name = format!("set_{f_ident}");
                     if !field_names.contains(&set_name) {
                         let set_ident = quote::format_ident!("{set_name}");
-                        let set_doc = format!(" Sets or clears `{f_ident}`.");
                         setters.push(quote! {
                             #[doc = #set_doc]
                             #[must_use]
-                            pub fn #set_ident(mut self, value: Option<#inner_ty>) -> Self {
-                                self.#f_ident = value;
+                            pub fn #set_ident(mut self, value: Option<#value_ty>) -> Self {
+                                self.#f_ident = #set_expr;
+                                self
+                            }
+                        });
+                    }
+                    if nullable_ty.is_some() {
+                        let null_doc = format!(
+                            " Sends an explicit `null` for `{f_ident}`, which clears it \
+                             (or matches unset values in search filters)."
+                        );
+                        setters.push(quote! {
+                            #[doc = #null_doc]
+                            #[must_use]
+                            pub fn #null_ident(mut self) -> Self {
+                                self.#f_ident = Some(None);
                                 self
                             }
                         });
@@ -1302,13 +1398,11 @@ impl<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::Buil
                     }
                 }
                 for f in &item.fields {
-                    if let Some(inner) = extract_option_inner(&f.ty) {
-                        if let syn::Type::Path(tp) = inner
-                            && let Some(seg) = tp.path.segments.last()
-                        {
-                            in_scope_types.insert(seg.ident.to_string());
-                        }
-                    } else if let syn::Type::Path(tp) = &f.ty
+                    let mut ty = &f.ty;
+                    while let Some(inner) = extract_option_inner(ty) {
+                        ty = inner;
+                    }
+                    if let syn::Type::Path(tp) = ty
                         && let Some(seg) = tp.path.segments.last()
                     {
                         in_scope_types.insert(seg.ident.to_string());

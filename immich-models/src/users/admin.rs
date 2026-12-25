@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `admin`.
 
@@ -25,8 +25,13 @@ pub use crate::activities::UserAvatarColor;
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminCreateDTO {
-    #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
-    pub avatar_color: Option<UserAvatarColor>,
+    #[serde(
+        rename = "avatarColor",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub avatar_color: Option<Option<UserAvatarColor>>,
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
     pub email: String,
     /// Grant admin privileges
@@ -40,11 +45,21 @@ pub struct UserAdminCreateDTO {
     /// User password (required)
     pub password: String,
     /// PIN code (pattern: `^\d{6}$`)
-    #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    #[serde(
+        rename = "pinCode",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub pin_code: Option<Option<String>>,
     /// Storage quota in bytes
-    #[serde(rename = "quotaSizeInBytes", skip_serializing_if = "::std::option::Option::is_none")]
-    pub quota_size_in_bytes: Option<i64>,
+    #[serde(
+        rename = "quotaSizeInBytes",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub quota_size_in_bytes: Option<Option<i64>>,
     /// Require password change on next login
     #[serde(
         rename = "shouldChangePassword",
@@ -53,8 +68,13 @@ pub struct UserAdminCreateDTO {
     )]
     pub should_change_password: Option<bool>,
     /// Storage label
-    #[serde(rename = "storageLabel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub storage_label: Option<String>,
+    #[serde(
+        rename = "storageLabel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub storage_label: Option<Option<String>>,
 }
 
 impl UserAdminCreateDTO {
@@ -78,13 +98,19 @@ impl UserAdminCreateDTO {
     /// Sets `avatar_color`.
     #[must_use]
     pub fn avatar_color(mut self, value: UserAvatarColor) -> Self {
-        self.avatar_color = Some(value);
+        self.avatar_color = Some(Some(value));
         self
     }
-    /// Sets or clears `avatar_color`.
+    /// Sets `avatar_color`, or leaves it out of the request when `None`. Use [`avatar_color_null`](Self::avatar_color_null) to send `null`.
     #[must_use]
     pub fn set_avatar_color(mut self, value: Option<UserAvatarColor>) -> Self {
-        self.avatar_color = value;
+        self.avatar_color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `avatar_color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn avatar_color_null(mut self) -> Self {
+        self.avatar_color = Some(None);
         self
     }
     /// Sets `email`.
@@ -132,25 +158,37 @@ impl UserAdminCreateDTO {
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `pin_code`.
+    /// Sets `pin_code`, or leaves it out of the request when `None`. Use [`pin_code_null`](Self::pin_code_null) to send `null`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `pin_code`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn pin_code_null(mut self) -> Self {
+        self.pin_code = Some(None);
         self
     }
     /// Sets `quota_size_in_bytes`.
     #[must_use]
     pub fn quota_size_in_bytes(mut self, value: i64) -> Self {
-        self.quota_size_in_bytes = Some(value);
+        self.quota_size_in_bytes = Some(Some(value));
         self
     }
-    /// Sets or clears `quota_size_in_bytes`.
+    /// Sets `quota_size_in_bytes`, or leaves it out of the request when `None`. Use [`quota_size_in_bytes_null`](Self::quota_size_in_bytes_null) to send `null`.
     #[must_use]
     pub fn set_quota_size_in_bytes(mut self, value: Option<i64>) -> Self {
-        self.quota_size_in_bytes = value;
+        self.quota_size_in_bytes = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `quota_size_in_bytes`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn quota_size_in_bytes_null(mut self) -> Self {
+        self.quota_size_in_bytes = Some(None);
         self
     }
     /// Sets `should_change_password`.
@@ -168,13 +206,19 @@ impl UserAdminCreateDTO {
     /// Sets `storage_label`.
     #[must_use]
     pub fn storage_label(mut self, value: impl Into<String>) -> Self {
-        self.storage_label = Some(value.into());
+        self.storage_label = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `storage_label`.
+    /// Sets `storage_label`, or leaves it out of the request when `None`. Use [`storage_label_null`](Self::storage_label_null) to send `null`.
     #[must_use]
     pub fn set_storage_label(mut self, value: Option<String>) -> Self {
-        self.storage_label = value;
+        self.storage_label = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `storage_label`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn storage_label_null(mut self) -> Self {
+        self.storage_label = Some(None);
         self
     }
 }
@@ -233,8 +277,13 @@ impl UserAdminDeleteDTO {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminUpdateDTO {
-    #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
-    pub avatar_color: Option<UserAvatarColor>,
+    #[serde(
+        rename = "avatarColor",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub avatar_color: Option<Option<UserAvatarColor>>,
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub email: Option<String>,
@@ -248,11 +297,21 @@ pub struct UserAdminUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
     /// PIN code (pattern: `^\d{6}$`)
-    #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    #[serde(
+        rename = "pinCode",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub pin_code: Option<Option<String>>,
     /// Storage quota in bytes
-    #[serde(rename = "quotaSizeInBytes", skip_serializing_if = "::std::option::Option::is_none")]
-    pub quota_size_in_bytes: Option<i64>,
+    #[serde(
+        rename = "quotaSizeInBytes",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub quota_size_in_bytes: Option<Option<i64>>,
     /// Require password change on next login
     #[serde(
         rename = "shouldChangePassword",
@@ -261,8 +320,13 @@ pub struct UserAdminUpdateDTO {
     )]
     pub should_change_password: Option<bool>,
     /// Storage label
-    #[serde(rename = "storageLabel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub storage_label: Option<String>,
+    #[serde(
+        rename = "storageLabel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub storage_label: Option<Option<String>>,
 }
 
 impl UserAdminUpdateDTO {
@@ -285,13 +349,19 @@ impl UserAdminUpdateDTO {
     /// Sets `avatar_color`.
     #[must_use]
     pub fn avatar_color(mut self, value: UserAvatarColor) -> Self {
-        self.avatar_color = Some(value);
+        self.avatar_color = Some(Some(value));
         self
     }
-    /// Sets or clears `avatar_color`.
+    /// Sets `avatar_color`, or leaves it out of the request when `None`. Use [`avatar_color_null`](Self::avatar_color_null) to send `null`.
     #[must_use]
     pub fn set_avatar_color(mut self, value: Option<UserAvatarColor>) -> Self {
-        self.avatar_color = value;
+        self.avatar_color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `avatar_color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn avatar_color_null(mut self) -> Self {
+        self.avatar_color = Some(None);
         self
     }
     /// Sets `email`.
@@ -345,25 +415,37 @@ impl UserAdminUpdateDTO {
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `pin_code`.
+    /// Sets `pin_code`, or leaves it out of the request when `None`. Use [`pin_code_null`](Self::pin_code_null) to send `null`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `pin_code`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn pin_code_null(mut self) -> Self {
+        self.pin_code = Some(None);
         self
     }
     /// Sets `quota_size_in_bytes`.
     #[must_use]
     pub fn quota_size_in_bytes(mut self, value: i64) -> Self {
-        self.quota_size_in_bytes = Some(value);
+        self.quota_size_in_bytes = Some(Some(value));
         self
     }
-    /// Sets or clears `quota_size_in_bytes`.
+    /// Sets `quota_size_in_bytes`, or leaves it out of the request when `None`. Use [`quota_size_in_bytes_null`](Self::quota_size_in_bytes_null) to send `null`.
     #[must_use]
     pub fn set_quota_size_in_bytes(mut self, value: Option<i64>) -> Self {
-        self.quota_size_in_bytes = value;
+        self.quota_size_in_bytes = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `quota_size_in_bytes`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn quota_size_in_bytes_null(mut self) -> Self {
+        self.quota_size_in_bytes = Some(None);
         self
     }
     /// Sets `should_change_password`.
@@ -381,13 +463,19 @@ impl UserAdminUpdateDTO {
     /// Sets `storage_label`.
     #[must_use]
     pub fn storage_label(mut self, value: impl Into<String>) -> Self {
-        self.storage_label = Some(value.into());
+        self.storage_label = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `storage_label`.
+    /// Sets `storage_label`, or leaves it out of the request when `None`. Use [`storage_label_null`](Self::storage_label_null) to send `null`.
     #[must_use]
     pub fn set_storage_label(mut self, value: Option<String>) -> Self {
-        self.storage_label = value;
+        self.storage_label = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `storage_label`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn storage_label_null(mut self) -> Self {
+        self.storage_label = Some(None);
         self
     }
 }

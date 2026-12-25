@@ -9,11 +9,14 @@ use immich_models::id::{
     NotificationId, PartnerId, PersonId, PluginId, SessionId, SharedLinkId, StackId, TagId, UserId, WorkflowId,
 };
 use immich_models::libraries::{CreateLibraryDTO, LibraryResponseDTO};
+use immich_models::search::{MetadataSearchDTO, NumberFilterNullable};
 use immich_models::server::ServerFeatureLevel;
+use immich_models::shared_links::SharedLinkEditDTO;
 use immich_models::system::config::HlsVideoResolution;
 use immich_models::tags::TagCreateDTO;
 use immich_models::users::admin::UserAdminCreateDTO;
 use pretty_assertions::assert_eq;
+use serde_json::json;
 
 #[test]
 fn enum_forward_compatibility_preserves_unknown_server_variants_losslessly() {
@@ -128,7 +131,7 @@ fn dto_constructor_and_builders_accept_typed_ids_and_slices() {
         .asset_ids([raw_id]);
 
     assert_eq!(album.album_name, "Summer Roadtrip");
-    assert_eq!(album.description.as_deref(), Some("Across Europe"));
+    assert_eq!(album.description, Some(Some("Across Europe".to_string())));
     assert_eq!(album.asset_ids, vec![AssetId::from(raw_id)]);
 
     let cleared = album.set_description(None);
@@ -221,4 +224,41 @@ fn unknown_hls_resolution_round_trips() {
     assert_eq!(serde_json::to_string(&res).unwrap(), "4320");
     assert_eq!(HlsVideoResolution::VALUE_1080, HlsVideoResolution(1080));
     assert_eq!(ServerFeatureLevel::PASSKEYS, ServerFeatureLevel(2));
+}
+
+#[test]
+fn shared_link_password_has_three_states() {
+    let json = |dto: SharedLinkEditDTO| serde_json::to_value(dto).unwrap();
+    assert_eq!(json(SharedLinkEditDTO::new()), json!({}));
+    assert_eq!(json(SharedLinkEditDTO::new().password("x")), json!({"password": "x"}));
+    assert_eq!(
+        json(SharedLinkEditDTO::new().set_password(Some("x".into()))),
+        json!({"password": "x"})
+    );
+    assert_eq!(
+        json(SharedLinkEditDTO::new().password("x").set_password(None)),
+        json!({})
+    );
+    assert_eq!(
+        json(SharedLinkEditDTO::new().password_null()),
+        json!({"password": null})
+    );
+}
+
+#[test]
+fn absent_and_null_survive_a_round_trip() {
+    for raw in ["{}", r#"{"password":null}"#, r#"{"password":"x"}"#] {
+        let dto: SharedLinkEditDTO = serde_json::from_str(raw).unwrap();
+        assert_eq!(serde_json::to_string(&dto).unwrap(), raw);
+    }
+}
+
+#[test]
+fn unrated_filter_is_expressible() {
+    let filter = NumberFilterNullable::new().eq_null();
+    assert_eq!(serde_json::to_value(filter).unwrap(), json!({"eq": null}));
+    let search = MetadataSearchDTO::new().rating_null().tag_ids_null();
+    let value = serde_json::to_value(search).unwrap();
+    assert!(value["rating"].is_null() && value.get("rating").is_some());
+    assert!(value["tagIds"].is_null() && value.get("tagIds").is_some());
 }

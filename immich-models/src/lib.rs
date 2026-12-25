@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 #![doc = include_str!("../README.md")]
 
 pub mod activities;
@@ -33,6 +33,8 @@ pub mod timeline;
 pub mod trash;
 pub mod users;
 pub mod workflows;
+
+mod serde_helpers;
 
 pub use id::*;
 

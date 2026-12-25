@@ -12,7 +12,7 @@ use ast::{
     ImportCollector, transform_add_constructors_and_setters, transform_add_derives,
     transform_add_integer_enum_constants, transform_add_skip_serializing_if, transform_binary_types,
     transform_clean_std_paths, transform_fix_default_impls, transform_fix_from_str, transform_forward_compatible_enums,
-    transform_inject_docs, transform_rename_types, transform_typed_ids,
+    transform_inject_docs, transform_rename_types, transform_tri_state_fields, transform_typed_ids,
 };
 use io::write_modules;
 use modules::split_modules;
@@ -110,7 +110,8 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
 
     // Pre-process: OpenAPI 3.0 to JSON Schema translation
     let mut schemas_val = spec["components"]["schemas"].clone();
-    relax_lenient_integers(&mut schemas_val, &SchemaUsage::from_spec(spec));
+    let usage = SchemaUsage::from_spec(spec);
+    relax_lenient_integers(&mut schemas_val, &usage);
     patch_openapi_v3_to_jsonschema(&mut schemas_val);
 
     // Build schemars RootSchema
@@ -143,6 +144,7 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     transform_forward_compatible_enums(&mut file);
     transform_add_derives(&mut file);
     transform_add_skip_serializing_if(&mut file, &schema_docs, &rename_map);
+    transform_tri_state_fields(&mut file, &schema_docs, &rename_map, &usage);
     transform_fix_from_str(&mut file);
     transform_fix_default_impls(&mut file);
     transform_add_constructors_and_setters(&mut file);

@@ -85,13 +85,19 @@ pub(super) fn write_modules(
     vfs.set_module_doc("", "#![doc = include_str!(\"../README.md\")]\n".to_string());
     vfs.add_file("id", render_id_module());
     let root_content = format!(
-        "pub use id::*;\n\n/// Target Immich `OpenAPI` version from which these models were generated.\n\
+        "mod serde_helpers;\n\npub use id::*;\n\n\
+         /// Target Immich `OpenAPI` version from which these models were generated.\n\
          pub const TARGET_IMMICH_VERSION: &str = \"{version}\";\n"
     );
     vfs.add_module_content("", root_content);
 
     clear_generated_dir(out_dir)?;
     vfs.write_to_disk(out_dir)?;
+    // Written directly because `VirtualFs` declares every module `pub`.
+    std::fs::write(
+        out_dir.join("serde_helpers.rs"),
+        crate::common::ast_utils::inject_unified_header(SERDE_HELPERS_RS),
+    )?;
 
     Ok(())
 }
@@ -143,6 +149,20 @@ fn render_id_module() -> String {
     }
     out
 }
+
+const SERDE_HELPERS_RS: &str = r"//! Serde helpers for the generated models.
+
+use serde::{Deserialize, Deserializer};
+
+/// Reads a present field as `Some`, so that an explicit `null` (`Some(None)`) differs from an absent field (`None`).
+pub(crate) fn double_option<'de, T, D>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+where
+    T: Deserialize<'de>,
+    D: Deserializer<'de>,
+{
+    Option::deserialize(deserializer).map(Some)
+}
+";
 
 const ID_RS_HEADER: &str = r"//! Strongly typed entity identifiers for Immich.
 //!

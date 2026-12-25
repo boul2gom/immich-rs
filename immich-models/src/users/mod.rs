@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `users`.
 
@@ -2192,8 +2192,13 @@ impl UserPreferencesUpdateDTO {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserUpdateMeDTO {
-    #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
-    pub avatar_color: Option<UserAvatarColor>,
+    #[serde(
+        rename = "avatarColor",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub avatar_color: Option<Option<UserAvatarColor>>,
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub email: Option<String>,
@@ -2220,13 +2225,19 @@ impl UserUpdateMeDTO {
     /// Sets `avatar_color`.
     #[must_use]
     pub fn avatar_color(mut self, value: UserAvatarColor) -> Self {
-        self.avatar_color = Some(value);
+        self.avatar_color = Some(Some(value));
         self
     }
-    /// Sets or clears `avatar_color`.
+    /// Sets `avatar_color`, or leaves it out of the request when `None`. Use [`avatar_color_null`](Self::avatar_color_null) to send `null`.
     #[must_use]
     pub fn set_avatar_color(mut self, value: Option<UserAvatarColor>) -> Self {
-        self.avatar_color = value;
+        self.avatar_color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `avatar_color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn avatar_color_null(mut self) -> Self {
+        self.avatar_color = Some(None);
         self
     }
     /// Sets `email`.
