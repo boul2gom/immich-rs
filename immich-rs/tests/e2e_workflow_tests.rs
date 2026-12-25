@@ -457,7 +457,7 @@ async fn check_live_events(client: &ImmichClient) -> Result<()> {
             ServerEvent::ServerVersion(_)
         ) {}
         let uploaded = client
-            .upload_asset(UploadOptions::new(&photo).device_id("immich-rs-e2e"))
+            .upload_asset(UploadOptions::new(&photo))
             .await
             .context("upload live event photo")?;
         let id = serde_json::json!(uploaded.id);
@@ -644,20 +644,13 @@ async fn full_user_workflow() -> Result<()> {
     // ── 3. Seed Assets (Single + Bulk + SHA-1 check + Download) ───────────────
     let dummy_1_sha1 = calculate_file_checksum(&dummy_1).await?;
     let asset_1 = client
-        .upload_asset(
-            UploadOptions::new(&dummy_1)
-                .device_id("immich-rs-e2e")
-                .checksum(&dummy_1_sha1),
-        )
+        .upload_asset(UploadOptions::new(&dummy_1).checksum(&dummy_1_sha1))
         .await
         .context("upload_asset dummy_1")?;
     let asset_1_id = asset_1.id;
 
     let bulk_paths: Vec<std::path::PathBuf> = (2..=5).map(|i| test_asset_path(&format!("dummy_{i}.jpg"))).collect();
-    let bulk_items: Vec<UploadOptions<'_>> = bulk_paths
-        .iter()
-        .map(|p| UploadOptions::new(p).device_id("immich-rs-e2e"))
-        .collect();
+    let bulk_items: Vec<UploadOptions<'_>> = bulk_paths.iter().map(|p| UploadOptions::new(p)).collect();
     let mut bulk_stream = pin!(client.upload_bulk(bulk_items).concurrency(2).into_stream());
     let mut all_asset_ids = vec![asset_1_id];
     while let Some(res) = bulk_stream.next().await {

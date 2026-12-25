@@ -46,10 +46,7 @@ async fn main() -> Result<()> {
 
     tracing::info!("Starting bulk upload of {} files", files.len());
 
-    let items: Vec<UploadOptions<'_>> = files
-        .iter()
-        .map(|p| UploadOptions::new(p).device_id("immich-rs-example-client"))
-        .collect();
+    let items: Vec<UploadOptions<'_>> = files.iter().map(|p| UploadOptions::new(p)).collect();
 
     let mut stream = pin!(client.upload_bulk(items).concurrency(4).into_stream());
     let mut success_count = 0usize;

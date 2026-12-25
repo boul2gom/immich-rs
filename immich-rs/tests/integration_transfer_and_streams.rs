@@ -167,10 +167,6 @@ async fn upload_asset_auto_resolves_metadata_and_retries_on_503() -> Result<()> 
     let last = requests.last().expect("at least one request");
     let body = String::from_utf8_lossy(&last.body);
     for needle in [
-        "name=\"deviceAssetId\"",
-        "photo.jpg-15",
-        "name=\"deviceId\"",
-        "immich-rs",
         "name=\"fileCreatedAt\"",
         "name=\"fileModifiedAt\"",
         "name=\"isFavorite\"",
@@ -206,8 +202,6 @@ async fn upload_asset_explicit_metadata_overrides_auto_resolution() -> Result<()
         .await;
 
     let options = UploadOptions::new(&file_path)
-        .device_asset_id("custom-asset-id")
-        .device_id("custom-device")
         .file_created_at(
             chrono::DateTime::parse_from_rfc3339("2020-01-02T03:04:05.000Z")
                 .unwrap()
@@ -223,13 +217,103 @@ async fn upload_asset_explicit_metadata_overrides_auto_resolution() -> Result<()
     let requests = server.received_requests().await.expect("recording enabled");
     let body = String::from_utf8_lossy(&requests[0].body);
     for needle in [
-        "custom-asset-id",
-        "custom-device",
         "2020-01-02T03:04:05.000Z",
         "2021-02-03T04:05:06.000Z",
         "video/quicktime",
     ] {
         assert!(body.contains(needle), "multipart body misses {needle:?}");
+    }
+    Ok(())
+}
+
+/// Names of the `multipart/form-data` parts of a recorded request.
+fn form_part_names(request: &wiremock::Request) -> Vec<String> {
+    let body = String::from_utf8_lossy(&request.body);
+    let mut names: Vec<String> = body
+        .split("form-data; name=\"")
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next().map(str::to_owned))
+        .collect();
+    names.sort();
+    names
+}
+
+#[tokio::test]
+async fn upload_forms_hold_only_parts_of_the_spec_schema_and_no_device_part() -> Result<()> {
+    let spec: serde_json::Value = serde_json::from_str(include_str!("../../open-api/immich-openapi-specs.json"))?;
+    let schema = &spec["components"]["schemas"]["AssetMediaCreateDto"];
+    let declared: Vec<&str> = schema["properties"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    let required: Vec<&str> = schema["required"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|v| v.as_str())
+        .collect();
+
+    let (client, server) = common::mock_client(0).await;
+    Mock::given(method("POST"))
+        .and(path("/assets"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(serde_json::json!({
+            "id": "00000000-0000-0000-0000-000000000079",
+            "status": "created"
+        })))
+        .expect(2)
+        .mount(&server)
+        .await;
+
+    let dir = tempdir()?;
+    let photo = dir.path().join("photo.jpg");
+    let sidecar = dir.path().join("photo.jpg.xmp");
+    tokio::fs::write(&photo, b"jpeg").await?;
+    tokio::fs::write(&sidecar, b"<xmp/>").await?;
+    let video = uuid::Uuid::parse_str("00000000-0000-0000-0000-000000000080")?;
+    client
+        .upload_asset(
+            UploadOptions::new(&photo)
+                .sidecar_path(&sidecar)
+                .live_photo_video_id(video),
+        )
+        .await?;
+    client
+        .upload_asset_bytes(b"jpeg".to_vec(), immich_rs::UploadBytesOptions::new("photo.jpg"))
+        .await?;
+
+    let requests = server.received_requests().await.expect("recording enabled");
+    assert_eq!(requests.len(), 2);
+    let from_disk = form_part_names(&requests[0]);
+    let from_bytes = form_part_names(&requests[1]);
+
+    assert_eq!(
+        from_disk,
+        [
+            "assetData",
+            "fileCreatedAt",
+            "fileModifiedAt",
+            "isFavorite",
+            "livePhotoVideoId",
+            "sidecarData"
+        ]
+    );
+    assert_eq!(
+        from_bytes,
+        ["assetData", "fileCreatedAt", "fileModifiedAt", "isFavorite"]
+    );
+    for name in from_disk.iter().chain(&from_bytes) {
+        assert!(
+            declared.contains(&name.as_str()),
+            "{name} is not declared by AssetMediaCreateDto"
+        );
+    }
+    for name in required {
+        assert!(
+            from_bytes.iter().any(|sent| sent == name),
+            "required part {name} is missing"
+        );
     }
     Ok(())
 }
@@ -315,9 +399,9 @@ async fn upload_bulk_returns_distinct_results_and_isolates_failures() -> Result<
     }
 
     let items = vec![
-        UploadOptions::new(&file1).device_id("bulk-test"),
-        UploadOptions::new(&missing).device_id("bulk-test"),
-        UploadOptions::new(&file2).device_id("bulk-test"),
+        UploadOptions::new(&file1),
+        UploadOptions::new(&missing),
+        UploadOptions::new(&file2),
     ];
     let mut stream = pin!(
         client
@@ -683,8 +767,6 @@ fn search_asset_json(id: &str) -> serde_json::Value {
         "id": id,
         "checksum": "c",
         "createdAt": "2024-01-01T00:00:00.000Z",
-        "deviceAssetId": "d",
-        "deviceId": "dev",
         "duration": 0,
         "fileCreatedAt": "2024-01-01T00:00:00.000Z",
         "fileModifiedAt": "2024-01-01T00:00:00.000Z",

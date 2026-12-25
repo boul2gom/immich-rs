@@ -111,6 +111,15 @@ This version targets Immich `v4.0.1`. To keep using an Immich v3 server, stay on
   client.assets().download_asset(id).await?;
   ```
 
+- **Breaking: the device fields of an upload.** `device_id` and `device_asset_id` are gone from `UploadOptions` and `UploadBytesOptions`: Immich no longer reads them, and the SDK no longer sends them. Remove the calls, they have no replacement.
+
+  ```rust
+  // Before
+  UploadOptions::new(path).device_id("my-app").device_asset_id("photo-1");
+  // After
+  UploadOptions::new(path);
+  ```
+
 ### Fixed
 - **Smart search pagination**: `search_smart(...).into_paginator()` follows the server's `nextCursor`, as `search_assets` does, and falls back to `nextPage` when there is none.
 
