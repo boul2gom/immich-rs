@@ -448,13 +448,10 @@ impl WinnerCluster {
             enrichments.push(MetadataEnrichment::Description(desc));
         }
 
-        let winner_rating = winner_exif
-            .and_then(|e| e.rating)
-            .map_or(0, |r| i64::try_from(r.get()).unwrap_or(0));
+        let winner_rating = winner_exif.and_then(|e| e.rating).unwrap_or(0);
         if let Some(best_loser_rating) = losers
             .iter()
             .filter_map(|l| l.asset.exif_info.as_ref().and_then(|e| e.rating))
-            .filter_map(|r| i64::try_from(r.get()).ok())
             .max()
             && best_loser_rating > winner_rating
         {
@@ -1152,8 +1149,6 @@ fn format_mib(bytes: i64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::num::NonZeroU64;
-
     use immich_rs::models::assets::{AssetTypeEnum, AssetVisibility, ExifResponseDTO};
     use immich_rs::models::id::UserId;
     use uuid::Uuid;
@@ -1351,7 +1346,7 @@ mod tests {
                 .latitude(46.2044)
                 .longitude(6.1432)
                 .description("Mountain view")
-                .rating(NonZeroU64::new(5).unwrap()),
+                .rating(5),
         });
         metadata_rich_loser.is_favorite = true;
 

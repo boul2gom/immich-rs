@@ -2975,9 +2975,9 @@ impl<'de> ::serde::Deserialize<'de> for AssetVisibility {
 #[non_exhaustive]
 pub struct CropParameters {
     /// Height of the crop (required)
-    pub height: ::std::num::NonZeroU64,
+    pub height: i64,
     /// Width of the crop (required)
-    pub width: ::std::num::NonZeroU64,
+    pub width: i64,
     /// Top-Left X coordinate of crop (required)
     pub x: i64,
     /// Top-Left Y coordinate of crop (required)
@@ -2988,18 +2988,18 @@ impl CropParameters {
     /// Creates a new [`CropParameters`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(height: ::std::num::NonZeroU64, width: ::std::num::NonZeroU64, x: i64, y: i64) -> Self {
+    pub fn new(height: i64, width: i64, x: i64, y: i64) -> Self {
         Self { height, width, x, y }
     }
     /// Sets `height`.
     #[must_use]
-    pub fn height(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn height(mut self, value: i64) -> Self {
         self.height = value;
         self
     }
     /// Sets `width`.
     #[must_use]
-    pub fn width(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn width(mut self, value: i64) -> Self {
         self.width = value;
         self
     }
@@ -3107,7 +3107,7 @@ pub struct ExifResponseDTO {
     pub projection_type: Option<String>,
     /// Rating
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    pub rating: Option<i64>,
     /// State/province name
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub state: Option<String>,
@@ -3376,13 +3376,13 @@ impl ExifResponseDTO {
     }
     /// Sets `rating`.
     #[must_use]
-    pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn rating(mut self, value: i64) -> Self {
         self.rating = Some(value);
         self
     }
     /// Sets or clears `rating`.
     #[must_use]
-    pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
+    pub fn set_rating(mut self, value: Option<i64>) -> Self {
         self.rating = value;
         self
     }

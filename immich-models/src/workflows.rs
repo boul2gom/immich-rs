@@ -210,7 +210,7 @@ impl WorkflowLogEntryDTO {
 #[non_exhaustive]
 pub struct WorkflowLogEntryLastStep {
     /// Index of the step in the workflow
-    pub index: ::std::num::NonZeroU64,
+    pub index: i64,
     /// Method of the step
     pub method: String,
 }
@@ -219,7 +219,7 @@ impl WorkflowLogEntryLastStep {
     /// Creates a new [`WorkflowLogEntryLastStep`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(index: ::std::num::NonZeroU64, method: impl Into<String>) -> Self {
+    pub fn new(index: i64, method: impl Into<String>) -> Self {
         Self {
             index,
             method: method.into(),
@@ -227,7 +227,7 @@ impl WorkflowLogEntryLastStep {
     }
     /// Sets `index`.
     #[must_use]
-    pub fn index(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn index(mut self, value: i64) -> Self {
         self.index = value;
         self
     }

@@ -987,7 +987,7 @@ pub struct PeopleResponse {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub minimum_faces: Option<::std::num::NonZeroU64>,
+    pub minimum_faces: Option<i64>,
     /// Whether people appear in web sidebar (required)
     #[serde(rename = "sidebarWeb")]
     pub sidebar_web: bool,
@@ -1016,13 +1016,13 @@ impl PeopleResponse {
     }
     /// Sets `minimum_faces`.
     #[must_use]
-    pub fn minimum_faces(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn minimum_faces(mut self, value: i64) -> Self {
         self.minimum_faces = Some(value);
         self
     }
     /// Sets or clears `minimum_faces`.
     #[must_use]
-    pub fn set_minimum_faces(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
+    pub fn set_minimum_faces(mut self, value: Option<i64>) -> Self {
         self.minimum_faces = value;
         self
     }

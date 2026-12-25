@@ -114,14 +114,14 @@ pub struct AdminConfigDatabaseBackupDTO {
     pub enabled: bool,
     /// Keep last amount (required)
     #[serde(rename = "keepLastAmount")]
-    pub keep_last_amount: ::std::num::NonZeroU64,
+    pub keep_last_amount: i64,
 }
 
 impl AdminConfigDatabaseBackupDTO {
     /// Creates a new [`AdminConfigDatabaseBackupDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(cron_expression: impl Into<String>, enabled: bool, keep_last_amount: ::std::num::NonZeroU64) -> Self {
+    pub fn new(cron_expression: impl Into<String>, enabled: bool, keep_last_amount: i64) -> Self {
         Self {
             cron_expression: cron_expression.into(),
             enabled,
@@ -142,7 +142,7 @@ impl AdminConfigDatabaseBackupDTO {
     }
     /// Sets `keep_last_amount`.
     #[must_use]
-    pub fn keep_last_amount(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn keep_last_amount(mut self, value: i64) -> Self {
         self.keep_last_amount = value;
         self
     }
@@ -852,7 +852,7 @@ pub struct AdminConfigFacialRecognitionDTO {
     pub max_distance: f64,
     /// Minimum number of faces required for recognition (required)
     #[serde(rename = "minFaces")]
-    pub min_faces: ::std::num::NonZeroU64,
+    pub min_faces: i64,
     /// Minimum confidence score for face detection (required)
     #[serde(rename = "minScore")]
     pub min_score: f64,
@@ -868,7 +868,7 @@ impl AdminConfigFacialRecognitionDTO {
     pub fn new(
         enabled: bool,
         max_distance: f64,
-        min_faces: ::std::num::NonZeroU64,
+        min_faces: i64,
         min_score: f64,
         model_name: impl Into<String>,
     ) -> Self {
@@ -894,7 +894,7 @@ impl AdminConfigFacialRecognitionDTO {
     }
     /// Sets `min_faces`.
     #[must_use]
-    pub fn min_faces(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn min_faces(mut self, value: i64) -> Self {
         self.min_faces = value;
         self
     }
@@ -933,14 +933,14 @@ pub struct AdminConfigGeneratedFullsizeImageDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub progressive: Option<bool>,
     /// Quality (required)
-    pub quality: ::std::num::NonZeroU64,
+    pub quality: i64,
 }
 
 impl AdminConfigGeneratedFullsizeImageDTO {
     /// Creates a new [`AdminConfigGeneratedFullsizeImageDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(enabled: bool, format: ImageFormat, quality: ::std::num::NonZeroU64) -> Self {
+    pub fn new(enabled: bool, format: ImageFormat, quality: i64) -> Self {
         Self {
             enabled,
             format,
@@ -974,7 +974,7 @@ impl AdminConfigGeneratedFullsizeImageDTO {
     }
     /// Sets `quality`.
     #[must_use]
-    pub fn quality(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn quality(mut self, value: i64) -> Self {
         self.quality = value;
         self
     }
@@ -999,16 +999,16 @@ pub struct AdminConfigGeneratedImageDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub progressive: Option<bool>,
     /// Quality (required)
-    pub quality: ::std::num::NonZeroU64,
+    pub quality: i64,
     /// Size (required)
-    pub size: ::std::num::NonZeroU64,
+    pub size: i64,
 }
 
 impl AdminConfigGeneratedImageDTO {
     /// Creates a new [`AdminConfigGeneratedImageDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(format: ImageFormat, quality: ::std::num::NonZeroU64, size: ::std::num::NonZeroU64) -> Self {
+    pub fn new(format: ImageFormat, quality: i64, size: i64) -> Self {
         Self {
             format,
             progressive: None,
@@ -1036,13 +1036,13 @@ impl AdminConfigGeneratedImageDTO {
     }
     /// Sets `quality`.
     #[must_use]
-    pub fn quality(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn quality(mut self, value: i64) -> Self {
         self.quality = value;
         self
     }
     /// Sets `size`.
     #[must_use]
-    pub fn size(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn size(mut self, value: i64) -> Self {
         self.size = value;
         self
     }
@@ -1495,19 +1495,19 @@ impl AdminConfigJobDTO {
 #[non_exhaustive]
 pub struct AdminConfigJobSettingsDTO {
     /// Concurrency (required)
-    pub concurrency: ::std::num::NonZeroU64,
+    pub concurrency: i64,
 }
 
 impl AdminConfigJobSettingsDTO {
     /// Creates a new [`AdminConfigJobSettingsDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(concurrency: ::std::num::NonZeroU64) -> Self {
+    pub fn new(concurrency: i64) -> Self {
         Self { concurrency }
     }
     /// Sets `concurrency`.
     #[must_use]
-    pub fn concurrency(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn concurrency(mut self, value: i64) -> Self {
         self.concurrency = value;
         self
     }
@@ -2149,7 +2149,7 @@ pub struct AdminConfigOAuthDTO {
     #[serde(rename = "storageQuotaClaim")]
     pub storage_quota_claim: String,
     /// Timeout (required)
-    pub timeout: ::std::num::NonZeroU64,
+    pub timeout: i64,
     /// (required)
     #[serde(rename = "tokenEndpointAuthMethod")]
     pub token_endpoint_auth_method: OAuthTokenEndpointAuthMethod,
@@ -2178,7 +2178,7 @@ impl AdminConfigOAuthDTO {
         signing_algorithm: impl Into<String>,
         storage_label_claim: impl Into<String>,
         storage_quota_claim: impl Into<String>,
-        timeout: ::std::num::NonZeroU64,
+        timeout: i64,
         token_endpoint_auth_method: OAuthTokenEndpointAuthMethod,
     ) -> Self {
         Self {
@@ -2334,7 +2334,7 @@ impl AdminConfigOAuthDTO {
     }
     /// Sets `timeout`.
     #[must_use]
-    pub fn timeout(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn timeout(mut self, value: i64) -> Self {
         self.timeout = value;
         self
     }
@@ -2364,7 +2364,7 @@ pub struct AdminConfigOcrDTO {
     pub enabled: bool,
     /// Maximum resolution for OCR processing (required)
     #[serde(rename = "maxResolution")]
-    pub max_resolution: ::std::num::NonZeroU64,
+    pub max_resolution: i64,
     /// Minimum confidence score for text detection (required)
     #[serde(rename = "minDetectionScore")]
     pub min_detection_score: f64,
@@ -2382,7 +2382,7 @@ impl AdminConfigOcrDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(
         enabled: bool,
-        max_resolution: ::std::num::NonZeroU64,
+        max_resolution: i64,
         min_detection_score: f64,
         min_recognition_score: f64,
         model_name: impl Into<String>,
@@ -2403,7 +2403,7 @@ impl AdminConfigOcrDTO {
     }
     /// Sets `max_resolution`.
     #[must_use]
-    pub fn max_resolution(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn max_resolution(mut self, value: i64) -> Self {
         self.max_resolution = value;
         self
     }
@@ -2687,7 +2687,7 @@ pub struct AdminConfigSmtpTransportDTO {
     /// SMTP password (required)
     pub password: String,
     /// SMTP server port (required)
-    pub port: u16,
+    pub port: i64,
     /// Whether to use secure connection (TLS/SSL) (required)
     pub secure: bool,
     /// SMTP username (required)
@@ -2702,7 +2702,7 @@ impl AdminConfigSmtpTransportDTO {
         host: impl Into<String>,
         ignore_cert: bool,
         password: impl Into<String>,
-        port: u16,
+        port: i64,
         secure: bool,
         username: impl Into<String>,
     ) -> Self {
@@ -2735,7 +2735,7 @@ impl AdminConfigSmtpTransportDTO {
     }
     /// Sets `port`.
     #[must_use]
-    pub fn port(mut self, value: u16) -> Self {
+    pub fn port(mut self, value: i64) -> Self {
         self.port = value;
         self
     }
@@ -2974,19 +2974,19 @@ impl AdminConfigTrashDTO {
 pub struct AdminConfigUserDTO {
     /// Delete delay (required)
     #[serde(rename = "deleteDelay")]
-    pub delete_delay: ::std::num::NonZeroU64,
+    pub delete_delay: i64,
 }
 
 impl AdminConfigUserDTO {
     /// Creates a new [`AdminConfigUserDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(delete_delay: ::std::num::NonZeroU64) -> Self {
+    pub fn new(delete_delay: i64) -> Self {
         Self { delete_delay }
     }
     /// Sets `delete_delay`.
     #[must_use]
-    pub fn delete_delay(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn delete_delay(mut self, value: i64) -> Self {
         self.delete_delay = value;
         self
     }
@@ -3203,9 +3203,17 @@ impl<'de> ::serde::Deserialize<'de> for Colorspace {
 /// HLS video resolution
 ///
 /// See: <https://api.immich.app/models/HlsVideoResolution>
-#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct HlsVideoResolution(pub i64);
+
+impl HlsVideoResolution {
+    pub const VALUE_480: Self = Self(480);
+    pub const VALUE_720: Self = Self(720);
+    pub const VALUE_1080: Self = Self(1080);
+    pub const VALUE_1440: Self = Self(1440);
+    pub const VALUE_2160: Self = Self(2160);
+}
 
 impl ::std::ops::Deref for HlsVideoResolution {
     type Target = i64;
@@ -3220,14 +3228,9 @@ impl From<HlsVideoResolution> for i64 {
     }
 }
 
-impl TryFrom<i64> for HlsVideoResolution {
-    type Error = crate::common::error::ConversionError;
-    fn try_from(value: i64) -> Result<Self, crate::common::error::ConversionError> {
-        if [480_i64, 720_i64, 1080_i64, 1440_i64, 2160_i64].contains(&value) {
-            Ok(Self(value))
-        } else {
-            Err(format!("invalid value for {}: {}", "HlsVideoResolution", value).into())
-        }
+impl From<i64> for HlsVideoResolution {
+    fn from(value: i64) -> Self {
+        Self(value)
     }
 }
 
@@ -3238,22 +3241,9 @@ impl ::std::fmt::Display for HlsVideoResolution {
 }
 
 impl ::std::str::FromStr for HlsVideoResolution {
-    type Err = crate::common::error::ConversionError;
-    fn from_str(value: &str) -> Result<Self, crate::common::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
-
-impl<'de> ::serde::Deserialize<'de> for HlsVideoResolution {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: ::serde::Deserializer<'de>,
-    {
-        Self::try_from(<i64>::deserialize(deserializer)?)
-            .map_err(|e| <D::Error as ::serde::de::Error>::custom(e.to_string()))
+    type Err = <i64 as ::std::str::FromStr>::Err;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self(value.parse()?))
     }
 }
 
@@ -4555,14 +4545,14 @@ pub struct UserConfigFacialRecognitionDTO {
     pub enabled: bool,
     /// Minimum number of faces required for recognition (required)
     #[serde(rename = "minFaces")]
-    pub min_faces: ::std::num::NonZeroU64,
+    pub min_faces: i64,
 }
 
 impl UserConfigFacialRecognitionDTO {
     /// Creates a new [`UserConfigFacialRecognitionDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(enabled: bool, min_faces: ::std::num::NonZeroU64) -> Self {
+    pub fn new(enabled: bool, min_faces: i64) -> Self {
         Self { enabled, min_faces }
     }
     /// Sets `enabled`.
@@ -4573,7 +4563,7 @@ impl UserConfigFacialRecognitionDTO {
     }
     /// Sets `min_faces`.
     #[must_use]
-    pub fn min_faces(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn min_faces(mut self, value: i64) -> Self {
         self.min_faces = value;
         self
     }
@@ -4619,19 +4609,19 @@ impl UserConfigGeneratedFullsizeImageDTO {
 #[non_exhaustive]
 pub struct UserConfigGeneratedImageDTO {
     /// Size (required)
-    pub size: ::std::num::NonZeroU64,
+    pub size: i64,
 }
 
 impl UserConfigGeneratedImageDTO {
     /// Creates a new [`UserConfigGeneratedImageDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(size: ::std::num::NonZeroU64) -> Self {
+    pub fn new(size: i64) -> Self {
         Self { size }
     }
     /// Sets `size`.
     #[must_use]
-    pub fn size(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn size(mut self, value: i64) -> Self {
         self.size = value;
         self
     }
@@ -5170,19 +5160,19 @@ impl UserConfigTrashDTO {
 pub struct UserConfigUserDTO {
     /// Delete delay (required)
     #[serde(rename = "deleteDelay")]
-    pub delete_delay: ::std::num::NonZeroU64,
+    pub delete_delay: i64,
 }
 
 impl UserConfigUserDTO {
     /// Creates a new [`UserConfigUserDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(delete_delay: ::std::num::NonZeroU64) -> Self {
+    pub fn new(delete_delay: i64) -> Self {
         Self { delete_delay }
     }
     /// Sets `delete_delay`.
     #[must_use]
-    pub fn delete_delay(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn delete_delay(mut self, value: i64) -> Self {
         self.delete_delay = value;
         self
     }

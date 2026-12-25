@@ -2,15 +2,17 @@ pub mod ast;
 mod io;
 mod modules;
 pub mod openapi;
+pub mod usage;
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use anyhow::{Context, Result};
 use ast::{
-    ImportCollector, transform_add_constructors_and_setters, transform_add_derives, transform_add_skip_serializing_if,
-    transform_binary_types, transform_clean_std_paths, transform_fix_default_impls, transform_fix_from_str,
-    transform_forward_compatible_enums, transform_inject_docs, transform_rename_types, transform_typed_ids,
+    ImportCollector, transform_add_constructors_and_setters, transform_add_derives,
+    transform_add_integer_enum_constants, transform_add_skip_serializing_if, transform_binary_types,
+    transform_clean_std_paths, transform_fix_default_impls, transform_fix_from_str, transform_forward_compatible_enums,
+    transform_inject_docs, transform_rename_types, transform_typed_ids,
 };
 use io::write_modules;
 use modules::split_modules;
@@ -18,6 +20,7 @@ use openapi::{build_root_schema, build_schema_tag_map, extract_schema_docs, patc
 use proc_macro2::Span;
 use quote::{ToTokens, quote};
 use syn::visit_mut::VisitMut;
+use usage::{SchemaUsage, integer_enum_constants, relax_lenient_integers};
 
 /// In-memory mapping from generated `Rust` model identifier to its fully-qualified `immich_models::...` path.
 pub type ModelIndex = HashMap<String, String>;
@@ -107,6 +110,7 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
 
     // Pre-process: OpenAPI 3.0 to JSON Schema translation
     let mut schemas_val = spec["components"]["schemas"].clone();
+    relax_lenient_integers(&mut schemas_val, &SchemaUsage::from_spec(spec));
     patch_openapi_v3_to_jsonschema(&mut schemas_val);
 
     // Build schemars RootSchema
@@ -142,6 +146,7 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     transform_fix_from_str(&mut file);
     transform_fix_default_impls(&mut file);
     transform_add_constructors_and_setters(&mut file);
+    transform_add_integer_enum_constants(&mut file, &integer_enum_constants(spec), &rename_map);
 
     let mut tracker = crate::common::assign::RuleTracker::new();
     let mut type_to_module: HashMap<String, String> = HashMap::new();

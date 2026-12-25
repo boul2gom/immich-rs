@@ -1081,6 +1081,39 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
     file.items = new_items;
 }
 
+/// Adds an associated constant per known value to the newtypes of integer enumerations.
+pub fn transform_add_integer_enum_constants<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    constants: &HashMap<String, Vec<(String, i64)>, S1>,
+    rename_map: &HashMap<String, String, S2>,
+) {
+    let mut new_items = Vec::with_capacity(file.items.len() + constants.len());
+    for item in file.items.drain(..) {
+        let constants_impl = if let syn::Item::Struct(s) = &item {
+            let ident = &s.ident;
+            let rust_name = ident.to_string();
+            constants
+                .get(rename_map.get(&rust_name).unwrap_or(&rust_name))
+                .map(|known| -> syn::Item {
+                    let names = known.iter().map(|(name, _)| quote::format_ident!("{name}"));
+                    let values = known
+                        .iter()
+                        .map(|(_, value)| proc_macro2::Literal::i64_unsuffixed(*value));
+                    syn::parse_quote! {
+                        impl #ident {
+                            #(pub const #names: Self = Self(#values);)*
+                        }
+                    }
+                })
+        } else {
+            None
+        };
+        new_items.push(item);
+        new_items.extend(constants_impl);
+    }
+    file.items = new_items;
+}
+
 // ─── Documentation injection ──────────────────────────────────────────────────
 
 pub fn transform_inject_docs<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::BuildHasher>(

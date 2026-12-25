@@ -925,9 +925,14 @@ impl ServerConfigDTO {
 /// Server feature level
 ///
 /// See: <https://api.immich.app/models/ServerFeatureLevel>
-#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct ServerFeatureLevel(pub i64);
+
+impl ServerFeatureLevel {
+    pub const FEATURE_LEVEL: Self = Self(1);
+    pub const PASSKEYS: Self = Self(2);
+}
 
 impl ::std::ops::Deref for ServerFeatureLevel {
     type Target = i64;
@@ -942,14 +947,9 @@ impl From<ServerFeatureLevel> for i64 {
     }
 }
 
-impl TryFrom<i64> for ServerFeatureLevel {
-    type Error = crate::common::error::ConversionError;
-    fn try_from(value: i64) -> Result<Self, crate::common::error::ConversionError> {
-        if [1_i64, 2_i64].contains(&value) {
-            Ok(Self(value))
-        } else {
-            Err(format!("invalid value for {}: {}", "ServerFeatureLevel", value).into())
-        }
+impl From<i64> for ServerFeatureLevel {
+    fn from(value: i64) -> Self {
+        Self(value)
     }
 }
 
@@ -960,22 +960,9 @@ impl ::std::fmt::Display for ServerFeatureLevel {
 }
 
 impl ::std::str::FromStr for ServerFeatureLevel {
-    type Err = crate::common::error::ConversionError;
-    fn from_str(value: &str) -> Result<Self, crate::common::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
-
-impl<'de> ::serde::Deserialize<'de> for ServerFeatureLevel {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: ::serde::Deserializer<'de>,
-    {
-        Self::try_from(<i64>::deserialize(deserializer)?)
-            .map_err(|e| <D::Error as ::serde::de::Error>::custom(e.to_string()))
+    type Err = <i64 as ::std::str::FromStr>::Err;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self(value.parse()?))
     }
 }
 

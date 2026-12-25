@@ -3,12 +3,14 @@ use std::str::FromStr;
 
 use immich_models::activities::{ReactionLevel, ReactionType};
 use immich_models::albums::{AlbumUserRole, AssetOrder, BulkIdErrorReason, CreateAlbumDTO};
-use immich_models::assets::AssetEditActionItemParameters;
+use immich_models::assets::{AssetEditActionItemParameters, ExifResponseDTO};
 use immich_models::id::{
     ActivityId, AlbumId, ApiKeyId, AssetFileId, AssetId, ClusterGroupId, DuplicateId, FaceId, LibraryId, MemoryId,
     NotificationId, PartnerId, PersonId, PluginId, SessionId, SharedLinkId, StackId, TagId, UserId, WorkflowId,
 };
 use immich_models::libraries::{CreateLibraryDTO, LibraryResponseDTO};
+use immich_models::server::ServerFeatureLevel;
+use immich_models::system::config::HlsVideoResolution;
 use immich_models::tags::TagCreateDTO;
 use immich_models::users::admin::UserAdminCreateDTO;
 use pretty_assertions::assert_eq;
@@ -205,4 +207,18 @@ fn all_twenty_id_newtypes_are_repr_transparent_and_preserve_uuid_wire_format() {
     for wire in serialized_all {
         assert_eq!(wire, json_asset);
     }
+}
+
+#[test]
+fn rejected_asset_rating_is_readable() {
+    let exif: ExifResponseDTO = serde_json::from_str(r#"{"rating": -1}"#).unwrap();
+    assert_eq!(exif.rating, Some(-1));
+}
+
+#[test]
+fn unknown_hls_resolution_round_trips() {
+    let res: HlsVideoResolution = serde_json::from_str("4320").unwrap();
+    assert_eq!(serde_json::to_string(&res).unwrap(), "4320");
+    assert_eq!(HlsVideoResolution::VALUE_1080, HlsVideoResolution(1080));
+    assert_eq!(ServerFeatureLevel::PASSKEYS, ServerFeatureLevel(2));
 }
