@@ -222,12 +222,13 @@ pub fn generate_paginator<S: std::hash::BuildHasher>(
     (into_paginator_method, paginator_struct)
 }
 
-/// Specialized paginators for Search endpoints (`search_assets`, `search_smart`),
-/// preserving all builder parameters (`key`, `slug`, `request_config` headers/timeouts) across pages.
+/// Specialized paginators for Search endpoints (`search_assets`, `search_smart`): `has_cursor` pages with the
+/// cursor and falls back to the page number. They preserve all builder parameters (`key`, `slug`,
+/// `request_config` headers/timeouts) across pages.
 #[must_use]
 pub fn generate_search_body_paginator(
     builder_ident: &proc_macro2::Ident,
-    method_name: &str,
+    has_cursor: bool,
 ) -> (TokenStream, TokenStream) {
     let builder_str = builder_ident.to_string();
     let base_name = builder_str.strip_suffix("Builder").unwrap_or(&builder_str);
@@ -243,7 +244,7 @@ pub fn generate_search_body_paginator(
 
     let paginator_doc = format!(" Paginator for [`{builder_ident}`].");
 
-    let pages_stream_impl = if method_name == "search_assets" {
+    let pages_stream_impl = if has_cursor {
         quote! {
             let mut builder = self.builder;
             async_stream::try_stream! {

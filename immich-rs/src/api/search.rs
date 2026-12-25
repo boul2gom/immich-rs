@@ -1242,11 +1242,13 @@ impl<'a> SearchSmartPaginator<'a> {
             let mut builder = self.builder;
             async_stream::try_stream! {
                 loop { let res = builder.clone().send(). await ?; let assets = res
-                .assets; let is_empty = assets.items.is_empty(); let next_page = assets
+                .assets; let is_empty = assets.items.is_empty(); let next_cursor = assets
+                .next_cursor.filter(| c | ! c.is_empty()); let next_page = assets
                 .next_page.as_deref().and_then(| p | p.parse:: < u64 > ().ok())
-                .and_then(std::num::NonZeroU64::new); yield assets.items; match next_page
-                { Some(page) if ! is_empty => builder.body.page = Some(page), _ => break,
-                } }
+                .and_then(std::num::NonZeroU64::new); yield assets.items; if is_empty {
+                break; } else if let Some(cursor) = next_cursor { builder.body.cursor =
+                Some(cursor); builder.body.page = None; } else if let Some(page) =
+                next_page { builder.body.page = Some(page); } else { break; } }
             }
         };
         crate::client::PaginationStream::new(stream)

@@ -111,6 +111,9 @@ This version targets Immich `v4.0.1`. To keep using an Immich v3 server, stay on
   client.assets().download_asset(id).await?;
   ```
 
+### Fixed
+- **Smart search pagination**: `search_smart(...).into_paginator()` follows the server's `nextCursor`, as `search_assets` does, and falls back to `nextPage` when there is none.
+
 ### Security
 - **More secrets hidden in `Debug`**: one-time login codes, Apprise URLs (they contain tokens) and configuration ID, and the values returned by `get_admin_config_fields`. The builders that send raw bytes print their length.
 

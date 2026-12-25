@@ -89,6 +89,7 @@ fn codegen_client_builder_and_urlencoded_endpoint_match_snapshot() {
             body: Some(BodyDef {
                 rust_type: "OAuthLogoutDTO".to_string(),
                 kind: BodyKind::FormUrlEncoded,
+                has_cursor: false,
             }),
             response_type: None,
             paginator: None,

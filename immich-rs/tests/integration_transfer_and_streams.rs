@@ -678,57 +678,62 @@ async fn optional_query_array_is_repeated_per_value_in_builder_requests() -> Res
     Ok(())
 }
 
+fn search_asset_json(id: &str) -> serde_json::Value {
+    serde_json::json!({
+        "id": id,
+        "checksum": "c",
+        "createdAt": "2024-01-01T00:00:00.000Z",
+        "deviceAssetId": "d",
+        "deviceId": "dev",
+        "duration": 0,
+        "fileCreatedAt": "2024-01-01T00:00:00.000Z",
+        "fileModifiedAt": "2024-01-01T00:00:00.000Z",
+        "hasMetadata": true,
+        "height": 100,
+        "width": 100,
+        "isArchived": false,
+        "isEdited": false,
+        "isFavorite": false,
+        "isOffline": false,
+        "isTrashed": false,
+        "localDateTime": "2024-01-01T00:00:00.000Z",
+        "originalFileName": "a.jpg",
+        "originalPath": "/a.jpg",
+        "ownerId": "00000000-0000-0000-0000-000000000001",
+        "thumbhash": null,
+        "type": "IMAGE",
+        "updatedAt": "2024-01-01T00:00:00.000Z",
+        "visibility": "timeline"
+    })
+}
+
+/// A search response; the ids are the last character of an all-zero UUID.
+fn search_page_json(ids: &[&str], next_cursor: Option<&str>, next_page: Option<&str>) -> serde_json::Value {
+    let items: Vec<_> = ids
+        .iter()
+        .map(|id| search_asset_json(&format!("00000000-0000-0000-0000-00000000000{id}")))
+        .collect();
+    serde_json::json!({
+        "albums": {"count": 0, "facets": [], "items": [], "total": 0},
+        "assets": {
+            "count": items.len(), "facets": [], "items": items,
+            "nextCursor": next_cursor,
+            "nextPage": next_page, "total": 2
+        }
+    })
+}
+
 #[tokio::test]
 async fn search_assets_stream_follows_next_page_tokens() -> Result<()> {
     use immich_models::search::MetadataSearchDTO;
 
     let (client, server) = common::mock_client(0).await;
-    let asset = |id: &str| {
-        serde_json::json!({
-            "id": id,
-            "checksum": "c",
-            "createdAt": "2024-01-01T00:00:00.000Z",
-            "deviceAssetId": "d",
-            "deviceId": "dev",
-            "duration": 0,
-            "fileCreatedAt": "2024-01-01T00:00:00.000Z",
-            "fileModifiedAt": "2024-01-01T00:00:00.000Z",
-            "hasMetadata": true,
-            "height": 100,
-            "width": 100,
-            "isArchived": false,
-            "isEdited": false,
-            "isFavorite": false,
-            "isOffline": false,
-            "isTrashed": false,
-            "localDateTime": "2024-01-01T00:00:00.000Z",
-            "originalFileName": "a.jpg",
-            "originalPath": "/a.jpg",
-            "ownerId": "00000000-0000-0000-0000-000000000001",
-            "thumbhash": null,
-            "type": "IMAGE",
-            "updatedAt": "2024-01-01T00:00:00.000Z",
-            "visibility": "timeline"
-        })
-    };
-    let page = |items: Vec<serde_json::Value>, next: Option<&str>| {
-        serde_json::json!({
-            "albums": {"count": 0, "facets": [], "items": [], "total": 0},
-            "assets": {
-                "count": items.len(), "facets": [], "items": items,
-                "nextCursor": null,
-                "nextPage": next, "total": 2
-            }
-        })
-    };
 
     // 1. More specific mock for page 2 must be mounted first
     Mock::given(method("POST"))
         .and(path("/search/metadata"))
         .and(wiremock::matchers::body_partial_json(serde_json::json!({"page": 2})))
-        .respond_with(
-            ResponseTemplate::new(200).set_body_json(page(vec![asset("00000000-0000-0000-0000-0000000000b2")], None)),
-        )
+        .respond_with(ResponseTemplate::new(200).set_body_json(search_page_json(&["2"], None, None)))
         .expect(1)
         .mount(&server)
         .await;
@@ -736,10 +741,7 @@ async fn search_assets_stream_follows_next_page_tokens() -> Result<()> {
     // 2. Initial request (page 1) fallback
     Mock::given(method("POST"))
         .and(path("/search/metadata"))
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_body_json(page(vec![asset("00000000-0000-0000-0000-0000000000b1")], Some("2"))),
-        )
+        .respond_with(ResponseTemplate::new(200).set_body_json(search_page_json(&["1"], None, Some("2"))))
         .expect(1)
         .mount(&server)
         .await;
@@ -753,12 +755,116 @@ async fn search_assets_stream_follows_next_page_tokens() -> Result<()> {
     assert_eq!(
         ids,
         vec![
-            "00000000-0000-0000-0000-0000000000b1".to_owned(),
-            "00000000-0000-0000-0000-0000000000b2".to_owned()
+            "00000000-0000-0000-0000-000000000001".to_owned(),
+            "00000000-0000-0000-0000-000000000002".to_owned()
         ]
     );
     Ok(())
 }
+
+/// Runs the cursor pagination scenarios against one search route.
+macro_rules! search_cursor_tests {
+    ($module:ident, $route:literal, $dto:ty, $call:ident) => {
+        mod $module {
+            use pretty_assertions::assert_eq;
+
+            use super::{Mock, ResponseTemplate, Result, StreamExt, common, method, path, pin, search_page_json};
+
+            /// Mounts the given responses in order, one request each, and returns every request body received.
+            async fn run(
+                responses: Vec<serde_json::Value>,
+                body: $dto,
+            ) -> Result<(Vec<String>, Vec<serde_json::Value>)> {
+                let (client, server) = common::mock_client(0).await;
+                for response in responses {
+                    Mock::given(method("POST"))
+                        .and(path($route))
+                        .respond_with(ResponseTemplate::new(200).set_body_json(response))
+                        .up_to_n_times(1)
+                        .mount(&server)
+                        .await;
+                }
+                let mut pages = pin!(client.search().$call(body).into_paginator().pages());
+                let mut ids = Vec::new();
+                while let Some(items) = pages.next().await {
+                    ids.extend(items?.into_iter().map(|a| a.id.to_string()));
+                }
+                let requests = server.received_requests().await.expect("recording enabled");
+                let bodies = requests
+                    .iter()
+                    .map(|r| r.body_json().expect("JSON body"))
+                    .collect();
+                Ok((ids, bodies))
+            }
+
+            #[tokio::test]
+            async fn page_two_is_requested_with_the_cursor_and_without_page() -> Result<()> {
+                let (ids, bodies) = run(
+                    vec![
+                        search_page_json(&["1"], Some("c2"), Some("2")),
+                        search_page_json(&["2"], None, None),
+                    ],
+                    <$dto>::new().page(std::num::NonZeroU64::MIN),
+                )
+                .await?;
+
+                assert_eq!(ids.len(), 2);
+                assert_eq!(bodies.len(), 2);
+                assert_eq!(bodies[0]["page"], 1, "a page set by the caller is sent as is");
+                assert_eq!(bodies[0].get("cursor"), None);
+                assert_eq!(bodies[1]["cursor"], "c2");
+                assert_eq!(bodies[1].get("page"), None);
+                Ok(())
+            }
+
+            #[tokio::test]
+            async fn stream_ends_when_next_cursor_and_next_page_are_null() -> Result<()> {
+                let (ids, bodies) = run(vec![search_page_json(&["1"], None, None)], <$dto>::new()).await?;
+
+                assert_eq!((ids.len(), bodies.len()), (1, 1));
+                Ok(())
+            }
+
+            #[tokio::test]
+            async fn stream_ends_on_an_empty_page_even_with_a_next_cursor() -> Result<()> {
+                let (ids, bodies) = run(vec![search_page_json(&[], Some("c2"), Some("2"))], <$dto>::new()).await?;
+
+                assert_eq!((ids.len(), bodies.len()), (0, 1));
+                Ok(())
+            }
+
+            #[tokio::test]
+            async fn next_page_is_the_fallback_when_there_is_no_next_cursor() -> Result<()> {
+                let (ids, bodies) = run(
+                    vec![
+                        search_page_json(&["1"], None, Some("2")),
+                        search_page_json(&["2"], None, None),
+                    ],
+                    <$dto>::new(),
+                )
+                .await?;
+
+                assert_eq!(ids.len(), 2);
+                assert_eq!(bodies[1]["page"], 2);
+                assert_eq!(bodies[1].get("cursor"), None);
+                Ok(())
+            }
+        }
+    };
+}
+
+search_cursor_tests!(
+    search_assets_cursor,
+    "/search/metadata",
+    immich_models::search::MetadataSearchDTO,
+    search_assets
+);
+search_cursor_tests!(
+    search_smart_cursor,
+    "/search/smart",
+    immich_models::search::SmartSearchDTO,
+    search_smart
+);
 
 fn memory_json() -> serde_json::Value {
     serde_json::json!({

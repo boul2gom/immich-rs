@@ -52,6 +52,8 @@ const HTTP_METHODS: [&str; 7] = ["get", "post", "put", "patch", "delete", "optio
 pub struct BodyDef {
     pub rust_type: String,
     pub kind: BodyKind,
+    /// The JSON body schema has a `cursor` property.
+    pub has_cursor: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -115,6 +117,23 @@ fn parse_param(p: &Value) -> Result<Option<ParamDef>> {
         rust_type,
         is_array,
     }))
+}
+
+/// Whether a JSON body schema, `$ref` resolved, has a `cursor` property.
+fn body_has_cursor(spec: &Value, schema: &Value) -> Result<bool> {
+    let schema = match schema.get("$ref").and_then(Value::as_str) {
+        Some(reference) => {
+            let pointer = reference
+                .strip_prefix('#')
+                .with_context(|| format!("unsupported schema reference `{reference}`"))?;
+            spec.pointer(pointer)
+                .with_context(|| format!("unknown schema reference `{reference}`"))?
+        }
+        None => schema,
+    };
+    Ok(schema
+        .get("properties")
+        .is_some_and(|props| props.get("cursor").is_some()))
 }
 
 #[doc(hidden)]
@@ -197,7 +216,16 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                     }
                     BodyKind::Binary { .. } => "bytes::Bytes".to_string(),
                 };
-                body = Some(BodyDef { rust_type, kind });
+                let has_cursor = match kind {
+                    BodyKind::Json => body_has_cursor(spec, &content[content_type]["schema"])
+                        .with_context(|| format!("{method} {path}: cannot resolve the request body schema"))?,
+                    BodyKind::FormUrlEncoded | BodyKind::Multipart | BodyKind::Binary { .. } => false,
+                };
+                body = Some(BodyDef {
+                    rust_type,
+                    kind,
+                    has_cursor,
+                });
             }
 
             // Responses docs

@@ -722,13 +722,13 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
         (false, false) => quote! { #[derive(Debug, Clone)] },
     };
 
-    let (into_paginator_tokens, paginator_struct_tokens) = if endpoint.operation_id == "searchAssets" {
-        crate::client::paginator::generate_search_body_paginator(&builder_ident, "search_assets")
-    } else if endpoint.operation_id == "searchSmart" {
-        crate::client::paginator::generate_search_body_paginator(&builder_ident, "search_smart")
-    } else {
-        crate::client::paginator::generate_paginator(&builder_ident, endpoint, type_map)
-    };
+    let (into_paginator_tokens, paginator_struct_tokens) =
+        if matches!(endpoint.operation_id.as_str(), "searchAssets" | "searchSmart") {
+            let has_cursor = endpoint.body.as_ref().is_some_and(|body| body.has_cursor);
+            crate::client::paginator::generate_search_body_paginator(&builder_ident, has_cursor)
+        } else {
+            crate::client::paginator::generate_paginator(&builder_ident, endpoint, type_map)
+        };
 
     let builder_doc = format!(" Fluent request builder for [`{module_struct_name}::{fn_name}`].");
     let builder_impl_header = if into_paginator_tokens.is_empty() {

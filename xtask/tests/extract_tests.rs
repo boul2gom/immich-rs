@@ -100,6 +100,7 @@ fn extract_endpoints_fuses_path_level_params_and_normalizes_dto_names() {
 #[test]
 fn extract_endpoints_detects_raw_streaming_json_body_and_deprecated_flag() {
     let spec = json!({
+        "components": { "schemas": { "SyncConfigDto": { "properties": {} } } },
         "paths": {
             "/sync/stream": {
                 "post": {
@@ -145,6 +146,7 @@ fn extract_endpoints_detects_raw_streaming_json_body_and_deprecated_flag() {
         Some(BodyDef {
             rust_type: "SyncConfigDTO".to_string(),
             kind: BodyKind::Json,
+            has_cursor: false,
         })
     );
 }
@@ -219,6 +221,7 @@ fn extract_endpoints_detects_multipart_and_form_urlencoded_content_types() {
         Some(BodyDef {
             rust_type: "AssetUploadDTO".to_string(),
             kind: BodyKind::Multipart,
+            has_cursor: false,
         })
     );
 
@@ -228,6 +231,7 @@ fn extract_endpoints_detects_multipart_and_form_urlencoded_content_types() {
         Some(BodyDef {
             rust_type: "OAuthLogoutDTO".to_string(),
             kind: BodyKind::FormUrlEncoded,
+            has_cursor: false,
         })
     );
 }
@@ -341,9 +345,46 @@ fn binary_request_bodies_keep_their_content_type() {
             Some(BodyDef {
                 rust_type: "bytes::Bytes".to_string(),
                 kind: BodyKind::Binary { content_type },
+                has_cursor: false,
             })
         );
     }
+}
+
+fn spec_with_json_body(schema: &Value, components: &Value) -> Value {
+    json!({
+        "components": { "schemas": components },
+        "paths": { "/things": { "post": {
+            "operationId": "sendThing",
+            "requestBody": { "content": { "application/json": { "schema": schema } } },
+            "responses": { "204": { "description": "" } }
+        } } }
+    })
+}
+
+#[test]
+fn json_body_has_cursor_only_when_its_schema_has_a_cursor_property() {
+    let reference = json!({ "$ref": "#/components/schemas/ThingDto" });
+    for (properties, expected) in [
+        (
+            json!({ "cursor": { "type": "string" }, "page": { "type": "number" } }),
+            true,
+        ),
+        (json!({ "page": { "type": "number" } }), false),
+    ] {
+        let spec = spec_with_json_body(&reference, &json!({ "ThingDto": { "properties": properties } }));
+        let endpoints = extract_endpoints(&spec).unwrap();
+        assert_eq!(endpoints[0].body.as_ref().map(|body| body.has_cursor), Some(expected));
+    }
+}
+
+#[test]
+fn unresolved_json_body_schema_is_an_error_naming_the_route() {
+    let spec = spec_with_json_body(&json!({ "$ref": "#/components/schemas/Missing" }), &json!({}));
+    let error = extract_endpoints(&spec)
+        .expect_err("an unknown schema must be an error")
+        .to_string();
+    assert!(error.contains("post /things"), "{error}");
 }
 
 #[test]
