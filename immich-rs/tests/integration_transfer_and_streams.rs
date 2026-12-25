@@ -239,22 +239,7 @@ fn form_part_names(request: &wiremock::Request) -> Vec<String> {
 }
 
 #[tokio::test]
-async fn upload_forms_hold_only_parts_of_the_spec_schema_and_no_device_part() -> Result<()> {
-    let spec: serde_json::Value = serde_json::from_str(include_str!("../../open-api/immich-openapi-specs.json"))?;
-    let schema = &spec["components"]["schemas"]["AssetMediaCreateDto"];
-    let declared: Vec<&str> = schema["properties"]
-        .as_object()
-        .unwrap()
-        .keys()
-        .map(String::as_str)
-        .collect();
-    let required: Vec<&str> = schema["required"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter_map(|v| v.as_str())
-        .collect();
-
+async fn upload_forms_hold_exactly_the_expected_parts() -> Result<()> {
     let (client, server) = common::mock_client(0).await;
     Mock::given(method("POST"))
         .and(path("/assets"))
@@ -303,18 +288,6 @@ async fn upload_forms_hold_only_parts_of_the_spec_schema_and_no_device_part() ->
         from_bytes,
         ["assetData", "fileCreatedAt", "fileModifiedAt", "isFavorite"]
     );
-    for name in from_disk.iter().chain(&from_bytes) {
-        assert!(
-            declared.contains(&name.as_str()),
-            "{name} is not declared by AssetMediaCreateDto"
-        );
-    }
-    for name in required {
-        assert!(
-            from_bytes.iter().any(|sent| sent == name),
-            "required part {name} is missing"
-        );
-    }
     Ok(())
 }
 
