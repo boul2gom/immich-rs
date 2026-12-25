@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-This version targets Immich `v4.0.1`. To keep using an Immich v3 server, stay on `2.x`.
+This version targets Immich `v4.0.1`. To keep using an Immich v3 server, stay on `2.x`: the README has a [compatibility table](README.md#-compatibility).
 
 ### Added
 - **Resumable uploads**: `client.assets().uploads()` gives access to the `/uploads` routes, with the new `UploadId`. The calls that Immich answers with headers return an `UploadResponse`: the upload ID, the offset, the limits, and the asset once the upload is complete. Immich marks these routes as alpha, so `upload_asset` stays the normal way to upload.

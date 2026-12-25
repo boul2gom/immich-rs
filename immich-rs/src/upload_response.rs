@@ -22,7 +22,7 @@ pub struct UploadResponse {
     pub offset: Option<i64>,
     /// Size of the whole file in bytes, from `Upload-Length`.
     pub length: Option<i64>,
-    /// Limits of the server as sent in `Upload-Limit`, an RFC 9651 dictionary: `min-size=0, max-age=604800`.
+    /// Limits of the server as sent in `Upload-Limit`, an RFC 9651 dictionary: `min-size=1, max-age=259200`.
     pub limit: Option<String>,
 }
 

@@ -19,7 +19,7 @@ Thank you for your interest in contributing to `immich-rs`!
 - **`main`** follows the latest Immich major.
 - **`immich-vN`** keeps the SDK maintained for Immich `vN`. These branches get dependency updates, Immich `vN` syncs and weekly releases, but never a major version.
 
-When Immich publishes a new major: create `immich-vN` from the last release of `main`, then move `main` to the new major. Workflows and Renovate pick up the new branch by its name. To fix a bug on both, merge it into `main` first, then `git cherry-pick -x` it onto `immich-vN`.
+When Immich publishes a new major: create `immich-vN` from the last release of `main`, then move `main` to the new major. Update the compatibility table of the README on every branch. Workflows and Renovate pick up the new branch by its name. To fix a bug on both, merge it into `main` first, then `git cherry-pick -x` it onto `immich-vN`.
 
 ## Code Generation (`cargo xtask`)
 

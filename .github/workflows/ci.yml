@@ -263,8 +263,8 @@ jobs:
           echo "IMMICH_E2E_VERSION=$IMMICH_VERSION" >> "$GITHUB_ENV"
 
           images=(
-            "valkey/valkey:8.0-alpine"
-            "ghcr.io/immich-app/postgres:18-vectorchord1.1.1"
+            "valkey/valkey:9-alpine"
+            "ghcr.io/immich-app/postgres:19-vectorchord1.5.0"
             "ghcr.io/immich-app/immich-server:${IMMICH_VERSION}"
           )
           for img in "${images[@]}"; do

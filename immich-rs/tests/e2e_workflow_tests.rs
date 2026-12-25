@@ -13,7 +13,8 @@ use immich_models::api_keys::{ApiKeyCreateDTO, ApiKeyUpdateDTO, Permission};
 use immich_models::assets::downloads::DownloadInfoDTO;
 use immich_models::assets::stacks::StackCreateDTO;
 use immich_models::assets::{
-    AssetBulkDeleteDTO, AssetBulkUploadCheckDTO, AssetBulkUploadCheckItem, AssetCopyDTO, UpdateAssetDTO,
+    AssetBulkDeleteDTO, AssetBulkUploadCheckDTO, AssetBulkUploadCheckItem, AssetCopyDTO, AssetMediaStatus,
+    UpdateAssetDTO,
 };
 use immich_models::authentication::{LoginCredentialDTO, SignUpDTO};
 use immich_models::id::AssetId;
@@ -92,7 +93,7 @@ async fn start_immich_stack() -> Result<(String, Containers)> {
 
     let valkey_name = format!("valkey-{}", &uuid::Uuid::new_v4().to_string()[..8]);
     eprintln!("[e2e] Starting Valkey as '{valkey_name}'…");
-    let valkey = GenericImage::new("valkey/valkey", "8.0-alpine")
+    let valkey = GenericImage::new("valkey/valkey", "9-alpine")
         .with_wait_for(WaitFor::message_on_stdout("Ready to accept connections"))
         .with_network(&network)
         .with_container_name(&valkey_name)
@@ -103,7 +104,7 @@ async fn start_immich_stack() -> Result<(String, Containers)> {
 
     let pg_name = format!("postgres-{}", &uuid::Uuid::new_v4().to_string()[..8]);
     eprintln!("[e2e] Starting Postgres as '{pg_name}'…");
-    let postgres = GenericImage::new("ghcr.io/immich-app/postgres", "18-vectorchord1.1.1")
+    let postgres = GenericImage::new("ghcr.io/immich-app/postgres", "19-vectorchord1.5.0")
         .with_wait_for(WaitFor::message_on_stderr(
             "database system is ready to accept connections",
         ))
@@ -155,6 +156,13 @@ fn test_asset_path(filename: &str) -> std::path::PathBuf {
         .join("assets")
         .join(filename)
 }
+
+/// The name is `été.jpg`, as an RFC 9651 display string.
+const UPLOAD_ASSET_DATA: &str = concat!(
+    r#"original-file-name=%"%c3%a9t%c3%a9.jpg", "#,
+    r#"file-created-at="2024-07-14T09:30:00Z", "#,
+    r#"file-modified-at="2024-07-14T09:30:00Z""#,
+);
 
 /// An expiring, password-protected link loses both once they are set to `null`.
 async fn check_shared_link_can_be_cleared(client: &ImmichClient, asset_id: AssetId) -> Result<()> {
@@ -427,6 +435,154 @@ async fn check_copy_asset_keeps_target_favorite(
     let target = client.assets().get_asset_info(target_id).await.context("read target")?;
     assert_eq!((source.is_favorite, target.is_favorite), (false, true));
     eprintln!("[e2e] ✓ copy_asset: favorite(false) kept the target's favorite");
+    Ok(())
+}
+
+async fn description_of(client: &ImmichClient, asset_id: AssetId) -> Result<Option<String>> {
+    let asset = client
+        .assets()
+        .get_asset_info(asset_id)
+        .await
+        .context("read asset description")?;
+    Ok(asset.exif_info.and_then(|exif| exif.description))
+}
+
+async fn check_description_can_be_cleared(client: &ImmichClient, asset_id: AssetId) -> Result<()> {
+    client
+        .assets()
+        .update_asset(asset_id, UpdateAssetDTO::new().description("Sunset"))
+        .await
+        .context("set asset description")?;
+    assert_eq!(description_of(client, asset_id).await?.as_deref(), Some("Sunset"));
+
+    client
+        .assets()
+        .update_asset(asset_id, UpdateAssetDTO::new().description_null())
+        .await
+        .context("clear asset description")?;
+    let cleared = description_of(client, asset_id).await?;
+    // Immich v4 may still answer with an empty string, and announces `null` for v5.
+    assert_eq!(cleared.as_deref().unwrap_or_default(), "");
+    eprintln!("[e2e] ✓ description: set, then cleared (read back as {cleared:?})");
+    Ok(())
+}
+
+/// `asset_ids` are all the assets of the server.
+async fn check_metadata_search_pages(client: &ImmichClient, asset_ids: &[AssetId]) -> Result<()> {
+    let search = MetadataSearchDTO::new().size(std::num::NonZeroU64::MIN);
+    let pages = tokio::time::timeout(
+        Duration::from_secs(30),
+        client.search().search_assets(search).into_paginator().pages().collect(),
+    )
+    .await
+    .context("the search paginator ends within 30 seconds")?
+    .context("paginate search_assets")?;
+
+    assert!(pages.iter().all(|page| page.len() <= 1), "the page size is respected");
+    let mut found: Vec<AssetId> = pages.iter().flatten().map(|asset| asset.id).collect();
+    let mut expected = asset_ids.to_vec();
+    found.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(found, expected, "each asset is found once");
+    eprintln!("[e2e] ✓ search: {} pages of one asset, none repeated", pages.len());
+    Ok(())
+}
+
+async fn check_passkeys_answer(client: &ImmichClient) -> Result<()> {
+    let passkeys = client
+        .authentication()
+        .passkeys()
+        .search_passkeys()
+        .await
+        .context("search_passkeys")?;
+    eprintln!("[e2e] ✓ passkeys: {} found", passkeys.len());
+    Ok(())
+}
+
+/// Sends a photo in two parts, with the first one repeated in between as after a lost answer.
+async fn check_resumable_upload(client: &ImmichClient) -> Result<()> {
+    // SHA-1 of `dummy_6.jpg` in base64.
+    const CHECKSUM: &str = "VbHaUB5e8cTN1UZni7DJuENjDsI=";
+
+    let uploads = client.assets().uploads();
+    let options = uploads.get_upload_options().await.context("get_upload_options")?;
+    let limit = options.limit.context("the server gives its upload limits")?;
+    eprintln!("[e2e] Upload limits: {limit}");
+
+    let photo = std::fs::read(test_asset_path("dummy_6.jpg")).context("read test photo")?;
+    let (first, _) = photo.split_at(photo.len() / 2);
+    let first_len = i64::try_from(first.len())?;
+
+    let started = uploads
+        .start_upload(format!("sha=:{CHECKSUM}:"), UPLOAD_ASSET_DATA, first.to_vec())
+        .upload_complete("?0")
+        .upload_length(i64::try_from(photo.len())?)
+        .await
+        .context("start_upload")?;
+    assert_eq!((started.complete, &started.asset), (Some(false), &None));
+    let upload_id = started.upload_id.context("the server gives the upload ID")?;
+
+    let conflict = uploads
+        .resume_upload(upload_id, "?0", 0, first.to_vec())
+        .await
+        .expect_err("a part sent again must be refused");
+    assert!(conflict.is_conflict(), "expected a 409, got: {conflict:?}");
+
+    let status = uploads
+        .get_upload_status(upload_id)
+        .await
+        .context("get_upload_status")?;
+    assert_eq!((status.offset, status.complete), (Some(first_len), Some(false)));
+    let offset = status.offset.context("the server gives the offset")?;
+
+    let done = uploads
+        .resume_upload(upload_id, "?1", offset, photo[usize::try_from(offset)?..].to_vec())
+        .await
+        .context("send the last part")?;
+    assert_eq!(done.complete, Some(true));
+    let uploaded = done.asset.context("the last part gives the asset")?;
+    assert_eq!(uploaded.status, AssetMediaStatus::Created);
+
+    let asset = client
+        .assets()
+        .get_asset_info(uploaded.id)
+        .await
+        .context("read the resumed asset")?;
+    assert_eq!(
+        (asset.checksum.as_str(), asset.original_file_name.as_str()),
+        (CHECKSUM, "été.jpg")
+    );
+    eprintln!("[e2e] ✓ resumable upload: 409 on a repeated part, then completed as été.jpg");
+    Ok(())
+}
+
+async fn check_cancelled_upload_is_gone(client: &ImmichClient) -> Result<()> {
+    let uploads = client.assets().uploads();
+    // The server only compares the checksum once the upload is complete.
+    let started = uploads
+        .start_upload(
+            "sha=:AAAAAAAAAAAAAAAAAAAAAAAAAAA=:",
+            UPLOAD_ASSET_DATA,
+            vec![0xFF, 0xD8],
+        )
+        .upload_complete("?0")
+        .upload_length(1_000)
+        .await
+        .context("start the upload to cancel")?;
+    let upload_id = started.upload_id.context("the server gives the upload ID")?;
+    uploads
+        .get_upload_status(upload_id)
+        .await
+        .context("the upload exists before it is cancelled")?;
+
+    uploads.cancel_upload(upload_id).await.context("cancel_upload")?;
+
+    let status = uploads.get_upload_status(upload_id).await;
+    assert!(
+        matches!(&status, Err(error) if error.is_not_found()),
+        "a cancelled upload is not found, got: {status:?}"
+    );
+    eprintln!("[e2e] ✓ cancelled upload: its status is a 404");
     Ok(())
 }
 
@@ -913,6 +1069,12 @@ async fn full_user_workflow() -> Result<()> {
     check_faces_accept_an_asset_id(&client, asset_1_id).await?;
     check_memories_pagination_ends(&client, asset_1_id).await?;
     check_copy_asset_keeps_target_favorite(&client, all_asset_ids[3], all_asset_ids[4]).await?;
+    check_description_can_be_cleared(&client, asset_1_id).await?;
+    check_passkeys_answer(&client).await?;
+    // Before the checks that upload other assets.
+    check_metadata_search_pages(&client, &all_asset_ids).await?;
+    check_resumable_upload(&client).await?;
+    check_cancelled_upload_is_gone(&client).await?;
     #[cfg(feature = "socketio")]
     check_live_events(&client).await?;
     #[cfg(not(feature = "socketio"))]
