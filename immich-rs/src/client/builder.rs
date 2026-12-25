@@ -212,8 +212,8 @@ impl ImmichClientBuilder {
     /// - Under the `native-tls` feature (without `rustls`), the private key must be an unencrypted `PKCS#8` PEM key
     ///   (`-----BEGIN PRIVATE KEY-----`).
     ///
-    /// Note: Real-time Socket.IO event streams (`subscribe_events`) use a separate WebSocket transport that
-    /// does not currently inherit custom TLS identities.
+    /// Note: real-time event streams (`subscribe_events`) use this identity too, but always need an unencrypted
+    /// `PKCS#8` key.
     ///
     /// # Examples
     ///
@@ -468,6 +468,13 @@ impl ImmichClientBuilder {
         #[cfg(not(target_arch = "wasm32"))]
         let root_certificates = self.root_certificates.map_err(Error::Validation)?;
 
+        // Built here because the HTTP client consumes the identity below, and the private key is not kept.
+        #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+        let socket_tls =
+            super::socket_tls::build_connector(client_identity.as_ref(), &root_certificates, self.accept_invalid_certs);
+        #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+        let default_headers = self.default_headers.clone().unwrap_or_default();
+
         let user_agent =
             self.user_agent
                 .as_deref()
@@ -551,6 +558,10 @@ impl ImmichClientBuilder {
                 base_url: parsed_url,
                 auth: std::sync::Arc::new(arc_swap::ArcSwap::from_pointee(auth)),
                 retry_policy,
+                #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+                default_headers,
+                #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+                socket_tls,
             }),
         })
     }

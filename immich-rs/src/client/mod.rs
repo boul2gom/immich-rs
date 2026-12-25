@@ -7,6 +7,8 @@ mod auth;
 mod builder;
 pub mod pagination_stream;
 pub mod raw_request;
+#[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+mod socket_tls;
 #[cfg(not(target_arch = "wasm32"))]
 mod tls;
 
@@ -28,6 +30,11 @@ pub(crate) struct ClientState {
     pub(crate) base_url: Url,
     pub(crate) auth: std::sync::Arc<arc_swap::ArcSwap<Auth>>,
     pub(crate) retry_policy: RetryPolicy,
+    #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+    pub(crate) default_headers: reqwest::header::HeaderMap,
+    /// TLS settings for live events: `None` without any, or why they cannot be applied.
+    #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+    pub(crate) socket_tls: std::result::Result<Option<native_tls::TlsConnector>, String>,
 }
 
 impl std::fmt::Debug for ClientState {

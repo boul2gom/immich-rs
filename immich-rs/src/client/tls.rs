@@ -106,28 +106,19 @@ impl ClientIdentity {
     }
 }
 
-#[cfg(any(
-    test,
-    all(not(target_arch = "wasm32"), feature = "native-tls", not(feature = "rustls"))
-))]
+#[cfg(any(test, feature = "socketio", all(feature = "native-tls", not(feature = "rustls"))))]
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Pkcs8PemParts {
     pub(crate) cert_chain_pem: Vec<u8>,
     pub(crate) private_key_pem: Vec<u8>,
 }
 
-#[cfg(any(
-    test,
-    all(not(target_arch = "wasm32"), feature = "native-tls", not(feature = "rustls"))
-))]
+#[cfg(any(test, feature = "socketio", all(feature = "native-tls", not(feature = "rustls"))))]
 fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
     haystack.windows(needle.len()).any(|w| w == needle)
 }
 
-#[cfg(any(
-    test,
-    all(not(target_arch = "wasm32"), feature = "native-tls", not(feature = "rustls"))
-))]
+#[cfg(any(test, feature = "socketio", all(feature = "native-tls", not(feature = "rustls"))))]
 pub(crate) fn validate_pkcs8_key_pem(key_pem: &[u8]) -> std::result::Result<(), String> {
     const PKCS8_BEGIN: &[u8] = b"-----BEGIN PRIVATE KEY-----";
     const PKCS8_END: &[u8] = b"-----END PRIVATE KEY-----";
@@ -156,10 +147,7 @@ pub(crate) fn validate_pkcs8_key_pem(key_pem: &[u8]) -> std::result::Result<(), 
     Err("no PKCS#8 private key (-----BEGIN PRIVATE KEY-----) found in client identity PEM".into())
 }
 
-#[cfg(any(
-    test,
-    all(not(target_arch = "wasm32"), feature = "native-tls", not(feature = "rustls"))
-))]
+#[cfg(any(test, feature = "socketio", all(feature = "native-tls", not(feature = "rustls"))))]
 pub(crate) fn split_pem_bundle_for_pkcs8(bundle: &[u8]) -> std::result::Result<Pkcs8PemParts, String> {
     const CERT_BEGIN: &[u8] = b"-----BEGIN CERTIFICATE-----";
     const CERT_END: &[u8] = b"-----END CERTIFICATE-----";

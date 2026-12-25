@@ -57,6 +57,7 @@ opentelemetry = { version = "0.33.1", default-features = false, features = ["met
 
 # Real-time & WASM
 rust_socketio = { version = "0.6.0", default-features = false, features = ["async"] }
+native-tls = "0.2.18"         # The only TLS backend rust_socketio accepts
 getrandom = { version = "0.4.4" }
 wasm-bindgen-futures = "0.4.80"
 web-time = "1.1.0"
@@ -92,6 +93,7 @@ pretty_assertions = "1.4.1"
 insta = { version = "1.49.0", features = ["yaml"] }
 wasm-bindgen-test = "0.3.80"
 tokio-rustls = "0.26.6"
+tokio-tungstenite = { version = "0.21.0", default-features = false, features = ["handshake"] }
 rustls = { version = "0.23.49", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 rustls-pki-types = "1.16.0"
 
