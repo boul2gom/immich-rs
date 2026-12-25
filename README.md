@@ -69,6 +69,7 @@
 
 - [💭 Why immich-rs?](#-why-immich-rs)
 - [✨ Key Highlights](#-key-highlights)
+- [🔗 Compatibility](#-compatibility)
 - [📥 How to get it](#-how-to-get-it)
 - [🔌 Optional features](#-optional-features)
 - [🚀 Quick Start](#-quick-start)
@@ -122,6 +123,17 @@
 - **Real-Time Event Streaming**: Asynchronous event streams over Socket.IO delivering asset uploads, deletions, facial updates, and custom plugin events.
 - **Masked Credentials**: API keys, bearer tokens, and secrets are redacted in `Debug` output, in transport errors, and in the SDK's own tracing spans. One exception to know with `socketio`: at `TRACE` level, the underlying WebSocket library logs the request headers, API key included.
 - **Universal Multi-Platform**: First-class support for native Tokio platforms as well as browser environments via `wasm32-unknown-unknown`.
+
+---
+
+## 🔗 Compatibility
+
+Each major version of `immich-rs` and `immich-models` targets one major version of Immich. Choose the one that matches your server:
+
+| Immich | immich-rs | Branch | Latest release | Last update |
+|---|---|---|---|---|
+| v4 | `3.x` | [`main`](https://github.com/boul2gom/immich-rs/tree/main) | ![Latest 3.x release](https://img.shields.io/github/v/tag/boul2gom/immich-rs?filter=v3.*&label=) | ![Last commit on main](https://img.shields.io/github/last-commit/boul2gom/immich-rs/main?label=) |
+| v3 | `2.x` | [`immich-v3`](https://github.com/boul2gom/immich-rs/tree/immich-v3) | ![Latest 2.x release](https://img.shields.io/github/v/tag/boul2gom/immich-rs?filter=v2.*&label=) | ![Last commit on immich-v3](https://img.shields.io/github/last-commit/boul2gom/immich-rs/immich-v3?label=) |
 
 ---
 
