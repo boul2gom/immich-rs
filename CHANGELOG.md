@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-25
+
 ### Added
 - **Sending an explicit `null`**: every optional and nullable field of a request DTO has an `x_null()` method. Immich does not treat an absent field and a `null` field the same way, so this makes it possible to remove the password of a shared link, or to search for unrated photos.
 
