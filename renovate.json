@@ -7,6 +7,7 @@
     ":disableRateLimiting"
   ],
   "timezone": "Europe/Paris",
+  "baseBranchPatterns": ["$default", "/^immich-v\\d+$/"],
   "labels": ["dependencies"],
   "assignees": ["boul2gom"],
   "reviewers": ["boul2gom"],
@@ -86,6 +87,13 @@
       "prBodyNotes": [
         "⚠️ **MAJOR UPDATE**: Carefully review the Release Notes below for potential *Breaking Changes* before merging."
       ]
+    },
+    {
+      "description": "Maintenance branches never publish a major version, so skip major Cargo updates there",
+      "matchBaseBranches": ["/^immich-v\\d+$/"],
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
