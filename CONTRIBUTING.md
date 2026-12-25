@@ -50,7 +50,8 @@ RUSTDOCFLAGS="-D warnings --cfg docsrs" cargo +nightly doc --workspace --all-fea
 ### Running Docker E2E Tests (Optional)
 
 ```sh
-cargo test -p immich-rs --test e2e_workflow_tests -- --ignored --nocapture
+# Colima only: export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
+IMMICH_RUN_E2E=1 cargo test -p immich-rs --features socketio --test e2e_workflow_tests -- --ignored --nocapture
 ```
 
 ## License

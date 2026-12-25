@@ -58,7 +58,7 @@
       "automerge": false
     },
     {
-      "description": "Keep schemars on 0.8.x because typify 0.8.0 requires schemars =0.8.22",
+      "description": "Keep schemars on 0.8.x because typify 0.11.0 requires schemars ^0.8.22",
       "matchManagers": ["cargo"],
       "matchPackageNames": ["schemars"],
       "allowedVersions": "<0.9.0"

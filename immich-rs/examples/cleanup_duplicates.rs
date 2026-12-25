@@ -30,7 +30,7 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Utc};
 use clap::{Parser, ValueEnum};
 use console::style;
@@ -47,6 +47,7 @@ const ICLOUD_SHARED_ALBUM_LONG_EDGE: i64 = 2048;
 const SECONDS_PER_HALF_DAY: i64 = 12 * 3600;
 const SIGNIFICANT_DATE_DIFF_SECS: i64 = 60;
 const MAX_BURST_SPAN_SECS: i64 = 30;
+const REJECTED_RATING: i64 = -1;
 
 /// Smart duplicate resolver and maximum-metadata merger for Immich.
 #[derive(Debug, Parser)]
@@ -322,6 +323,14 @@ impl EvaluatedAsset {
             .unwrap_or(0)
     }
 
+    fn rating(&self) -> Option<i64> {
+        self.asset.exif_info.as_ref().and_then(|e| e.rating)
+    }
+
+    fn is_rejected(&self) -> bool {
+        self.rating() == Some(REJECTED_RATING)
+    }
+
     fn capture_date(&self) -> DateTime<Utc> {
         self.asset
             .exif_info
@@ -448,12 +457,9 @@ impl WinnerCluster {
             enrichments.push(MetadataEnrichment::Description(desc));
         }
 
-        let winner_rating = winner_exif.and_then(|e| e.rating).unwrap_or(0);
-        if let Some(best_loser_rating) = losers
-            .iter()
-            .filter_map(|l| l.asset.exif_info.as_ref().and_then(|e| e.rating))
-            .max()
-            && best_loser_rating > winner_rating
+        if let Some(best_loser_rating) = losers.iter().filter_map(EvaluatedAsset::rating).max()
+            && !winner.is_rejected()
+            && best_loser_rating > winner.rating().unwrap_or(0)
         {
             enrichments.push(MetadataEnrichment::Rating(best_loser_rating));
         }
@@ -537,7 +543,7 @@ async fn main() -> Result<()> {
     println!(
         "{} Fetching duplicate groups from {} (mode: {}, filter: {})...",
         style("🔍").bold(),
-        style(client.base_url()).cyan(),
+        style(client.base_url().host_str().unwrap_or("unknown host")).cyan(),
         style(args.mode).yellow().bold(),
         style(args.filter).magenta().bold()
     );
@@ -1043,6 +1049,27 @@ fn prompt_user_decision(group: &EvaluatedGroup) -> Result<UserDecision> {
     Ok(actions[selection])
 }
 
+/// Resolves the group, and fails if the server refuses it: it then answers `200` with `success: false`.
+async fn resolve_on_server(client: &ImmichClient, group: DuplicateResolveGroupDTO) -> Result<()> {
+    let duplicate_id = group.duplicate_id;
+    let results = client
+        .duplicates()
+        .resolve_duplicates(DuplicateResolveDTO::new([group]))
+        .await
+        .context("failed to resolve duplicate group")?;
+    let result = results
+        .first()
+        .with_context(|| format!("server returned no result for duplicate group {duplicate_id}"))?;
+    if !result.success {
+        bail!(
+            "server refused to resolve duplicate group {duplicate_id}: {} {}",
+            result.error.as_ref().map_or("unknown", |e| e.as_str()),
+            result.error_message.as_deref().unwrap_or_default()
+        );
+    }
+    Ok(())
+}
+
 async fn apply_group_resolution(
     client: &ImmichClient,
     group: &EvaluatedGroup,
@@ -1057,9 +1084,13 @@ async fn apply_group_resolution(
 
         for loser in &cluster.losers {
             trash_ids.push(loser.asset.id);
+            // The server would overwrite the winner's favorite flag, and the sidecar carries the loser's rating.
+            let copy_dto = AssetCopyDTO::new(loser.asset.id, winner.asset.id)
+                .favorite(false)
+                .sidecar(!winner.is_rejected());
             client
                 .assets()
-                .copy_asset(AssetCopyDTO::new(loser.asset.id, winner.asset.id))
+                .copy_asset(copy_dto)
                 .await
                 .context("failed to copy asset associations from loser to winner")?;
         }
@@ -1110,11 +1141,18 @@ async fn apply_group_resolution(
 
     let trashed_count = trash_ids.len();
     let resolve_group = DuplicateResolveGroupDTO::new(group.duplicate_id, keep_ids, trash_ids);
-    client
-        .duplicates()
-        .resolve_duplicates(DuplicateResolveDTO::new([resolve_group]))
-        .await
-        .context("failed to resolve duplicate group")?;
+    resolve_on_server(client, resolve_group).await?;
+
+    // When one photo is kept, the server gives it the best rating of the group, even over a rejection.
+    for cluster in &group.clusters {
+        if cluster.winner.is_rejected() && cluster.losers.iter().any(|l| l.rating() > Some(0)) {
+            client
+                .assets()
+                .update_assets(AssetBulkUpdateDTO::new([cluster.winner.asset.id]).rating(REJECTED_RATING))
+                .await
+                .context("failed to restore rejected rating on winner asset")?;
+        }
+    }
 
     summary.groups_resolved += 1;
     summary.assets_trashed += trashed_count;
@@ -1151,7 +1189,10 @@ fn format_mib(bytes: i64) -> String {
 mod tests {
     use immich_rs::models::assets::{AssetTypeEnum, AssetVisibility, ExifResponseDTO};
     use immich_rs::models::id::UserId;
+    use serde_json::{Value, json};
     use uuid::Uuid;
+    use wiremock::matchers::{method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
 
     use super::*;
 
@@ -1364,6 +1405,120 @@ mod tests {
             FavoritePromotion::PromoteToFavorite
         );
         assert_eq!(evaluated.clusters[0].enrichments.len(), 4);
+    }
+
+    /// A group whose first photo wins on resolution, with a rating per photo.
+    fn rated_group(winner_rating: i64, loser_rating: i64) -> DuplicateResponseDTO {
+        let dt = DateTime::parse_from_rfc3339("2024-01-01T12:00:00Z").unwrap().to_utc();
+        let photo = |name, width, rating| {
+            sample_asset(TestAssetSpec {
+                id: Uuid::new_v4(),
+                file_name: name,
+                path: name,
+                dims: ImageDimensions { width, height: 3000 },
+                size_bytes: 1_000_000,
+                created_at: dt,
+                exif: ExifResponseDTO::new().date_time_original(dt).rating(rating),
+            })
+        };
+        DuplicateResponseDTO::new(
+            vec![
+                photo("winner.jpg", 4000, winner_rating),
+                photo("loser.jpg", 1000, loser_rating),
+            ],
+            DuplicateId::from(Uuid::new_v4()),
+            Vec::<AssetId>::new(),
+        )
+    }
+
+    /// Resolves `group` against a server that answers `outcome`, and returns the `(path, body)` of each request.
+    async fn apply_on_mock_server(
+        group: &EvaluatedGroup,
+        outcome: Value,
+        summary: &mut ResolutionSummary,
+    ) -> (Result<()>, Vec<(String, Value)>) {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/duplicates/resolve"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([outcome])))
+            .mount(&server)
+            .await;
+        Mock::given(method("PUT"))
+            .respond_with(ResponseTemplate::new(204))
+            .mount(&server)
+            .await;
+        let client = ImmichClient::new(server.uri(), "key").unwrap();
+
+        let result = apply_group_resolution(&client, group, summary).await;
+
+        let requests = server.received_requests().await.unwrap();
+        let sent = requests
+            .iter()
+            .map(|r| (r.url.path().to_owned(), r.body_json().unwrap()))
+            .collect();
+        (result, sent)
+    }
+
+    #[test]
+    fn keeps_rejected_rating_of_winner_when_loser_is_rated() {
+        let evaluated = evaluate_duplicate_group(rated_group(-1, 5), &BTreeMap::new());
+
+        let cluster = &evaluated.clusters[0];
+        assert_eq!(cluster.winner.asset.original_file_name, "winner.jpg");
+        assert_eq!(cluster.enrichments, []);
+    }
+
+    #[tokio::test]
+    async fn resolution_restores_rejected_rating_after_server_merge() {
+        let group = evaluate_duplicate_group(rated_group(-1, 5), &BTreeMap::new());
+        let winner_id = group.clusters[0].winner.asset.id;
+
+        let outcome = json!({ "id": group.duplicate_id, "success": true });
+        let (result, sent) = apply_on_mock_server(&group, outcome, &mut ResolutionSummary::default()).await;
+
+        result.unwrap();
+        let paths: Vec<&str> = sent.iter().map(|(path, _)| path.as_str()).collect();
+        assert_eq!(paths, ["/assets/copy", "/duplicates/resolve", "/assets"]);
+        assert_eq!(sent[0].1["favorite"], false);
+        assert_eq!(sent[0].1["sidecar"], false);
+        assert_eq!(sent[2].1, json!({ "ids": [winner_id], "rating": -1 }));
+    }
+
+    #[tokio::test]
+    async fn resolution_copies_sidecar_but_never_favorite_onto_unrejected_winner() {
+        let mut dto = rated_group(4, 3);
+        dto.assets[0].is_favorite = true;
+        let group = evaluate_duplicate_group(dto, &BTreeMap::new());
+
+        let outcome = json!({ "id": group.duplicate_id, "success": true });
+        let (result, sent) = apply_on_mock_server(&group, outcome, &mut ResolutionSummary::default()).await;
+
+        result.unwrap();
+        let paths: Vec<&str> = sent.iter().map(|(path, _)| path.as_str()).collect();
+        assert_eq!(paths, ["/assets/copy", "/duplicates/resolve"]);
+        assert_eq!(sent[0].1["favorite"], false);
+        assert_eq!(sent[0].1["sidecar"], true);
+    }
+
+    #[tokio::test]
+    async fn resolution_fails_and_counts_nothing_when_server_refuses_the_group() {
+        let group = evaluate_duplicate_group(rated_group(-1, 5), &BTreeMap::new());
+        let mut summary = ResolutionSummary::default();
+
+        let outcome = json!({
+            "id": group.duplicate_id,
+            "success": false,
+            "error": "no_permission",
+            "errorMessage": "not your group"
+        });
+        let (result, sent) = apply_on_mock_server(&group, outcome, &mut summary).await;
+
+        let message = format!("{:#}", result.unwrap_err());
+        for expected in [&group.duplicate_id.to_string(), "no_permission", "not your group"] {
+            assert!(message.contains(expected), "{message}");
+        }
+        assert_eq!(sent.last().unwrap().0, "/duplicates/resolve");
+        assert_eq!((summary.groups_resolved, summary.assets_trashed), (0, 0));
     }
 
     #[test]

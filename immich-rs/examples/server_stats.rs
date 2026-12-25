@@ -22,7 +22,10 @@ async fn main() -> Result<()> {
     println!("=======================================================");
     println!("          IMMICH SERVER DASHBOARD & HEALTH             ");
     println!("=======================================================");
-    println!("Target URL: {}", client.base_url());
+    println!(
+        "Target host: {}",
+        client.base_url().host_str().unwrap_or("unknown host")
+    );
 
     // 1. Version Handshake & Compatibility
     println!("\n🔍 Running Version Handshake...");

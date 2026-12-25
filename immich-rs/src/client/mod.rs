@@ -229,7 +229,8 @@ impl ImmichClient {
     ///
     /// # Errors
     ///
-    /// Returns an error if no valid Immich instance URL and API key could be discovered from any source.
+    /// Returns an error if a configuration file read before credentials are found is unreadable or malformed, or if
+    /// no source provides an Immich instance URL and API key.
     #[cfg(all(feature = "cli-config", not(target_arch = "wasm32")))]
     #[cfg_attr(docsrs, doc(cfg(all(feature = "cli-config", not(target_arch = "wasm32")))))]
     pub fn from_env_or_config() -> Result<Self> {
