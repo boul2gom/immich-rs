@@ -873,13 +873,13 @@ impl UpdateMyPreferencesBuilder<'_> {
     pub async fn send(self) -> Result<UserPreferencesResponseDTO, crate::Error> {
         tracing::trace!(
             module = "users",
-            method = "PUT",
+            method = "PATCH",
             path = "/users/me/preferences",
             "HTTP request"
         );
         let mut request = self
             .client
-            .prepare_request(reqwest::Method::PUT, "/users/me/preferences")?;
+            .prepare_request(reqwest::Method::PATCH, "/users/me/preferences")?;
         request = self.request_config.apply(request)?;
         request = request.json(&self.body);
         let response = self
@@ -931,8 +931,8 @@ impl UpdateMyUserBuilder<'_> {
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<UserAdminResponseDTO, crate::Error> {
-        tracing::trace!(module = "users", method = "PUT", path = "/users/me", "HTTP request");
-        let mut request = self.client.prepare_request(reqwest::Method::PUT, "/users/me")?;
+        tracing::trace!(module = "users", method = "PATCH", path = "/users/me", "HTTP request");
+        let mut request = self.client.prepare_request(reqwest::Method::PATCH, "/users/me")?;
         request = self.request_config.apply(request)?;
         request = request.json(&self.body);
         let response = self.client.execute::<UserAdminResponseDTO>("users", request).await?;

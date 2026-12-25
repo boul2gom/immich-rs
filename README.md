@@ -104,7 +104,7 @@
 
 `immich-rs` solves this by providing:
 - **Zero API drift**: All models and client bindings are generated from official `OpenAPI` specifications with lossless unknown enum handling (`Unknown(String)`).
-- **Compile-time safety**: Transparent newtypes for 20 domain IDs (`AssetId`, `AlbumId`, `UserId`, etc.) ensure you never pass an asset ID where an album ID was expected.
+- **Compile-time safety**: Transparent newtypes for 22 domain IDs (`AssetId`, `AlbumId`, `UserId`, etc.) ensure you never pass an asset ID where an album ID was expected.
 - **Enterprise-grade resilience**: Token-bucket rate limiting, jittered exponential backoff, RFC 9110 `Retry-After` parsing, and method-idempotence checks.
 - **Masked credentials**: API keys, tokens and passwords are masked in `Debug` output, in transport errors and in the SDK's own tracing spans.
 - **Universal deployment**: Native multi-threaded Tokio support and complete browser WASM support (`wasm32-unknown-unknown`).
@@ -113,8 +113,8 @@
 
 ## ✨ Key Highlights
 
-- **Complete `OpenAPI` Coverage**: 100% typed bindings generated strictly from the official Immich `OpenAPI` specification (`v3.4.3`).
-- **20 `#[repr(transparent)]` Domain IDs**: Compile-time prevention of ID mixups (`AssetId`, `AlbumId`, `UserId`, `TagId`, etc.) with zero runtime overhead.
+- **Complete `OpenAPI` Coverage**: 100% typed bindings generated strictly from the official Immich `OpenAPI` specification (`v4.0.1`).
+- **22 `#[repr(transparent)]` Domain IDs**: Compile-time prevention of ID mixups (`AssetId`, `AlbumId`, `UserId`, `TagId`, etc.) with zero runtime overhead.
 - **Hierarchical API Client**: Intuitive namespacing mirroring Immich domains: `client.assets().faces()`, `client.users().admin()`, `client.system().config()`.
 - **Atomic Direct-to-Disk Transfers**: Downloads stream directly to temporary files before atomic filesystem rename, ensuring partial downloads never corrupt your disk.
 - **High-Throughput Ingestion**: Parallel bulk uploads with concurrent bounded SHA-1 checksum calculation and upstream deduplication check.
@@ -219,7 +219,7 @@ async fn main() -> Result<(), immich_rs::Error> {
     .await?;
 
     let me = client.users().get_my_user().await?;
-    println!("Logged in as: {} ({})", me.name, me.email);
+    println!("Logged in as: {} ({})", me.name.unwrap_or_default(), me.email);
 
     Ok(())
 }
@@ -320,6 +320,10 @@ let _faces = client.assets().faces();
 let _stacks = client.assets().stacks();
 let _downloads = client.assets().downloads();
 let _files = client.assets().files();
+let _uploads = client.assets().uploads();
+
+// Authentication domain
+let _passkeys = client.authentication().passkeys();
 
 // System & administration
 let _config = client.system().config();
@@ -334,7 +338,7 @@ let _user_admin = client.users().admin();
 
 ### 2. Strongly Typed Domain IDs
 
-To eliminate accidental ID swapping at compile-time, all 20 Immich entity IDs are transparent newtypes (re-exported directly at the root of `immich-rs` and in `immich_rs::prelude::*`):
+To eliminate accidental ID swapping at compile-time, all 22 Immich entity IDs are transparent newtypes (re-exported directly at the root of `immich-rs` and in `immich_rs::prelude::*`):
 
 ```rust,no_run
 use immich_rs::{AlbumId, AssetId, UserId};
@@ -579,13 +583,13 @@ let client = mock_client(|req| async move {
     assert_eq!(req.url().path(), "/api/server/version");
     http::Response::builder()
         .status(200)
-        .body(reqwest::Body::from(r#"{"featureLevel":0,"major":3,"minor":3,"patch":5}"#))
+        .body(reqwest::Body::from(r#"{"featureLevel":0,"major":4,"minor":0,"patch":1}"#))
         .map(reqwest::Response::from)
         .unwrap()
 });
 
 let ver = client.server().get_server_version().await?;
-assert_eq!(ver.major, 3);
+assert_eq!(ver.major, 4);
 # Ok(())
 # }
 ```

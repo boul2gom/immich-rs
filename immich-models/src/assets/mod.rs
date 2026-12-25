@@ -8,6 +8,7 @@ pub mod downloads;
 pub mod faces;
 pub mod files;
 pub mod stacks;
+pub mod uploads;
 
 pub use crate::activities::{UserAvatarColor, UserResponseDTO};
 pub use crate::id::{AssetId, DuplicateId, LibraryId, PersonId, StackId, TagId, UserId};
@@ -95,8 +96,12 @@ pub struct AssetBulkUpdateDTO {
     )]
     pub date_time_relative: Option<i64>,
     /// Asset description
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Duplicate ID
     #[serde(
         rename = "duplicateId",
@@ -180,13 +185,19 @@ impl AssetBulkUpdateDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `duplicate_id`.
@@ -1067,8 +1078,8 @@ impl AssetJobsDTO {
 /// |-------|------|:--------:|-------------|
 /// | `asset_data` | `Vec<u8>` | ✓ | Asset file data |
 /// | `duration` | `i64` |  | Duration in milliseconds (for videos) |
-/// | `file_created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | File creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `file_modified_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | File modification date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `file_created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | File creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `file_modified_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | File modification date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `filename` | [`String`](::std::string::String) |  | Filename |
 /// | `is_favorite` | `bool` |  | Mark as favorite |
 /// | `live_photo_video_id` | [`AssetId`] |  | Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
@@ -1086,10 +1097,10 @@ pub struct AssetMediaCreateDTO {
     /// Duration in milliseconds (for videos)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub duration: Option<i64>,
-    /// File creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// File creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "fileCreatedAt")]
     pub file_created_at: ::chrono::DateTime<::chrono::offset::Utc>,
-    /// File modification date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// File modification date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "fileModifiedAt")]
     pub file_modified_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Filename
@@ -1287,7 +1298,6 @@ impl AssetMediaResponseDTO {
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub enum AssetMediaSize {
-    Original,
     Fullsize,
     Preview,
     Thumbnail,
@@ -1300,7 +1310,6 @@ impl AssetMediaSize {
     #[must_use]
     pub fn as_str(&self) -> &str {
         match self {
-            Self::Original => "original",
             Self::Fullsize => "fullsize",
             Self::Preview => "preview",
             Self::Thumbnail => "thumbnail",
@@ -1318,7 +1327,6 @@ impl ::std::fmt::Display for AssetMediaSize {
 impl From<&str> for AssetMediaSize {
     fn from(value: &str) -> Self {
         match value {
-            "original" => Self::Original,
             "fullsize" => Self::Fullsize,
             "preview" => Self::Preview,
             "thumbnail" => Self::Thumbnail,
@@ -1330,7 +1338,6 @@ impl From<&str> for AssetMediaSize {
 impl From<String> for AssetMediaSize {
     fn from(value: String) -> Self {
         match value.as_str() {
-            "original" => Self::Original,
             "fullsize" => Self::Fullsize,
             "preview" => Self::Preview,
             "thumbnail" => Self::Thumbnail,
@@ -1568,7 +1575,7 @@ impl AssetMetadataBulkDeleteItemDTO {
 /// |-------|------|:--------:|-------------|
 /// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `key` | [`String`](::std::string::String) | ✓ | Metadata key |
-/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `value` | `Map<String, Value>` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkResponseDto>
@@ -1580,7 +1587,7 @@ pub struct AssetMetadataBulkResponseDTO {
     pub asset_id: AssetId,
     /// Metadata key (required)
     pub key: String,
-    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Metadata value (object) (required)
@@ -1722,7 +1729,7 @@ impl AssetMetadataBulkUpsertItemDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `key` | [`String`](::std::string::String) | ✓ | Metadata key |
-/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `value` | `Map<String, Value>` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataResponseDto>
@@ -1731,7 +1738,7 @@ impl AssetMetadataBulkUpsertItemDTO {
 pub struct AssetMetadataResponseDTO {
     /// Metadata key (required)
     pub key: String,
-    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Metadata value (object) (required)
@@ -2138,7 +2145,6 @@ impl<'de> ::serde::Deserialize<'de> for AssetRejectReason {
 /// | `owner` | [`UserResponseDTO`] |  |  |
 /// | `owner_id` | [`UserId`] | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `people` | [`Vec<PersonResponseDTO>`](crate::assets::PersonResponseDTO) |  |  |
-/// | `resized` | `bool` |  | Is resized |
 /// | `stack` | [`AssetStackResponseDTO`] |  |  |
 /// | `tags` | [`Vec<TagResponseDTO>`](crate::assets::TagResponseDTO) |  |  |
 /// | `thumbhash` | [`String`](::std::string::String) | ✓ | Thumbhash for thumbnail generation (base64) also used as the c query param for thumbnail cache busting. |
@@ -2220,9 +2226,6 @@ pub struct AssetResponseDTO {
     pub owner_id: UserId,
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub people: Vec<PersonResponseDTO>,
-    /// Is resized
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub resized: Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub stack: Option<AssetStackResponseDTO>,
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -2290,7 +2293,6 @@ impl AssetResponseDTO {
             owner: None,
             owner_id: owner_id.into(),
             people: Vec::new(),
-            resized: None,
             stack: None,
             tags: Vec::new(),
             thumbhash: None,
@@ -2490,18 +2492,6 @@ impl AssetResponseDTO {
     #[must_use]
     pub fn people(mut self, value: impl IntoIterator<Item = PersonResponseDTO>) -> Self {
         self.people = value.into_iter().collect();
-        self
-    }
-    /// Sets `resized`.
-    #[must_use]
-    pub fn resized(mut self, value: bool) -> Self {
-        self.resized = Some(value);
-        self
-    }
-    /// Sets or clears `resized`.
-    #[must_use]
-    pub fn set_resized(mut self, value: Option<bool>) -> Self {
-        self.resized = value;
         self
     }
     /// Sets `stack`.
@@ -3586,13 +3576,13 @@ pub struct PeopleUserResponseDTO {
     /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: UserId,
     /// User name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// Profile change date (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Profile image path (required)
     #[serde(rename = "profileImagePath")]
-    pub profile_image_path: String,
+    pub profile_image_path: Option<String>,
     /// Access role (required)
     pub role: PersonUserRole,
 }
@@ -3605,18 +3595,16 @@ impl PeopleUserResponseDTO {
         avatar_color: UserAvatarColor,
         email: impl Into<String>,
         id: impl Into<UserId>,
-        name: impl Into<String>,
         profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        profile_image_path: impl Into<String>,
         role: PersonUserRole,
     ) -> Self {
         Self {
             avatar_color,
             email: email.into(),
             id: id.into(),
-            name: name.into(),
+            name: None,
             profile_changed_at,
-            profile_image_path: profile_image_path.into(),
+            profile_image_path: None,
             role,
         }
     }
@@ -3641,7 +3629,13 @@ impl PeopleUserResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `profile_changed_at`.
@@ -3653,7 +3647,13 @@ impl PeopleUserResponseDTO {
     /// Sets `profile_image_path`.
     #[must_use]
     pub fn profile_image_path(mut self, value: impl Into<String>) -> Self {
-        self.profile_image_path = value.into();
+        self.profile_image_path = Some(value.into());
+        self
+    }
+    /// Sets or clears `profile_image_path`.
+    #[must_use]
+    pub fn set_profile_image_path(mut self, value: Option<String>) -> Self {
+        self.profile_image_path = value;
         self
     }
     /// Sets `role`.
@@ -3681,7 +3681,7 @@ pub struct PersonOtherResponseDTO {
     #[serde(rename = "birthDate")]
     pub birth_date: Option<String>,
     /// (required)
-    pub name: String,
+    pub name: Option<String>,
     /// (required)
     pub role: PersonUserRole,
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$` (required)
@@ -3693,10 +3693,10 @@ impl PersonOtherResponseDTO {
     /// Creates a new [`PersonOtherResponseDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(name: impl Into<String>, role: PersonUserRole, shared_by_id: impl Into<UserId>) -> Self {
+    pub fn new(role: PersonUserRole, shared_by_id: impl Into<UserId>) -> Self {
         Self {
             birth_date: None,
-            name: name.into(),
+            name: None,
             role,
             shared_by_id: shared_by_id.into(),
         }
@@ -3716,7 +3716,13 @@ impl PersonOtherResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `role`.
@@ -3772,7 +3778,7 @@ pub struct PersonResponseDTO {
     #[serde(rename = "isHidden")]
     pub is_hidden: bool,
     /// Person name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// (required)
     #[serde(rename = "otherPeople")]
     pub other_people: Vec<PersonOtherResponseDTO>,
@@ -3784,7 +3790,7 @@ pub struct PersonResponseDTO {
     pub shared_with: Vec<PeopleUserResponseDTO>,
     /// Thumbnail path (required)
     #[serde(rename = "thumbnailPath")]
-    pub thumbnail_path: String,
+    pub thumbnail_path: Option<String>,
     /// Last update date
     #[serde(
         rename = "updatedAt",
@@ -3801,11 +3807,9 @@ impl PersonResponseDTO {
     pub fn new(
         id: impl Into<PersonId>,
         is_hidden: bool,
-        name: impl Into<String>,
         other_people: impl IntoIterator<Item = PersonOtherResponseDTO>,
         shared_by: impl IntoIterator<Item = PeopleUserResponseDTO>,
         shared_with: impl IntoIterator<Item = PeopleUserResponseDTO>,
-        thumbnail_path: impl Into<String>,
     ) -> Self {
         Self {
             birth_date: None,
@@ -3813,11 +3817,11 @@ impl PersonResponseDTO {
             id: id.into(),
             is_favorite: None,
             is_hidden,
-            name: name.into(),
+            name: None,
             other_people: other_people.into_iter().collect(),
             shared_by: shared_by.into_iter().collect(),
             shared_with: shared_with.into_iter().collect(),
-            thumbnail_path: thumbnail_path.into(),
+            thumbnail_path: None,
             updated_at: None,
         }
     }
@@ -3872,7 +3876,13 @@ impl PersonResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `other_people`.
@@ -3896,7 +3906,13 @@ impl PersonResponseDTO {
     /// Sets `thumbnail_path`.
     #[must_use]
     pub fn thumbnail_path(mut self, value: impl Into<String>) -> Self {
-        self.thumbnail_path = value.into();
+        self.thumbnail_path = Some(value.into());
+        self
+    }
+    /// Sets or clears `thumbnail_path`.
+    #[must_use]
+    pub fn set_thumbnail_path(mut self, value: Option<String>) -> Self {
+        self.thumbnail_path = value;
         self
     }
     /// Sets `updated_at`.
@@ -4184,8 +4200,12 @@ pub struct UpdateAssetDTO {
     )]
     pub date_time_original: Option<String>,
     /// Asset description
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Mark as favorite
     #[serde(
         rename = "isFavorite",
@@ -4249,13 +4269,19 @@ impl UpdateAssetDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `is_favorite`.

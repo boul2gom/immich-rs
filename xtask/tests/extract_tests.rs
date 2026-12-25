@@ -2,10 +2,12 @@ mod common;
 
 use common::real_spec;
 use pretty_assertions::assert_eq;
-use serde_json::json;
+use serde_json::{Value, json};
+use xtask::client::ast::emit_client_module;
 use xtask::client::detect_pagination::PaginationKind;
+use xtask::client::modules::split_endpoints;
 use xtask::client::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation, extract_endpoints};
-use xtask::common::id_mapping::resolve_endpoint_param_id;
+use xtask::common::id_mapping::{resolve_endpoint_param_id, resolve_struct_field_id};
 
 #[test]
 fn extract_endpoints_fuses_path_level_params_and_normalizes_dto_names() {
@@ -272,6 +274,122 @@ fn face_endpoints_resolve_id_to_the_entity_the_server_expects() {
         resolve_endpoint_param_id("deleteFace", "assets/faces", "id"),
         Some("FaceId")
     );
+}
+
+#[test]
+fn passkeys_and_uploads_have_their_own_ids() {
+    assert_eq!(
+        resolve_endpoint_param_id("getPasskey", "authentication/passkeys", "id"),
+        Some("PasskeyId")
+    );
+    assert_eq!(resolve_struct_field_id("PasskeyResponseDTO", "id"), Some("PasskeyId"));
+    assert_eq!(
+        resolve_endpoint_param_id("resumeUpload", "assets/uploads", "id"),
+        Some("UploadId")
+    );
+}
+
+fn spec_with_operation(method: &str, operation: &Value) -> Value {
+    json!({ "paths": { "/things": { method: operation } } })
+}
+
+#[test]
+fn http_methods_are_sent_as_declared() {
+    for (method, constant) in [
+        ("get", "GET"),
+        ("post", "POST"),
+        ("put", "PUT"),
+        ("patch", "PATCH"),
+        ("delete", "DELETE"),
+        ("options", "OPTIONS"),
+        ("head", "HEAD"),
+    ] {
+        let operation = json!({ "operationId": "doThing", "responses": { "204": { "description": "" } } });
+        let endpoints = extract_endpoints(&spec_with_operation(method, &operation)).unwrap();
+        let code = emit_client_module("things", &endpoints, &[], &std::collections::HashMap::new()).to_string();
+        assert!(
+            code.contains(&format!("prepare_request (reqwest :: Method :: {constant} ,")),
+            "{method}: {code}"
+        );
+    }
+}
+
+#[test]
+fn unknown_http_method_is_an_error_naming_the_route() {
+    let operation = json!({ "operationId": "doThing", "responses": { "204": { "description": "" } } });
+    let error = extract_endpoints(&spec_with_operation("query", &operation))
+        .expect_err("an unknown method must be an error")
+        .to_string();
+    assert!(error.contains("query") && error.contains("/things"), "{error}");
+}
+
+#[test]
+fn binary_request_bodies_keep_their_content_type() {
+    for content_type in [
+        "application/octet-stream",
+        "application/partial-upload",
+        "application/xml",
+    ] {
+        let operation = json!({
+            "operationId": "sendThing",
+            "requestBody": { "content": { content_type: { "schema": { "type": "string", "format": "binary" } } } },
+            "responses": { "204": { "description": "" } }
+        });
+        let endpoints = extract_endpoints(&spec_with_operation("post", &operation)).unwrap();
+        assert_eq!(
+            endpoints[0].body,
+            Some(BodyDef {
+                rust_type: "bytes::Bytes".to_string(),
+                kind: BodyKind::Binary { content_type },
+            })
+        );
+    }
+}
+
+#[test]
+fn unknown_request_content_type_is_an_error_naming_the_route() {
+    for content in [
+        json!({ "text/csv": { "schema": { "type": "string" } } }),
+        json!({ "application/json": { "schema": { "type": "string" } }, "text/csv": {} }),
+        json!({}),
+    ] {
+        let operation = json!({
+            "operationId": "sendThing",
+            "requestBody": { "content": content },
+            "responses": { "204": { "description": "" } }
+        });
+        let error = extract_endpoints(&spec_with_operation("post", &operation))
+            .expect_err("an unknown content type must be an error")
+            .to_string();
+        assert!(error.contains("post /things"), "{content}: {error}");
+    }
+}
+
+#[test]
+fn html_responses_are_raw_like_binary_ones() {
+    let endpoints = extract_endpoints(&real_spec()).unwrap();
+    let preview = endpoints
+        .iter()
+        .find(|endpoint| endpoint.operation_id == "previewNotificationTemplateAdmin")
+        .expect("the template preview");
+    assert_eq!(
+        (preview.response_type.as_deref(), preview.is_raw_response),
+        (Some("crate::ByteStream"), true)
+    );
+}
+
+#[test]
+fn unknown_or_missing_tag_is_an_error_naming_the_route() {
+    for tags in [json!(["Gadgets"]), json!([])] {
+        let operation = json!({
+            "operationId": "doThing", "tags": tags, "responses": { "204": { "description": "" } }
+        });
+        let endpoints = extract_endpoints(&spec_with_operation("get", &operation)).unwrap();
+        let error = split_endpoints(endpoints)
+            .expect_err("a tag without a module must be an error")
+            .to_string();
+        assert!(error.contains("get /things"), "{tags}: {error}");
+    }
 }
 
 #[test]

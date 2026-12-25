@@ -32,6 +32,7 @@ pub static ALL_TYPED_IDS: &[(&str, &str)] = &[
         "PartnerId",
         "A strongly typed identifier for an Immich partner sharing relationship.",
     ),
+    ("PasskeyId", "A strongly typed identifier for an Immich passkey."),
     ("PersonId", "A strongly typed identifier for an Immich person."),
     ("PluginId", "A strongly typed identifier for an Immich plugin."),
     (
@@ -41,6 +42,10 @@ pub static ALL_TYPED_IDS: &[(&str, &str)] = &[
     ("SharedLinkId", "A strongly typed identifier for an Immich shared link."),
     ("StackId", "A strongly typed identifier for an Immich asset stack."),
     ("TagId", "A strongly typed identifier for an Immich tag."),
+    (
+        "UploadId",
+        "A strongly typed identifier for an Immich resumable upload.",
+    ),
     ("UserId", "A strongly typed identifier for an Immich user."),
     (
         "WorkflowId",
@@ -74,7 +79,7 @@ pub fn resolve_struct_field_id(struct_name: &str, field_snake: &str) -> Option<&
             "id",
         ) => Some("AssetId"),
         ("AssetFileResponseDTO", "id") => Some("AssetFileId"),
-        ("AlbumResponseDTO" | "SyncAlbumV1" | "SyncAlbumV2", "id") => Some("AlbumId"),
+        ("AlbumResponseDTO" | "SyncAlbumV1" | "SyncAlbumV2" | "SyncAlbumV3", "id") => Some("AlbumId"),
         (
             "UserResponseDTO"
             | "UserAdminResponseDTO"
@@ -100,6 +105,7 @@ pub fn resolve_struct_field_id(struct_name: &str, field_snake: &str) -> Option<&
         ("NotificationDTO", "id") | ("NotificationDeleteAllDTO" | "NotificationUpdateAllDTO", "ids") => {
             Some("NotificationId")
         }
+        ("PasskeyResponseDTO", "id") => Some("PasskeyId"),
         ("PluginResponseDTO", "id") => Some("PluginId"),
         _ => None,
     }
@@ -136,6 +142,8 @@ pub fn resolve_endpoint_param_id(operation_id: &str, module_path: &str, param_sn
         },
         "assets/files" => Some("AssetFileId"),
         "assets/stacks" => Some("StackId"),
+        "assets/uploads" => Some("UploadId"),
+        "authentication/passkeys" => Some("PasskeyId"),
         "clusters" => Some("ClusterGroupId"),
         "duplicates" => Some("DuplicateId"),
         "libraries" => Some("LibraryId"),

@@ -7,6 +7,118 @@
 pub use crate::id::UserId;
 pub use crate::notifications::{NotificationLevel, NotificationType};
 
+/// Email template name
+///
+/// See: <https://api.immich.app/models/EmailTemplate>
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub enum EmailTemplate {
+    Test,
+    Welcome,
+    ResetPassword,
+    AlbumInvite,
+    AlbumUpdate,
+    /// Unknown value returned by a newer version of the Immich server.
+    Unknown(String),
+}
+
+impl EmailTemplate {
+    /// Returns the wire string representation of this enum value.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Test => "test",
+            Self::Welcome => "welcome",
+            Self::ResetPassword => "reset-password",
+            Self::AlbumInvite => "album-invite",
+            Self::AlbumUpdate => "album-update",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+}
+
+impl ::std::fmt::Display for EmailTemplate {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for EmailTemplate {
+    fn from(value: &str) -> Self {
+        match value {
+            "test" => Self::Test,
+            "welcome" => Self::Welcome,
+            "reset-password" => Self::ResetPassword,
+            "album-invite" => Self::AlbumInvite,
+            "album-update" => Self::AlbumUpdate,
+            other => Self::Unknown(other.to_owned()),
+        }
+    }
+}
+
+impl From<String> for EmailTemplate {
+    fn from(value: String) -> Self {
+        match value.as_str() {
+            "test" => Self::Test,
+            "welcome" => Self::Welcome,
+            "reset-password" => Self::ResetPassword,
+            "album-invite" => Self::AlbumInvite,
+            "album-update" => Self::AlbumUpdate,
+            _ => Self::Unknown(value),
+        }
+    }
+}
+
+impl From<&String> for EmailTemplate {
+    fn from(value: &String) -> Self {
+        Self::from(value.as_str())
+    }
+}
+
+impl ::std::str::FromStr for EmailTemplate {
+    type Err = ::std::convert::Infallible;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self::from(value))
+    }
+}
+
+impl ::serde::Serialize for EmailTemplate {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: ::serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> ::serde::Deserialize<'de> for EmailTemplate {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        struct EnumVisitor;
+        impl ::serde::de::Visitor<'_> for EnumVisitor {
+            type Value = EmailTemplate;
+            fn expecting(&self, formatter: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                formatter.write_str("a string")
+            }
+            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(EmailTemplate::from(value))
+            }
+            fn visit_string<E>(self, value: String) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(EmailTemplate::from(value))
+            }
+        }
+        deserializer.deserialize_str(EnumVisitor)
+    }
+}
+
 /// `NotificationCreateDTO`
 ///
 /// | Field | Type | Required | Description |
@@ -14,7 +126,7 @@ pub use crate::notifications::{NotificationLevel, NotificationType};
 /// | `data` | `Map<String, Value>` |  | Additional notification data |
 /// | `description` | [`String`](::std::string::String) |  | Notification description |
 /// | `level` | [`NotificationLevel`] |  |  |
-/// | `read_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Date when notification was read (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `read_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Date when notification was read (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `title` | [`String`](::std::string::String) | ✓ | Notification title |
 /// | `type_` | [`NotificationType`] |  |  |
 /// | `user_id` | [`UserId`] | ✓ | User ID to send notification to (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
@@ -35,7 +147,7 @@ pub struct NotificationCreateDTO {
     pub description: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub level: Option<NotificationLevel>,
-    /// Date when notification was read (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Date when notification was read (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "readAt",
         default,

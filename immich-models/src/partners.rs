@@ -170,13 +170,13 @@ pub struct PartnerResponseDTO {
     )]
     pub in_timeline: Option<bool>,
     /// User name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// Profile change date (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Profile image path (required)
     #[serde(rename = "profileImagePath")]
-    pub profile_image_path: String,
+    pub profile_image_path: Option<String>,
 }
 
 impl PartnerResponseDTO {
@@ -187,18 +187,16 @@ impl PartnerResponseDTO {
         avatar_color: UserAvatarColor,
         email: impl Into<String>,
         id: impl Into<UserId>,
-        name: impl Into<String>,
         profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        profile_image_path: impl Into<String>,
     ) -> Self {
         Self {
             avatar_color,
             email: email.into(),
             id: id.into(),
             in_timeline: None,
-            name: name.into(),
+            name: None,
             profile_changed_at,
-            profile_image_path: profile_image_path.into(),
+            profile_image_path: None,
         }
     }
     /// Sets `avatar_color`.
@@ -234,7 +232,13 @@ impl PartnerResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `profile_changed_at`.
@@ -246,7 +250,13 @@ impl PartnerResponseDTO {
     /// Sets `profile_image_path`.
     #[must_use]
     pub fn profile_image_path(mut self, value: impl Into<String>) -> Self {
-        self.profile_image_path = value.into();
+        self.profile_image_path = Some(value.into());
+        self
+    }
+    /// Sets or clears `profile_image_path`.
+    #[must_use]
+    pub fn set_profile_image_path(mut self, value: Option<String>) -> Self {
+        self.profile_image_path = value;
         self
     }
 }

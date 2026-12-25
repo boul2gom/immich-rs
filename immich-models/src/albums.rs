@@ -39,6 +39,49 @@ impl AddUsersDTO {
     }
 }
 
+/// `AlbumContributionResponseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `asset_count` | `i64` | ✓ | Number of assets the user added to the album |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+///
+/// See: <https://api.immich.app/models/AlbumContributionResponseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct AlbumContributionResponseDTO {
+    /// Number of assets the user added to the album (required)
+    #[serde(rename = "assetCount")]
+    pub asset_count: i64,
+    /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
+    #[serde(rename = "userId")]
+    pub user_id: UserId,
+}
+
+impl AlbumContributionResponseDTO {
+    /// Creates a new [`AlbumContributionResponseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(asset_count: i64, user_id: impl Into<UserId>) -> Self {
+        Self {
+            asset_count,
+            user_id: user_id.into(),
+        }
+    }
+    /// Sets `asset_count`.
+    #[must_use]
+    pub fn asset_count(mut self, value: i64) -> Self {
+        self.asset_count = value;
+        self
+    }
+    /// Sets `user_id`.
+    #[must_use]
+    pub fn user_id(mut self, value: impl Into<UserId>) -> Self {
+        self.user_id = value.into();
+        self
+    }
+}
+
 /// `AlbumResponseDTO`
 ///
 /// | Field | Type | Required | Description |
@@ -47,13 +90,14 @@ impl AddUsersDTO {
 /// | `album_thumbnail_asset_id` | [`AssetId`] | ✓ | Thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `album_users` | [`Vec<AlbumUserResponseDTO>`](crate::albums::AlbumUserResponseDTO) | ✓ | First entry is always the album owner. Second entry is the auth user, if it differs from the owner. The rest are ordered alphabetically. |
 /// | `asset_count` | `i64` | ✓ | Number of assets |
-/// | `contributor_counts` | [`Vec<ContributorCountResponseDTO>`](crate::albums::ContributorCountResponseDTO) |  |  |
+/// | `contributor_counts` | [`Vec<ContributorCountResponseDTO>`](crate::albums::ContributorCountResponseDTO) |  | Only returned when retrieving a single album. Use the album contributions endpoint instead. |
 /// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date |
 /// | `description` | [`String`](::std::string::String) | ✓ | Album description |
 /// | `end_date` | [`DateTime<Utc>`](::chrono::DateTime) |  | UTC representation of (local) end date (latest asset) |
 /// | `has_shared_link` | `bool` | ✓ | Has shared link |
 /// | `id` | [`AlbumId`] | ✓ | Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_activity_enabled` | `bool` | ✓ | Activity feed enabled |
+/// | `is_pinned` | `bool` | ✓ | Is album pinned |
 /// | `last_modified_asset_timestamp` | [`DateTime<Utc>`](::chrono::DateTime) |  | Last modified asset timestamp |
 /// | `order` | [`AssetOrder`] |  |  |
 /// | `shared` | `bool` | ✓ | Is shared album |
@@ -76,6 +120,7 @@ pub struct AlbumResponseDTO {
     /// Number of assets (required)
     #[serde(rename = "assetCount")]
     pub asset_count: i64,
+    /// Only returned when retrieving a single album. Use the album contributions endpoint instead.
     #[serde(
         rename = "contributorCounts",
         default,
@@ -86,7 +131,7 @@ pub struct AlbumResponseDTO {
     #[serde(rename = "createdAt")]
     pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Album description (required)
-    pub description: String,
+    pub description: Option<String>,
     /// UTC representation of (local) end date (latest asset)
     #[serde(rename = "endDate", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub end_date: Option<::chrono::DateTime<::chrono::offset::Utc>>,
@@ -98,6 +143,9 @@ pub struct AlbumResponseDTO {
     /// Activity feed enabled (required)
     #[serde(rename = "isActivityEnabled")]
     pub is_activity_enabled: bool,
+    /// Is album pinned (required)
+    #[serde(rename = "isPinned")]
+    pub is_pinned: bool,
     /// Last modified asset timestamp
     #[serde(
         rename = "lastModifiedAssetTimestamp",
@@ -130,10 +178,10 @@ impl AlbumResponseDTO {
         album_users: impl IntoIterator<Item = AlbumUserResponseDTO>,
         asset_count: i64,
         created_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        description: impl Into<String>,
         has_shared_link: bool,
         id: impl Into<AlbumId>,
         is_activity_enabled: bool,
+        is_pinned: bool,
         shared: bool,
         updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     ) -> Self {
@@ -144,11 +192,12 @@ impl AlbumResponseDTO {
             asset_count,
             contributor_counts: Vec::new(),
             created_at,
-            description: description.into(),
+            description: None,
             end_date: None,
             has_shared_link,
             id: id.into(),
             is_activity_enabled,
+            is_pinned,
             last_modified_asset_timestamp: None,
             order: None,
             shared,
@@ -201,7 +250,13 @@ impl AlbumResponseDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = value.into();
+        self.description = Some(value.into());
+        self
+    }
+    /// Sets or clears `description`.
+    #[must_use]
+    pub fn set_description(mut self, value: Option<String>) -> Self {
+        self.description = value;
         self
     }
     /// Sets `end_date`.
@@ -232,6 +287,12 @@ impl AlbumResponseDTO {
     #[must_use]
     pub fn is_activity_enabled(mut self, value: bool) -> Self {
         self.is_activity_enabled = value;
+        self
+    }
+    /// Sets `is_pinned`.
+    #[must_use]
+    pub fn is_pinned(mut self, value: bool) -> Self {
+        self.is_pinned = value;
         self
     }
     /// Sets `last_modified_asset_timestamp`.
@@ -1207,6 +1268,7 @@ impl MapMarkerResponseDTO {
 /// | `album_thumbnail_asset_id` | [`AssetId`] |  | Album thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `description` | [`String`](::std::string::String) |  | Album description |
 /// | `is_activity_enabled` | `bool` |  | Enable activity feed |
+/// | `is_pinned` | `bool` |  | Is album pinned |
 /// | `order` | [`AssetOrder`] |  |  |
 ///
 /// See: <https://api.immich.app/models/UpdateAlbumDto>
@@ -1241,6 +1303,9 @@ pub struct UpdateAlbumDTO {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub is_activity_enabled: Option<bool>,
+    /// Is album pinned
+    #[serde(rename = "isPinned", default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub is_pinned: Option<bool>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub order: Option<AssetOrder>,
 }
@@ -1255,6 +1320,7 @@ impl UpdateAlbumDTO {
             album_thumbnail_asset_id: None,
             description: None,
             is_activity_enabled: None,
+            is_pinned: None,
             order: None,
         }
     }
@@ -1310,6 +1376,18 @@ impl UpdateAlbumDTO {
     #[must_use]
     pub fn set_is_activity_enabled(mut self, value: Option<bool>) -> Self {
         self.is_activity_enabled = value;
+        self
+    }
+    /// Sets `is_pinned`.
+    #[must_use]
+    pub fn is_pinned(mut self, value: bool) -> Self {
+        self.is_pinned = Some(value);
+        self
+    }
+    /// Sets or clears `is_pinned`.
+    #[must_use]
+    pub fn set_is_pinned(mut self, value: Option<bool>) -> Self {
+        self.is_pinned = value;
         self
     }
     /// Sets `order`.

@@ -5,10 +5,10 @@
 //! API endpoints for `notifications`.
 
 use immich_models::admin::notifications::{
-    NotificationCreateDTO, TemplateDTO, TemplateResponseDTO, TestEmailResponseDTO,
+    EmailTemplate, NotificationCreateDTO, TemplateDTO, TemplateResponseDTO, TestEmailResponseDTO,
 };
 use immich_models::notifications::NotificationDTO;
-use immich_models::system::config::AdminConfigSmtpDTO;
+use immich_models::system::config::{AdminConfigAppriseDTO, AdminConfigSmtpDTO};
 
 /// Fluent request builder for [`Notifications::create_notification`].
 #[derive(Debug, Clone)]
@@ -137,6 +137,129 @@ impl<'a> std::future::IntoFuture for GetNotificationTemplateAdminBuilder<'a> {
     }
 }
 
+/// Fluent request builder for [`Notifications::preview_notification_template_admin`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct PreviewNotificationTemplateAdminBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+    name: EmailTemplate,
+    body: TemplateDTO,
+}
+
+impl PreviewNotificationTemplateAdminBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<crate::ByteStream, crate::Error> {
+        tracing::trace!(
+            module = "admin/notifications",
+            method = "POST",
+            path = "/admin/notifications/templates/{name}/preview",
+            "HTTP request"
+        );
+        let __seg_3 = self.name.to_string();
+        let mut request = self.client.prepare_request_segments(
+            reqwest::Method::POST,
+            &[
+                crate::core::PathSegment::Static("admin"),
+                crate::core::PathSegment::Static("notifications"),
+                crate::core::PathSegment::Static("templates"),
+                crate::core::PathSegment::Param(__seg_3.as_str()),
+                crate::core::PathSegment::Static("preview"),
+            ],
+        )?;
+        request = self.request_config.apply(request)?;
+        request = request.json(&self.body);
+        let raw_response = self.client.execute_stream("admin/notifications", request).await?;
+        Ok(crate::ByteStream::new(raw_response))
+    }
+}
+
+impl<'a> std::future::IntoFuture for PreviewNotificationTemplateAdminBuilder<'a> {
+    type Output = Result<crate::ByteStream, crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+/// Fluent request builder for [`Notifications::send_test_apprise_admin`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct SendTestAppriseAdminBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+    body: AdminConfigAppriseDTO,
+}
+
+impl SendTestAppriseAdminBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<(), crate::Error> {
+        tracing::trace!(
+            module = "admin/notifications",
+            method = "POST",
+            path = "/admin/notifications/test-apprise",
+            "HTTP request"
+        );
+        let mut request = self
+            .client
+            .prepare_request(reqwest::Method::POST, "/admin/notifications/test-apprise")?;
+        request = self.request_config.apply(request)?;
+        request = request.json(&self.body);
+        self.client.execute_unit("admin/notifications", request).await?;
+        Ok(())
+    }
+}
+
+impl<'a> std::future::IntoFuture for SendTestAppriseAdminBuilder<'a> {
+    type Output = Result<(), crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
 /// Fluent request builder for [`Notifications::send_test_email_admin`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
@@ -256,6 +379,7 @@ impl<'a> Notifications<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    #[deprecated(since = "4.0.0", note = "Deprecated since Immich v4.0.0.")]
     pub fn get_notification_template_admin(
         &self,
         name: impl Into<String>,
@@ -265,6 +389,64 @@ impl<'a> Notifications<'a> {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
             name: name.into(),
+            body: body.into(),
+        }
+    }
+    /// Preview email template
+    ///
+    /// Render the provided email template as an HTML document.
+    ///
+    /// ### Parameters
+    ///
+    /// | Name | Type | Required | Description |
+    /// |------|------|:--------:|-------------|
+    /// | `name` | `EmailTemplate` | ✓ |  |
+    /// | `body` | `TemplateDTO` | ✓ | JSON request body |
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `200` |  |
+    ///
+    /// **Returns:** `crate::ByteStream`
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn preview_notification_template_admin(
+        &self,
+        name: EmailTemplate,
+        body: impl Into<TemplateDTO>,
+    ) -> PreviewNotificationTemplateAdminBuilder<'a> {
+        PreviewNotificationTemplateAdminBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
+            name,
+            body: body.into(),
+        }
+    }
+    /// Test Apprise connection
+    ///
+    /// Check that the Apprise API server can be reached with the provided login, without sending anything.
+    ///
+    /// ### Parameters
+    ///
+    /// | Name | Type | Required | Description |
+    /// |------|------|:--------:|-------------|
+    /// | `body` | `AdminConfigAppriseDTO` | ✓ | JSON request body |
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `204` |  |
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn send_test_apprise_admin(&self, body: impl Into<AdminConfigAppriseDTO>) -> SendTestAppriseAdminBuilder<'a> {
+        SendTestAppriseAdminBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
             body: body.into(),
         }
     }

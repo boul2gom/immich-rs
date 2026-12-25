@@ -606,13 +606,13 @@ impl UpdateWorkflowBuilder<'_> {
     pub async fn send(self) -> Result<WorkflowResponseDTO, crate::Error> {
         tracing::trace!(
             module = "workflows",
-            method = "PUT",
+            method = "PATCH",
             path = "/workflows/{id}",
             "HTTP request"
         );
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("workflows"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),

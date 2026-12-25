@@ -830,9 +830,10 @@ pub fn is_string_type(ty: &syn::Type) -> bool {
     matches!(ty, syn::Type::Path(tp) if tp.path.segments.len() == 1 && tp.path.segments[0].ident == "String")
 }
 
-fn is_json_map_type(ty: &syn::Type) -> bool {
+fn is_json_type(ty: &syn::Type) -> bool {
     matches!(ty, syn::Type::Path(tp) if tp.path.segments.len() == 2
-        && tp.path.segments[0].ident == "serde_json" && tp.path.segments[1].ident == "Map")
+        && tp.path.segments[0].ident == "serde_json"
+        && (tp.path.segments[1].ident == "Map" || tp.path.segments[1].ident == "Value"))
 }
 
 #[must_use]
@@ -1271,10 +1272,11 @@ pub fn transform_redact_debug<S: std::hash::BuildHasher>(
     file.items = new_items;
 }
 
-/// Expression printing a secret text or JSON object as `"[REDACTED]"` inside its `Some` layers, or `None` for any
-/// other type (`AuthStatusResponseDto.password` is a boolean).
+/// Expression printing a secret text, list of texts or JSON value as `"[REDACTED]"` inside its `Some` layers, or `None`
+/// for any other type (`AuthStatusResponseDto.password` is a boolean).
 fn redacted_value(ident: &syn::Ident, ty: &syn::Type) -> Option<proc_macro2::TokenStream> {
-    let is_redactable = |ty: &syn::Type| is_string_type(ty) || is_json_map_type(ty);
+    let is_redactable =
+        |ty: &syn::Type| is_string_type(ty) || is_json_type(ty) || extract_vec_inner(ty).is_some_and(is_string_type);
     if is_redactable(ty) {
         return Some(quote! { "[REDACTED]" });
     }

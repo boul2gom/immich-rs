@@ -7,7 +7,10 @@
 use immich_models::albums::{BulkIdResponseDTO, BulkIdsDTO};
 use immich_models::assets::TagResponseDTO;
 use immich_models::id::TagId;
-use immich_models::tags::{TagBulkAssetsDTO, TagBulkAssetsResponseDTO, TagCreateDTO, TagUpdateDTO, TagUpsertDTO};
+use immich_models::tags::{
+    TagBulkAssetsDTO, TagBulkAssetsResponseDTO, TagCreateDTO, TagUpdateDTO, TagUpsertDTO, TagsForAssetsDTO,
+    TagsForAssetsResponseDTO,
+};
 
 /// Fluent request builder for [`Tags::bulk_tag_assets`].
 #[derive(Debug, Clone)]
@@ -52,6 +55,61 @@ impl BulkTagAssetsBuilder<'_> {
 }
 
 impl<'a> std::future::IntoFuture for BulkTagAssetsBuilder<'a> {
+    type Output = Result<TagBulkAssetsResponseDTO, crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+/// Fluent request builder for [`Tags::bulk_untag_assets`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct BulkUntagAssetsBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+    body: TagBulkAssetsDTO,
+}
+
+impl BulkUntagAssetsBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<TagBulkAssetsResponseDTO, crate::Error> {
+        tracing::trace!(
+            module = "tags",
+            method = "DELETE",
+            path = "/tags/assets",
+            "HTTP request"
+        );
+        let mut request = self.client.prepare_request(reqwest::Method::DELETE, "/tags/assets")?;
+        request = self.request_config.apply(request)?;
+        request = request.json(&self.body);
+        let response = self.client.execute::<TagBulkAssetsResponseDTO>("tags", request).await?;
+        Ok(response)
+    }
+}
+
+impl<'a> std::future::IntoFuture for BulkUntagAssetsBuilder<'a> {
     type Output = Result<TagBulkAssetsResponseDTO, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
@@ -269,6 +327,66 @@ impl<'a> std::future::IntoFuture for GetTagByIdBuilder<'a> {
     }
 }
 
+/// Fluent request builder for [`Tags::query_tags_for_assets`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct QueryTagsForAssetsBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+    body: TagsForAssetsDTO,
+}
+
+impl QueryTagsForAssetsBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<Vec<TagsForAssetsResponseDTO>, crate::Error> {
+        tracing::trace!(
+            module = "tags",
+            method = "POST",
+            path = "/tags/assets/search",
+            "HTTP request"
+        );
+        let mut request = self
+            .client
+            .prepare_request(reqwest::Method::POST, "/tags/assets/search")?;
+        request = self.request_config.apply(request)?;
+        request = request.json(&self.body);
+        let response = self
+            .client
+            .execute::<Vec<TagsForAssetsResponseDTO>>("tags", request)
+            .await?;
+        Ok(response)
+    }
+}
+
+impl<'a> std::future::IntoFuture for QueryTagsForAssetsBuilder<'a> {
+    type Output = Result<Vec<TagsForAssetsResponseDTO>, crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
 /// Fluent request builder for [`Tags::tag_assets`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
@@ -431,10 +549,10 @@ impl UpdateTagBuilder<'_> {
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<TagResponseDTO, crate::Error> {
-        tracing::trace!(module = "tags", method = "PUT", path = "/tags/{id}", "HTTP request");
+        tracing::trace!(module = "tags", method = "PATCH", path = "/tags/{id}", "HTTP request");
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("tags"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),
@@ -543,6 +661,33 @@ impl<'a> Tags<'a> {
             body: body.into(),
         }
     }
+    /// Untag assets
+    ///
+    /// Remove multiple tags from multiple assets in a single request.
+    ///
+    /// ### Parameters
+    ///
+    /// | Name | Type | Required | Description |
+    /// |------|------|:--------:|-------------|
+    /// | `body` | `TagBulkAssetsDTO` | ✓ | JSON request body |
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `200` |  |
+    ///
+    /// **Returns:** `TagBulkAssetsResponseDTO`
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn bulk_untag_assets(&self, body: impl Into<TagBulkAssetsDTO>) -> BulkUntagAssetsBuilder<'a> {
+        BulkUntagAssetsBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
+            body: body.into(),
+        }
+    }
     /// Create a tag
     ///
     /// Create a new tag by providing a name and optional color.
@@ -640,6 +785,33 @@ impl<'a> Tags<'a> {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
             id: id.into(),
+        }
+    }
+    /// Retrieve tags for assets
+    ///
+    /// Retrieve all tags associated with the specified assets.
+    ///
+    /// ### Parameters
+    ///
+    /// | Name | Type | Required | Description |
+    /// |------|------|:--------:|-------------|
+    /// | `body` | `TagsForAssetsDTO` | ✓ | JSON request body |
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `200` |  |
+    ///
+    /// **Returns:** `Vec<TagsForAssetsResponseDTO>`
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn query_tags_for_assets(&self, body: impl Into<TagsForAssetsDTO>) -> QueryTagsForAssetsBuilder<'a> {
+        QueryTagsForAssetsBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
+            body: body.into(),
         }
     }
     /// Tag assets

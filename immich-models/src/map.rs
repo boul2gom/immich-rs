@@ -4,7 +4,7 @@
 
 //! `OpenAPI` data models for `map`.
 
-pub use crate::common::{PasskeyAuthenticationOptionsDTO, PasskeyRegistrationOptionsDTO};
+pub use crate::authentication::passkeys::{PasskeyAuthenticationOptionsDTO, PasskeyRegistrationOptionsDTO};
 pub use crate::sync::{SyncAckV1, SyncCompleteV1, SyncResetV1};
 
 /// `MapReverseGeocodeResponseDTO`

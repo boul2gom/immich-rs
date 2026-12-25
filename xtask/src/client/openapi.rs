@@ -25,7 +25,28 @@ pub enum BodyKind {
     Json,
     FormUrlEncoded,
     Multipart,
+    /// Raw bytes, sent with this content type.
+    Binary {
+        content_type: &'static str,
+    },
 }
+
+/// Content types a request body can have, by order of preference.
+const BODY_KINDS: [(&str, BodyKind); 6] = [
+    ("application/json", BodyKind::Json),
+    ("application/x-www-form-urlencoded", BodyKind::FormUrlEncoded),
+    ("multipart/form-data", BodyKind::Multipart),
+    binary_body("application/octet-stream"),
+    binary_body("application/partial-upload"),
+    binary_body("application/xml"),
+];
+
+const fn binary_body(content_type: &'static str) -> (&'static str, BodyKind) {
+    (content_type, BodyKind::Binary { content_type })
+}
+
+/// Methods a path can declare, all available as constants of `reqwest::Method`.
+const HTTP_METHODS: [&str; 7] = ["get", "post", "put", "patch", "delete", "options", "head"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BodyDef {
@@ -120,6 +141,9 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
             if method == "parameters" {
                 continue;
             }
+            if !HTTP_METHODS.contains(&method.as_str()) {
+                bail!("{path}: HTTP method `{method}` is not supported");
+            }
 
             let operation_id = op["operationId"]
                 .as_str()
@@ -152,34 +176,28 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
 
             // Body
             let mut body = None;
-            if let Some(request_body) = op.get("requestBody")
-                && let Some(content) = request_body.get("content").and_then(|c| c.as_object())
-            {
+            if let Some(request_body) = op.get("requestBody") {
+                let content = request_body["content"]
+                    .as_object()
+                    .with_context(|| format!("{method} {path}: the request body has no content"))?;
                 if content.values().any(|media| is_nullable(&media["schema"])) {
                     bail!("{method} {path}: a nullable request body is not supported");
                 }
-                if let Some(json) = content.get("application/json") {
-                    let schema = &json["schema"];
-                    let (rust_type, _) = resolve_rust_type(schema);
-                    body = Some(BodyDef {
-                        rust_type,
-                        kind: BodyKind::Json,
-                    });
-                } else if let Some(form_url) = content.get("application/x-www-form-urlencoded") {
-                    let schema = &form_url["schema"];
-                    let (rust_type, _) = resolve_rust_type(schema);
-                    body = Some(BodyDef {
-                        rust_type,
-                        kind: BodyKind::FormUrlEncoded,
-                    });
-                } else if let Some(multipart) = content.get("multipart/form-data") {
-                    let schema = &multipart["schema"];
-                    let (rust_type, _) = resolve_rust_type(schema);
-                    body = Some(BodyDef {
-                        rust_type,
-                        kind: BodyKind::Multipart,
-                    });
+                let is_known = |name: &String| BODY_KINDS.iter().any(|(known, _)| known == name);
+                if let Some(unknown) = content.keys().find(|name| !is_known(name)) {
+                    bail!("{method} {path}: request content type `{unknown}` is not supported");
                 }
+                let (content_type, kind) = BODY_KINDS
+                    .into_iter()
+                    .find(|(name, _)| content.contains_key(*name))
+                    .with_context(|| format!("{method} {path}: the request body has no content type"))?;
+                let rust_type = match kind {
+                    BodyKind::Json | BodyKind::FormUrlEncoded | BodyKind::Multipart => {
+                        resolve_rust_type(&content[content_type]["schema"]).0
+                    }
+                    BodyKind::Binary { .. } => "bytes::Bytes".to_string(),
+                };
+                body = Some(BodyDef { rust_type, kind });
             }
 
             // Responses docs

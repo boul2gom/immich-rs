@@ -1443,10 +1443,12 @@ mod tests {
             .respond_with(ResponseTemplate::new(200).set_body_json(json!([outcome])))
             .mount(&server)
             .await;
-        Mock::given(method("PUT"))
-            .respond_with(ResponseTemplate::new(204))
-            .mount(&server)
-            .await;
+        for update in ["PUT", "PATCH"] {
+            Mock::given(method(update))
+                .respond_with(ResponseTemplate::new(204))
+                .mount(&server)
+                .await;
+        }
         let client = ImmichClient::new(server.uri(), "key").unwrap();
 
         let result = apply_group_resolution(&client, group, summary).await;

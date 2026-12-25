@@ -19,15 +19,21 @@ pub use crate::id::SessionId;
 #[non_exhaustive]
 pub struct SessionCreateDTO {
     /// Device OS
-    #[serde(rename = "deviceOS", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub device_os: Option<String>,
+    #[serde(
+        rename = "deviceOS",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub device_os: Option<Option<String>>,
     /// Device type
     #[serde(
         rename = "deviceType",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub device_type: Option<String>,
+    pub device_type: Option<Option<String>>,
     /// Session duration in seconds
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub duration: Option<::std::num::NonZeroU64>,
@@ -47,25 +53,37 @@ impl SessionCreateDTO {
     /// Sets `device_os`.
     #[must_use]
     pub fn device_os(mut self, value: impl Into<String>) -> Self {
-        self.device_os = Some(value.into());
+        self.device_os = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `device_os`.
+    /// Sets `device_os`, or leaves it out of the request when `None`. Use [`device_os_null`](Self::device_os_null) to send `null`.
     #[must_use]
     pub fn set_device_os(mut self, value: Option<String>) -> Self {
-        self.device_os = value;
+        self.device_os = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `device_os`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn device_os_null(mut self) -> Self {
+        self.device_os = Some(None);
         self
     }
     /// Sets `device_type`.
     #[must_use]
     pub fn device_type(mut self, value: impl Into<String>) -> Self {
-        self.device_type = Some(value.into());
+        self.device_type = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `device_type`.
+    /// Sets `device_type`, or leaves it out of the request when `None`. Use [`device_type_null`](Self::device_type_null) to send `null`.
     #[must_use]
     pub fn set_device_type(mut self, value: Option<String>) -> Self {
-        self.device_type = value;
+        self.device_type = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `device_type`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn device_type_null(mut self) -> Self {
+        self.device_type = Some(None);
         self
     }
     /// Sets `duration`.
@@ -111,10 +129,10 @@ pub struct SessionCreateResponseDTO {
     pub current: bool,
     /// Device OS (required)
     #[serde(rename = "deviceOS")]
-    pub device_os: String,
+    pub device_os: Option<String>,
     /// Device type (required)
     #[serde(rename = "deviceType")]
-    pub device_type: String,
+    pub device_type: Option<String>,
     /// Expiration date
     #[serde(
         rename = "expiresAt",
@@ -158,8 +176,6 @@ impl SessionCreateResponseDTO {
     pub fn new(
         created_at: impl Into<String>,
         current: bool,
-        device_os: impl Into<String>,
-        device_type: impl Into<String>,
         id: impl Into<SessionId>,
         is_pending_sync_reset: bool,
         token: impl Into<String>,
@@ -169,8 +185,8 @@ impl SessionCreateResponseDTO {
             app_version: None,
             created_at: created_at.into(),
             current,
-            device_os: device_os.into(),
-            device_type: device_type.into(),
+            device_os: None,
+            device_type: None,
             expires_at: None,
             id: id.into(),
             is_pending_sync_reset,
@@ -205,13 +221,25 @@ impl SessionCreateResponseDTO {
     /// Sets `device_os`.
     #[must_use]
     pub fn device_os(mut self, value: impl Into<String>) -> Self {
-        self.device_os = value.into();
+        self.device_os = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_os`.
+    #[must_use]
+    pub fn set_device_os(mut self, value: Option<String>) -> Self {
+        self.device_os = value;
         self
     }
     /// Sets `device_type`.
     #[must_use]
     pub fn device_type(mut self, value: impl Into<String>) -> Self {
-        self.device_type = value.into();
+        self.device_type = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_type`.
+    #[must_use]
+    pub fn set_device_type(mut self, value: Option<String>) -> Self {
+        self.device_type = value;
         self
     }
     /// Sets `expires_at`.
@@ -280,10 +308,10 @@ pub struct SessionResponseDTO {
     pub current: bool,
     /// Device OS (required)
     #[serde(rename = "deviceOS")]
-    pub device_os: String,
+    pub device_os: Option<String>,
     /// Device type (required)
     #[serde(rename = "deviceType")]
-    pub device_type: String,
+    pub device_type: Option<String>,
     /// Expiration date
     #[serde(
         rename = "expiresAt",
@@ -308,8 +336,6 @@ impl SessionResponseDTO {
     pub fn new(
         created_at: impl Into<String>,
         current: bool,
-        device_os: impl Into<String>,
-        device_type: impl Into<String>,
         id: impl Into<SessionId>,
         is_pending_sync_reset: bool,
         updated_at: impl Into<String>,
@@ -318,8 +344,8 @@ impl SessionResponseDTO {
             app_version: None,
             created_at: created_at.into(),
             current,
-            device_os: device_os.into(),
-            device_type: device_type.into(),
+            device_os: None,
+            device_type: None,
             expires_at: None,
             id: id.into(),
             is_pending_sync_reset,
@@ -353,13 +379,25 @@ impl SessionResponseDTO {
     /// Sets `device_os`.
     #[must_use]
     pub fn device_os(mut self, value: impl Into<String>) -> Self {
-        self.device_os = value.into();
+        self.device_os = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_os`.
+    #[must_use]
+    pub fn set_device_os(mut self, value: Option<String>) -> Self {
+        self.device_os = value;
         self
     }
     /// Sets `device_type`.
     #[must_use]
     pub fn device_type(mut self, value: impl Into<String>) -> Self {
-        self.device_type = value.into();
+        self.device_type = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_type`.
+    #[must_use]
+    pub fn set_device_type(mut self, value: Option<String>) -> Self {
+        self.device_type = value;
         self
     }
     /// Sets `expires_at`.

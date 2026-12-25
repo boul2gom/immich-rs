@@ -8,6 +8,7 @@ pub mod downloads;
 pub mod faces;
 pub mod files;
 pub mod stacks;
+pub mod uploads;
 
 use immich_models::assets::{
     AssetBulkDeleteDTO, AssetBulkUpdateDTO, AssetBulkUploadCheckDTO, AssetBulkUploadCheckResponseDTO, AssetCopyDTO,
@@ -1701,10 +1702,15 @@ impl UpdateAssetBuilder<'_> {
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<AssetResponseDTO, crate::Error> {
-        tracing::trace!(module = "assets", method = "PUT", path = "/assets/{id}", "HTTP request");
+        tracing::trace!(
+            module = "assets",
+            method = "PATCH",
+            path = "/assets/{id}",
+            "HTTP request"
+        );
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("assets"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),
@@ -1825,8 +1831,8 @@ impl UpdateAssetsBuilder<'_> {
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<(), crate::Error> {
-        tracing::trace!(module = "assets", method = "PUT", path = "/assets", "HTTP request");
-        let mut request = self.client.prepare_request(reqwest::Method::PUT, "/assets")?;
+        tracing::trace!(module = "assets", method = "PATCH", path = "/assets", "HTTP request");
+        let mut request = self.client.prepare_request(reqwest::Method::PATCH, "/assets")?;
         request = self.request_config.apply(request)?;
         request = request.json(&self.body);
         self.client.execute_unit("assets", request).await?;
@@ -2178,6 +2184,11 @@ impl<'a> Assets<'a> {
     #[must_use]
     pub const fn stacks(&self) -> stacks::Stacks<'a> {
         stacks::Stacks::new(self.client)
+    }
+    /// Returns a sub-client handle for [`uploads::Uploads`] endpoints.
+    #[must_use]
+    pub const fn uploads(&self) -> uploads::Uploads<'a> {
+        uploads::Uploads::new(self.client)
     }
     /// Check bulk upload
     ///

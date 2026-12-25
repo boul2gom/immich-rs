@@ -941,6 +941,9 @@ pub struct ServerFeatureLevel(pub i64);
 impl ServerFeatureLevel {
     pub const FEATURE_LEVEL: Self = Self(1);
     pub const PASSKEYS: Self = Self(2);
+    pub const SYNC_PENDING_RESET: Self = Self(3);
+    pub const ALBUM_PINNING: Self = Self(4);
+    pub const RESUMABLE_UPLOADS: Self = Self(5);
 }
 
 impl ::std::ops::Deref for ServerFeatureLevel {
@@ -979,7 +982,6 @@ impl ::std::str::FromStr for ServerFeatureLevel {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `backups` | `bool` | ✓ | Whether the backups feature is enabled |
 /// | `config_file` | `bool` | ✓ | Whether config file is available |
 /// | `duplicate_detection` | `bool` | ✓ | Whether duplicate detection is enabled |
 /// | `email` | `bool` | ✓ | Whether email notifications are enabled |
@@ -1001,8 +1003,6 @@ impl ::std::str::FromStr for ServerFeatureLevel {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerFeaturesDTO {
-    /// Whether the backups feature is enabled (required)
-    pub backups: bool,
     /// Whether config file is available (required)
     #[serde(rename = "configFile")]
     pub config_file: bool,
@@ -1051,7 +1051,6 @@ impl ServerFeaturesDTO {
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(
-        backups: bool,
         config_file: bool,
         duplicate_detection: bool,
         email: bool,
@@ -1070,7 +1069,6 @@ impl ServerFeaturesDTO {
         trash: bool,
     ) -> Self {
         Self {
-            backups,
             config_file,
             duplicate_detection,
             email,
@@ -1088,12 +1086,6 @@ impl ServerFeaturesDTO {
             smart_search,
             trash,
         }
-    }
-    /// Sets `backups`.
-    #[must_use]
-    pub fn backups(mut self, value: bool) -> Self {
-        self.backups = value;
-        self
     }
     /// Sets `config_file`.
     #[must_use]
@@ -1478,7 +1470,7 @@ impl ServerStorageResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | Version history entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `version` | [`String`](::std::string::String) | ✓ | Version string |
 ///
@@ -1486,7 +1478,7 @@ impl ServerStorageResponseDTO {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerVersionHistoryResponseDTO {
-    /// When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "createdAt")]
     pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Version history entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)

@@ -457,8 +457,8 @@ async fn page_based_paginator_streams_until_has_next_page_is_false() -> Result<(
     }
 
     assert_eq!(collected.len(), 2);
-    assert_eq!(collected[0].name, "Alice");
-    assert_eq!(collected[1].name, "Bob");
+    assert_eq!(collected[0].name.as_deref(), Some("Alice"));
+    assert_eq!(collected[1].name.as_deref(), Some("Bob"));
     Ok(())
 }
 
@@ -521,7 +521,7 @@ async fn page_based_paginator_items_stream_flattens_items_directly() -> Result<(
         names.push(person?.name);
     }
 
-    assert_eq!(names, vec!["Alice", "Bob"]);
+    assert_eq!(names, [Some("Alice".to_string()), Some("Bob".to_string())]);
     Ok(())
 }
 

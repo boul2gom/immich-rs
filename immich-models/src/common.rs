@@ -110,342 +110,6 @@ impl<'de> ::serde::Deserialize<'de> for CqMode {
     }
 }
 
-/// `PasskeyAuthenticationFinishDTO`
-///
-/// | Field | Type | Required | Description |
-/// |-------|------|:--------:|-------------|
-/// | `response` | [`PasskeyAuthenticationFinishResponse`] | ✓ | Response returned by @simplewebauthn/browser's `startAuthentication()` |
-///
-/// See: <https://api.immich.app/models/PasskeyAuthenticationFinishDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
-#[non_exhaustive]
-pub struct PasskeyAuthenticationFinishDTO {
-    /// Response returned by @simplewebauthn/browser's `startAuthentication()` (required)
-    pub response: PasskeyAuthenticationFinishResponse,
-}
-
-impl PasskeyAuthenticationFinishDTO {
-    /// Creates a new [`PasskeyAuthenticationFinishDTO`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(response: PasskeyAuthenticationFinishResponse) -> Self {
-        Self { response }
-    }
-    /// Sets `response`.
-    #[must_use]
-    pub fn response(mut self, value: PasskeyAuthenticationFinishResponse) -> Self {
-        self.response = value;
-        self
-    }
-}
-
-/// Response returned by @simplewebauthn/browser's `startAuthentication()`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
-#[non_exhaustive]
-pub struct PasskeyAuthenticationFinishResponse {
-    /// Credential ID
-    pub id: String,
-    pub response: PasskeyAuthenticationFinishResponseResponse,
-    #[serde(flatten)]
-    pub extra: ::serde_json::Map<String, ::serde_json::Value>,
-}
-
-impl PasskeyAuthenticationFinishResponse {
-    /// Creates a new [`PasskeyAuthenticationFinishResponse`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(
-        id: impl Into<String>,
-        response: PasskeyAuthenticationFinishResponseResponse,
-        extra: ::serde_json::Map<String, ::serde_json::Value>,
-    ) -> Self {
-        Self {
-            id: id.into(),
-            response,
-            extra,
-        }
-    }
-    /// Sets `id`.
-    #[must_use]
-    pub fn id(mut self, value: impl Into<String>) -> Self {
-        self.id = value.into();
-        self
-    }
-    /// Sets `response`.
-    #[must_use]
-    pub fn response(mut self, value: PasskeyAuthenticationFinishResponseResponse) -> Self {
-        self.response = value;
-        self
-    }
-    /// Sets `extra`.
-    #[must_use]
-    pub fn extra(mut self, value: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        self.extra = value;
-        self
-    }
-}
-
-/// `PasskeyAuthenticationFinishDtoResponseResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
-#[non_exhaustive]
-pub struct PasskeyAuthenticationFinishResponseResponse {
-    /// User handle
-    #[serde(
-        rename = "userHandle",
-        default,
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub user_handle: Option<String>,
-    #[serde(flatten)]
-    pub extra: ::serde_json::Map<String, ::serde_json::Value>,
-}
-
-impl PasskeyAuthenticationFinishResponseResponse {
-    /// Creates a new [`PasskeyAuthenticationFinishResponseResponse`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(extra: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        Self {
-            user_handle: None,
-            extra,
-        }
-    }
-    /// Sets `user_handle`.
-    #[must_use]
-    pub fn user_handle(mut self, value: impl Into<String>) -> Self {
-        self.user_handle = Some(value.into());
-        self
-    }
-    /// Sets or clears `user_handle`.
-    #[must_use]
-    pub fn set_user_handle(mut self, value: Option<String>) -> Self {
-        self.user_handle = value;
-        self
-    }
-    /// Sets `extra`.
-    #[must_use]
-    pub fn extra(mut self, value: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        self.extra = value;
-        self
-    }
-}
-
-/// Response returned by @simplewebauthn/server's `generateAuthenticationOptions`
-///
-/// See: <https://api.immich.app/models/PasskeyAuthenticationOptionsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, PartialEq)]
-#[serde(transparent)]
-pub struct PasskeyAuthenticationOptionsDTO(pub ::serde_json::Map<String, ::serde_json::Value>);
-
-impl ::std::ops::Deref for PasskeyAuthenticationOptionsDTO {
-    type Target = ::serde_json::Map<String, ::serde_json::Value>;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-
-impl From<::serde_json::Map<String, ::serde_json::Value>> for PasskeyAuthenticationOptionsDTO {
-    fn from(value: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        Self(value)
-    }
-}
-
-/// `PasskeyRegistrationFinishDTO`
-///
-/// | Field | Type | Required | Description |
-/// |-------|------|:--------:|-------------|
-/// | `name` | [`String`](::std::string::String) |  | Passkey name |
-/// | `response` | `Value` | ✓ | Response returned by @simplewebauthn/browser's `startAuthentication()` |
-///
-/// See: <https://api.immich.app/models/PasskeyRegistrationFinishDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, PartialEq)]
-#[non_exhaustive]
-pub struct PasskeyRegistrationFinishDTO {
-    /// Passkey name
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
-    /// Response returned by @simplewebauthn/browser's `startAuthentication()` (required)
-    pub response: ::serde_json::Value,
-}
-
-impl PasskeyRegistrationFinishDTO {
-    /// Creates a new [`PasskeyRegistrationFinishDTO`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(response: ::serde_json::Value) -> Self {
-        Self { name: None, response }
-    }
-    /// Sets `name`.
-    #[must_use]
-    pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
-        self
-    }
-    /// Sets or clears `name`.
-    #[must_use]
-    pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
-        self
-    }
-    /// Sets `response`.
-    #[must_use]
-    pub fn response(mut self, value: ::serde_json::Value) -> Self {
-        self.response = value;
-        self
-    }
-}
-
-/// Response returned by @simplewebauthn/server's `generateRegistrationOptions`
-///
-/// See: <https://api.immich.app/models/PasskeyRegistrationOptionsDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, PartialEq)]
-#[serde(transparent)]
-pub struct PasskeyRegistrationOptionsDTO(pub ::serde_json::Map<String, ::serde_json::Value>);
-
-impl ::std::ops::Deref for PasskeyRegistrationOptionsDTO {
-    type Target = ::serde_json::Map<String, ::serde_json::Value>;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-
-impl From<::serde_json::Map<String, ::serde_json::Value>> for PasskeyRegistrationOptionsDTO {
-    fn from(value: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        Self(value)
-    }
-}
-
-/// `PasskeyResponseDTO`
-///
-/// | Field | Type | Required | Description |
-/// |-------|------|:--------:|-------------|
-/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | Passkey ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `name` | [`String`](::std::string::String) | ✓ | Passkey name |
-/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `used_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last used date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-///
-/// See: <https://api.immich.app/models/PasskeyResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[non_exhaustive]
-pub struct PasskeyResponseDTO {
-    /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
-    #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
-    /// Passkey ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
-    pub id: ::uuid::Uuid,
-    /// Passkey name (required)
-    pub name: Option<String>,
-    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
-    #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
-    /// Last used date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
-    #[serde(rename = "usedAt")]
-    pub used_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-}
-
-impl PasskeyResponseDTO {
-    /// Creates a new [`PasskeyResponseDTO`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(
-        created_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        id: ::uuid::Uuid,
-        updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
-    ) -> Self {
-        Self {
-            created_at,
-            id,
-            name: None,
-            updated_at,
-            used_at: None,
-        }
-    }
-    /// Sets `created_at`.
-    #[must_use]
-    pub fn created_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.created_at = value;
-        self
-    }
-    /// Sets `id`.
-    #[must_use]
-    pub fn id(mut self, value: ::uuid::Uuid) -> Self {
-        self.id = value;
-        self
-    }
-    /// Sets `name`.
-    #[must_use]
-    pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
-        self
-    }
-    /// Sets or clears `name`.
-    #[must_use]
-    pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
-        self
-    }
-    /// Sets `updated_at`.
-    #[must_use]
-    pub fn updated_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.updated_at = value;
-        self
-    }
-    /// Sets `used_at`.
-    #[must_use]
-    pub fn used_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.used_at = Some(value);
-        self
-    }
-    /// Sets or clears `used_at`.
-    #[must_use]
-    pub fn set_used_at(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.used_at = value;
-        self
-    }
-}
-
-/// `PasskeyUpdateDTO`
-///
-/// | Field | Type | Required | Description |
-/// |-------|------|:--------:|-------------|
-/// | `name` | [`String`](::std::string::String) | ✓ | Passkey name |
-///
-/// See: <https://api.immich.app/models/PasskeyUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[non_exhaustive]
-pub struct PasskeyUpdateDTO {
-    /// Passkey name (required)
-    pub name: Option<String>,
-}
-
-impl PasskeyUpdateDTO {
-    /// Creates a new [`PasskeyUpdateDTO`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new() -> Self {
-        Self { name: None }
-    }
-    /// Sets `name`.
-    #[must_use]
-    pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
-        self
-    }
-    /// Sets or clears `name`.
-    #[must_use]
-    pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
-        self
-    }
-}
-
-impl Default for PasskeyUpdateDTO {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 impl From<PersonUsersDeleteDTO> for Vec<PersonUsersDeleteItem> {
     fn from(value: PersonUsersDeleteDTO) -> Self {
         value.0
@@ -565,6 +229,438 @@ impl<'de> ::serde::Deserialize<'de> for TranscodeHwAccel {
             }
         }
         deserializer.deserialize_str(EnumVisitor)
+    }
+}
+
+/// `ValidationErrorResponseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `errors` | [`Vec<ValidationIssueDTO>`](crate::common::ValidationIssueDTO) | ✓ | Validation issues |
+/// | `message` | [`String`](::std::string::String) | ✓ | Error message |
+///
+/// See: <https://api.immich.app/models/ValidationErrorResponseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct ValidationErrorResponseDTO {
+    /// Validation issues (required)
+    pub errors: Vec<ValidationIssueDTO>,
+    /// Error message (required)
+    pub message: String,
+}
+
+impl ValidationErrorResponseDTO {
+    /// Creates a new [`ValidationErrorResponseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(errors: impl IntoIterator<Item = ValidationIssueDTO>, message: impl Into<String>) -> Self {
+        Self {
+            errors: errors.into_iter().collect(),
+            message: message.into(),
+        }
+    }
+    /// Sets `errors`.
+    #[must_use]
+    pub fn errors(mut self, value: impl IntoIterator<Item = ValidationIssueDTO>) -> Self {
+        self.errors = value.into_iter().collect();
+        self
+    }
+    /// Sets `message`.
+    #[must_use]
+    pub fn message(mut self, value: impl Into<String>) -> Self {
+        self.message = value.into();
+        self
+    }
+}
+
+/// Format that failed, for `invalid_format`
+///
+/// See: <https://api.immich.app/models/ValidationFormat>
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub enum ValidationFormat {
+    Email,
+    Url,
+    Uuid,
+    Date,
+    Datetime,
+    Regex,
+    /// Unknown value returned by a newer version of the Immich server.
+    Unknown(String),
+}
+
+impl ValidationFormat {
+    /// Returns the wire string representation of this enum value.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Email => "email",
+            Self::Url => "url",
+            Self::Uuid => "uuid",
+            Self::Date => "date",
+            Self::Datetime => "datetime",
+            Self::Regex => "regex",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+}
+
+impl ::std::fmt::Display for ValidationFormat {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for ValidationFormat {
+    fn from(value: &str) -> Self {
+        match value {
+            "email" => Self::Email,
+            "url" => Self::Url,
+            "uuid" => Self::Uuid,
+            "date" => Self::Date,
+            "datetime" => Self::Datetime,
+            "regex" => Self::Regex,
+            other => Self::Unknown(other.to_owned()),
+        }
+    }
+}
+
+impl From<String> for ValidationFormat {
+    fn from(value: String) -> Self {
+        match value.as_str() {
+            "email" => Self::Email,
+            "url" => Self::Url,
+            "uuid" => Self::Uuid,
+            "date" => Self::Date,
+            "datetime" => Self::Datetime,
+            "regex" => Self::Regex,
+            _ => Self::Unknown(value),
+        }
+    }
+}
+
+impl From<&String> for ValidationFormat {
+    fn from(value: &String) -> Self {
+        Self::from(value.as_str())
+    }
+}
+
+impl ::std::str::FromStr for ValidationFormat {
+    type Err = ::std::convert::Infallible;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self::from(value))
+    }
+}
+
+impl ::serde::Serialize for ValidationFormat {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: ::serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> ::serde::Deserialize<'de> for ValidationFormat {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        struct EnumVisitor;
+        impl ::serde::de::Visitor<'_> for EnumVisitor {
+            type Value = ValidationFormat;
+            fn expecting(&self, formatter: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                formatter.write_str("a string")
+            }
+            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ValidationFormat::from(value))
+            }
+            fn visit_string<E>(self, value: String) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ValidationFormat::from(value))
+            }
+        }
+        deserializer.deserialize_str(EnumVisitor)
+    }
+}
+
+/// Zod issue code
+///
+/// See: <https://api.immich.app/models/ValidationIssueCode>
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub enum ValidationIssueCode {
+    InvalidType,
+    InvalidValue,
+    InvalidUnion,
+    InvalidElement,
+    InvalidKey,
+    InvalidFormat,
+    TooSmall,
+    TooBig,
+    NotMultipleOf,
+    UnrecognizedKeys,
+    Custom,
+    /// Unknown value returned by a newer version of the Immich server.
+    Unknown(String),
+}
+
+impl ValidationIssueCode {
+    /// Returns the wire string representation of this enum value.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::InvalidType => "invalid_type",
+            Self::InvalidValue => "invalid_value",
+            Self::InvalidUnion => "invalid_union",
+            Self::InvalidElement => "invalid_element",
+            Self::InvalidKey => "invalid_key",
+            Self::InvalidFormat => "invalid_format",
+            Self::TooSmall => "too_small",
+            Self::TooBig => "too_big",
+            Self::NotMultipleOf => "not_multiple_of",
+            Self::UnrecognizedKeys => "unrecognized_keys",
+            Self::Custom => "custom",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+}
+
+impl ::std::fmt::Display for ValidationIssueCode {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for ValidationIssueCode {
+    fn from(value: &str) -> Self {
+        match value {
+            "invalid_type" => Self::InvalidType,
+            "invalid_value" => Self::InvalidValue,
+            "invalid_union" => Self::InvalidUnion,
+            "invalid_element" => Self::InvalidElement,
+            "invalid_key" => Self::InvalidKey,
+            "invalid_format" => Self::InvalidFormat,
+            "too_small" => Self::TooSmall,
+            "too_big" => Self::TooBig,
+            "not_multiple_of" => Self::NotMultipleOf,
+            "unrecognized_keys" => Self::UnrecognizedKeys,
+            "custom" => Self::Custom,
+            other => Self::Unknown(other.to_owned()),
+        }
+    }
+}
+
+impl From<String> for ValidationIssueCode {
+    fn from(value: String) -> Self {
+        match value.as_str() {
+            "invalid_type" => Self::InvalidType,
+            "invalid_value" => Self::InvalidValue,
+            "invalid_union" => Self::InvalidUnion,
+            "invalid_element" => Self::InvalidElement,
+            "invalid_key" => Self::InvalidKey,
+            "invalid_format" => Self::InvalidFormat,
+            "too_small" => Self::TooSmall,
+            "too_big" => Self::TooBig,
+            "not_multiple_of" => Self::NotMultipleOf,
+            "unrecognized_keys" => Self::UnrecognizedKeys,
+            "custom" => Self::Custom,
+            _ => Self::Unknown(value),
+        }
+    }
+}
+
+impl From<&String> for ValidationIssueCode {
+    fn from(value: &String) -> Self {
+        Self::from(value.as_str())
+    }
+}
+
+impl ::std::str::FromStr for ValidationIssueCode {
+    type Err = ::std::convert::Infallible;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self::from(value))
+    }
+}
+
+impl ::serde::Serialize for ValidationIssueCode {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: ::serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> ::serde::Deserialize<'de> for ValidationIssueCode {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        struct EnumVisitor;
+        impl ::serde::de::Visitor<'_> for EnumVisitor {
+            type Value = ValidationIssueCode;
+            fn expecting(&self, formatter: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                formatter.write_str("a string")
+            }
+            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ValidationIssueCode::from(value))
+            }
+            fn visit_string<E>(self, value: String) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ValidationIssueCode::from(value))
+            }
+        }
+        deserializer.deserialize_str(EnumVisitor)
+    }
+}
+
+/// `ValidationIssueDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `code` | [`ValidationIssueCode`] | ✓ |  |
+/// | `exact` | `bool` |  | Whether the value must equal the minimum/maximum (fixed length) |
+/// | `format` | [`ValidationFormat`] |  |  |
+/// | `inclusive` | `bool` |  | Whether the minimum or maximum is allowed itself |
+/// | `maximum` | `f64` |  | Maximum, for `too_big` |
+/// | `message` | [`String`](::std::string::String) | ✓ | English error message |
+/// | `minimum` | `f64` |  | Minimum, for `too_small` |
+/// | `path` | [`Vec<String>`](::std::string::String) | ✓ | Path to the failed field, array indices as strings |
+///
+/// See: <https://api.immich.app/models/ValidationIssueDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct ValidationIssueDTO {
+    /// (required)
+    pub code: ValidationIssueCode,
+    /// Whether the value must equal the minimum/maximum (fixed length)
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub exact: Option<bool>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub format: Option<ValidationFormat>,
+    /// Whether the minimum or maximum is allowed itself
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub inclusive: Option<bool>,
+    /// Maximum, for `too_big`
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub maximum: Option<f64>,
+    /// English error message (required)
+    pub message: String,
+    /// Minimum, for `too_small`
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub minimum: Option<f64>,
+    /// Path to the failed field, array indices as strings (required)
+    pub path: Vec<String>,
+}
+
+impl ValidationIssueDTO {
+    /// Creates a new [`ValidationIssueDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(
+        code: ValidationIssueCode,
+        message: impl Into<String>,
+        path: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        Self {
+            code,
+            exact: None,
+            format: None,
+            inclusive: None,
+            maximum: None,
+            message: message.into(),
+            minimum: None,
+            path: path.into_iter().map(Into::into).collect(),
+        }
+    }
+    /// Sets `code`.
+    #[must_use]
+    pub fn code(mut self, value: ValidationIssueCode) -> Self {
+        self.code = value;
+        self
+    }
+    /// Sets `exact`.
+    #[must_use]
+    pub fn exact(mut self, value: bool) -> Self {
+        self.exact = Some(value);
+        self
+    }
+    /// Sets or clears `exact`.
+    #[must_use]
+    pub fn set_exact(mut self, value: Option<bool>) -> Self {
+        self.exact = value;
+        self
+    }
+    /// Sets `format`.
+    #[must_use]
+    pub fn format(mut self, value: ValidationFormat) -> Self {
+        self.format = Some(value);
+        self
+    }
+    /// Sets or clears `format`.
+    #[must_use]
+    pub fn set_format(mut self, value: Option<ValidationFormat>) -> Self {
+        self.format = value;
+        self
+    }
+    /// Sets `inclusive`.
+    #[must_use]
+    pub fn inclusive(mut self, value: bool) -> Self {
+        self.inclusive = Some(value);
+        self
+    }
+    /// Sets or clears `inclusive`.
+    #[must_use]
+    pub fn set_inclusive(mut self, value: Option<bool>) -> Self {
+        self.inclusive = value;
+        self
+    }
+    /// Sets `maximum`.
+    #[must_use]
+    pub fn maximum(mut self, value: f64) -> Self {
+        self.maximum = Some(value);
+        self
+    }
+    /// Sets or clears `maximum`.
+    #[must_use]
+    pub fn set_maximum(mut self, value: Option<f64>) -> Self {
+        self.maximum = value;
+        self
+    }
+    /// Sets `message`.
+    #[must_use]
+    pub fn message(mut self, value: impl Into<String>) -> Self {
+        self.message = value.into();
+        self
+    }
+    /// Sets `minimum`.
+    #[must_use]
+    pub fn minimum(mut self, value: f64) -> Self {
+        self.minimum = Some(value);
+        self
+    }
+    /// Sets or clears `minimum`.
+    #[must_use]
+    pub fn set_minimum(mut self, value: Option<f64>) -> Self {
+        self.minimum = value;
+        self
+    }
+    /// Sets `path`.
+    #[must_use]
+    pub fn path(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.path = value.into_iter().map(Into::into).collect();
+        self
     }
 }
 

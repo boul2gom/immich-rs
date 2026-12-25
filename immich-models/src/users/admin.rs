@@ -15,7 +15,7 @@ pub use crate::activities::UserAvatarColor;
 /// | `is_admin` | `bool` |  | Grant admin privileges |
 /// | `name` | [`String`](::std::string::String) | ✓ | User name |
 /// | `notify` | `bool` |  | Send notification email |
-/// | `password` | [`String`](::std::string::String) | ✓ | User password |
+/// | `password` | [`String`](::std::string::String) |  | User password (required unless `OAuth` is enabled) |
 /// | `pin_code` | [`String`](::std::string::String) |  | PIN code (pattern: `^\d{6}$`) |
 /// | `quota_size_in_bytes` | `i64` |  | Storage quota in bytes |
 /// | `should_change_password` | `bool` |  | Require password change on next login |
@@ -38,12 +38,13 @@ pub struct UserAdminCreateDTO {
     #[serde(rename = "isAdmin", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_admin: Option<bool>,
     /// User name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// Send notification email
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub notify: Option<bool>,
-    /// User password (required)
-    pub password: String,
+    /// User password (required unless `OAuth` is enabled)
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub password: Option<String>,
     /// PIN code (pattern: `^\d{6}$`)
     #[serde(
         rename = "pinCode",
@@ -85,7 +86,7 @@ impl ::std::fmt::Debug for UserAdminCreateDTO {
             .field("is_admin", &self.is_admin)
             .field("name", &self.name)
             .field("notify", &self.notify)
-            .field("password", &"[REDACTED]")
+            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
             .field(
                 "pin_code",
                 &self.pin_code.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
@@ -101,14 +102,14 @@ impl UserAdminCreateDTO {
     /// Creates a new [`UserAdminCreateDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(email: impl Into<String>, name: impl Into<String>, password: impl Into<String>) -> Self {
+    pub fn new(email: impl Into<String>) -> Self {
         Self {
             avatar_color: None,
             email: email.into(),
             is_admin: None,
-            name: name.into(),
+            name: None,
             notify: None,
-            password: password.into(),
+            password: None,
             pin_code: None,
             quota_size_in_bytes: None,
             should_change_password: None,
@@ -154,7 +155,13 @@ impl UserAdminCreateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `notify`.
@@ -172,7 +179,13 @@ impl UserAdminCreateDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Some(value.into());
+        self
+    }
+    /// Sets or clears `password`.
+    #[must_use]
+    pub fn set_password(mut self, value: Option<String>) -> Self {
+        self.password = value;
         self
     }
     /// Sets `pin_code`.
@@ -311,8 +324,12 @@ pub struct UserAdminUpdateDTO {
     #[serde(rename = "isAdmin", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_admin: Option<bool>,
     /// User name
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
     /// User password
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
@@ -430,13 +447,19 @@ impl UserAdminUpdateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `password`.

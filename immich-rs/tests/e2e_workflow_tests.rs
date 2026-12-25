@@ -550,7 +550,7 @@ async fn full_user_workflow() -> Result<()> {
     // ── 1 & 2. Seed Admin + Second User + Auth + Sessions + API Keys ──────────
     let signup = unauth
         .authentication()
-        .sign_up_admin(SignUpDTO::new("admin@e2e.local", "E2E Admin", "e2e-password-123"))
+        .sign_up_admin(SignUpDTO::new("admin@e2e.local", "e2e-password-123").name("E2E Admin"))
         .await
         .context("admin signup")?;
     assert!(!signup.id.is_nil());
@@ -616,11 +616,11 @@ async fn full_user_workflow() -> Result<()> {
     let second_user = client
         .users()
         .admin()
-        .create_user_admin(UserAdminCreateDTO::new(
-            "user@e2e.local",
-            "Second User",
-            "user-password-123",
-        ))
+        .create_user_admin(
+            UserAdminCreateDTO::new("user@e2e.local")
+                .name("Second User")
+                .password("user-password-123"),
+        )
         .await
         .context("create_user_admin")?;
     assert!(!second_user.id.is_nil());
@@ -898,7 +898,7 @@ async fn full_user_workflow() -> Result<()> {
         .get_person(created_person.id)
         .await
         .context("get_person")?;
-    assert_eq!(person_info.name, "Demo Person");
+    assert_eq!(person_info.name.as_deref(), Some("Demo Person"));
 
     let mut people_stream = pin!(
         client

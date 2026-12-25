@@ -7,6 +7,113 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+This version targets Immich `v4.0.1`. To keep using an Immich v3 server, stay on `2.x`.
+
+### Added
+- **Resumable uploads**: `client.assets().uploads()` gives access to the `/uploads` routes, with the new `UploadId`.
+- **Other new v4 routes**: one-time login codes (`create_auth_code`, `exchange_auth_code`), Apprise notifications (`get_apprise_tags`, `send_test_apprise_admin`), notification and storage template previews, the source of each setting (`get_admin_config_fields`), album contributions, and tags of several assets at once (`query_tags_for_assets`, `bulk_untag_assets`).
+- **New fields**: pinned albums (`AlbumResponseDTO::is_pinned`, `UpdateAlbumDTO::is_pinned`), `SmartSearchDTO::cursor`, and `has_coordinates` on the timeline requests.
+
+### Changed
+- **Breaking: fields the server can return as `null` are `Option<String>`.** Immich v4 still sends empty strings for most of them, and announces `null` instead for v5.
+  - `name`: `UserResponseDTO`, `UserAdminResponseDTO`, `PeopleUserResponseDTO`, `PartnerResponseDTO`, `LoginResponseDTO`, `PersonResponseDTO`, `PersonOtherResponseDTO`;
+  - `profile_image_path`: the same user, partner and login types; `thumbnail_path`: `PersonResponseDTO`;
+  - `description`: `AlbumResponseDTO`; `oauth_id`: `UserAdminResponseDTO`;
+  - `device_os` and `device_type`: `SessionResponseDTO`, `SessionCreateResponseDTO`.
+
+  ```rust
+  // Before
+  println!("{}", person.name);
+  // After
+  println!("{}", person.name.unwrap_or_default());
+  ```
+
+- **Breaking: these request fields accept `null`, so they are `Option<Option<String>>`**: `name` in `PersonCreateDTO`, `PersonUpdateDTO`, `PeopleUpdateItem`, `UserUpdateMeDTO` and `UserAdminUpdateDTO`; `description` in `UpdateAssetDTO` and `AssetBulkUpdateDTO`; `device_os` and `device_type` in `SessionCreateDTO`. The setters keep their meaning, and `x_null()` clears the value. Prefer it to an empty string, which Immich v5 will refuse.
+
+  ```rust
+  // Before
+  update.description = Some("Sunset".to_string());
+  let update = UpdateAssetDTO::new().description("");
+  // After
+  update.description = Some(Some("Sunset".to_string()));
+  let update = UpdateAssetDTO::new().description_null();
+  ```
+
+- **Breaking: accounts are created without a name in the constructor.** The name can be `null`, and `UserAdminCreateDTO::password` is optional because an OAuth server does not need one.
+
+  ```rust
+  // Before
+  SignUpDTO::new("me@example.com", "Me", "password");
+  UserAdminCreateDTO::new("me@example.com", "Me", "password");
+  // After
+  SignUpDTO::new("me@example.com", "password").name("Me");
+  UserAdminCreateDTO::new("me@example.com").name("Me").password("password");
+  ```
+
+- **Breaking: shared links refuse uploads by default.** Immich used to allow them when `allow_upload` was not set. **Check the links you create for others to upload to**, as they compile as before. `SharedLinkCreateDTO::allow_upload` is now a `bool`, and its `set_allow_upload` method is gone.
+
+  ```rust
+  // Before: uploads allowed
+  let link = SharedLinkCreateDTO::new(SharedLinkType::Album).album_id(album_id);
+  // After
+  let link = SharedLinkCreateDTO::new(SharedLinkType::Album).album_id(album_id).allow_upload(true);
+  ```
+
+- **Breaking: passkeys moved.** Their routes were in `client.common()`, which no longer exists, and their types in `models::common`. They take a `PasskeyId` instead of a `Uuid`.
+
+  ```rust
+  // Before
+  use immich_rs::models::common::PasskeyUpdateDTO;
+  client.common().search_passkeys().await?;
+  // After
+  use immich_rs::models::authentication::passkeys::PasskeyUpdateDTO;
+  client.authentication().passkeys().search_passkeys().await?;
+  ```
+
+- **Breaking: album members are named by a `UserId`** in `remove_user_from_album` and `update_album_user`. Immich no longer accepts `"me"`: give your own ID to leave an album.
+
+  ```rust
+  // Before
+  client.albums().remove_user_from_album(album_id, "me").await?;
+  // After
+  let me = client.users().get_my_user().await?;
+  client.albums().remove_user_from_album(album_id, me.id).await?;
+  ```
+
+- **Breaking: `new()` takes other arguments when the required fields of a type change.** Besides the types above:
+  - new arguments: `UserPreferencesResponseDTO` (`apprise_notifications`, second), `UserConfigNotificationsDTO` and `AdminConfigNotificationsDTO` (`apprise`, first), `AdminConfigGeneratedImageDTO` and `AdminConfigGeneratedFullsizeImageDTO` (`effort`, first), `AdminConfigNightlyTasksDTO` (`remove_stale_uploads`), `AdminConfigDTO` (`upload`) and `AlbumResponseDTO` (`is_pinned`);
+  - fewer arguments: `ServerFeaturesDTO` (`backups`), `SearchResponseDTO` (`albums`) and `SearchAssetResponseDTO` (`facets` and `total`).
+
+  A configuration read from the server and sent back needs no change.
+- **Updates are sent with `PATCH` instead of `PUT`**: `update_api_key`, `update_asset`, `update_assets`, `update_library`, `update_memory`, `update_my_preferences`, `update_my_user`, `update_person`, `update_session`, `update_stack`, `update_tag`, `update_user_admin`, `update_user_preferences_admin` and `update_workflow`. `PATCH` is not idempotent, so these calls are no longer retried after a `500`. They still are after a `429`, `502`, `503` or `504`.
+- **Stricter server checks**: Immich refuses an empty password for an account, and a birth date that is not `YYYY-MM-DD`. `birth_date` already has that format; only requests written by hand are concerned.
+- **An empty password leaves a shared link unprotected.** Immich accepts `password("")` when you create or edit a link, and anyone with the link can then open it. **Check that the password is not empty before you send it.** To remove a password on purpose, use `password_null()`.
+
+### Deprecated
+- **Replaced by Immich v4**: `get_storage_template_options` by `get_admin_storage_template_options`, and `get_notification_template_admin` by `preview_notification_template_admin`, which takes an `EmailTemplate` and returns the HTML as a `ByteStream`.
+
+### Removed
+- **Breaking: what Immich v4 no longer has**:
+  - `UserUpdateMeDTO::password`: use `change_password`, which asks for the current password;
+  - `AssetMediaSize::Original`: use `download_asset`;
+  - `create_partner_deprecated`: use `create_partner`;
+  - `SearchResponseDTO::albums`, `SearchAssetResponseDTO::facets` and `SearchAssetResponseDTO::total`, with `SearchAlbumResponseDTO`, `SearchFacetResponseDTO` and `SearchFacetCountResponseDTO`. `search_asset_statistics` gives a total;
+  - `AssetResponseDTO::resized`, `ServerFeaturesDTO::backups` and `AdminConfigBackupsDTO::beta`;
+  - `JobName::LibrarySyncAssets`, `JobName::LibraryScanAssetsQueueAll` and `QueueJobStatus::Paused`;
+  - `SyncRequestType::AlbumsV1`, `AlbumAssetsV1`, `AssetsV1`, `AssetFacesV1` and `PartnerAssetsV1`: use the `V2` or `V3` value.
+
+  ```rust
+  // Before
+  client.users().update_my_user(UserUpdateMeDTO::new().password("new")).await?;
+  client.assets().view_asset(id).size(AssetMediaSize::Original).await?;
+  // After
+  client.authentication().change_password(ChangePasswordDTO::new("new", "current")).await?;
+  client.assets().download_asset(id).await?;
+  ```
+
+### Security
+- **More secrets hidden in `Debug`**: one-time login codes, Apprise URLs (they contain tokens) and configuration ID, and the values returned by `get_admin_config_fields`. The builders that send raw bytes print their length.
+
 ## [2.0.0] - 2026-12-25
 
 ### Added

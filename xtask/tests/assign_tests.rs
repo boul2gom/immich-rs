@@ -1,12 +1,18 @@
-use std::collections::{HashMap, HashSet};
+mod common;
 
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use common::real_spec;
 use pretty_assertions::assert_eq;
-use xtask::common::assign::{RuleTracker, assign_by_name, pick_primary_tag};
+use xtask::common::assign::{RuleTracker, assign_by_name, item_ident, pick_primary_tag};
+use xtask::common::id_mapping::resolve_struct_field_id;
 use xtask::common::naming::rename_type;
 use xtask::common::{camel_to_snake, snake_to_camel};
 use xtask::models::ast::{
     strip_json_schema, transform_add_constructors_and_setters, transform_forward_compatible_enums, transform_typed_ids,
 };
+use xtask::models::openapi::build_schema_tag_map;
+use xtask::models::{build_model_index, build_models_ast};
 
 #[test]
 fn naming_conventions_preserve_uppercase_dto_and_snake_case_oauth() {
@@ -66,6 +72,74 @@ fn assign_by_name_routes_sysconfig_tags_and_prefixes() {
         assign_by_name("FutureBrandNewSchema", &schema_tag_map, &rename_map, &mut tracker),
         "common"
     );
+}
+
+#[test]
+fn every_model_of_the_spec_is_routed_by_a_rule() {
+    let spec = real_spec();
+    let schema_tag_map = build_schema_tag_map(&spec);
+    let schemas = spec["components"]["schemas"].as_object().expect("schemas");
+    let rename_map: HashMap<String, String> = schemas.keys().map(|name| (rename_type(name), name.clone())).collect();
+
+    let file = build_models_ast(&spec).expect("build_models_ast must succeed");
+    let mut unrouted: Vec<String> = file
+        .items
+        .iter()
+        .filter_map(item_ident)
+        .filter(|name| {
+            let mut tracker = RuleTracker::new();
+            assign_by_name(name, &schema_tag_map, &rename_map, &mut tracker);
+            tracker.used_tags.is_empty() && tracker.used_sysconfig.is_empty() && tracker.used_prefixes.is_empty()
+        })
+        .collect();
+    unrouted.sort_unstable();
+
+    assert_eq!(
+        unrouted,
+        Vec::<String>::new(),
+        "these types land in `common` for lack of a rule: add their tag or prefix to xtask/src/common/tables.rs"
+    );
+}
+
+#[test]
+fn v4_models_land_in_the_module_of_their_domain() {
+    let index = build_model_index(&real_spec(), "v4.0.1").expect("build_model_index must succeed");
+    for (name, module) in [
+        ("PasskeyResponseDTO", "authentication::passkeys"),
+        ("PasskeyAuthenticationFinishResponse", "authentication::passkeys"),
+        ("UploadAssetData", "assets::uploads"),
+        ("AuthCodeCreateDTO", "authentication"),
+        ("AuthCodeExchangeDTO", "authentication"),
+        ("AuthCodeResponseDTO", "authentication"),
+        ("AppriseTagsResponseDTO", "notifications"),
+        ("ValidationIssueDTO", "common"),
+        ("ValidationErrorResponseDTO", "common"),
+    ] {
+        assert_eq!(index[name], format!("immich_models::{module}::{name}"));
+    }
+}
+
+#[test]
+fn every_version_of_a_sync_schema_has_the_same_typed_id() {
+    let spec = real_spec();
+    let mut ids_by_family: BTreeMap<String, HashSet<Option<&str>>> = BTreeMap::new();
+    for (name, schema) in spec["components"]["schemas"].as_object().expect("schemas") {
+        let family = name.trim_end_matches(|c: char| c.is_ascii_digit());
+        if family.len() < name.len()
+            && let Some(family) = family.strip_suffix('V')
+            && schema
+                .pointer("/properties/id/format")
+                .is_some_and(|format| format == "uuid")
+        {
+            let id = resolve_struct_field_id(&rename_type(name), "id");
+            ids_by_family.entry(family.to_string()).or_default().insert(id);
+        }
+    }
+
+    assert_eq!(ids_by_family["SyncAlbum"], HashSet::from([Some("AlbumId")]));
+    for (family, ids) in ids_by_family {
+        assert_eq!(ids.len(), 1, "{family}: {ids:?}");
+    }
 }
 
 #[test]

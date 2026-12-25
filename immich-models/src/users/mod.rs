@@ -82,6 +82,258 @@ impl AlbumsUpdate {
     }
 }
 
+/// `AppriseNotificationsResponse`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `album_invite` | `bool` | ✓ | Whether to receive Apprise notifications for album invites |
+/// | `album_update` | `bool` | ✓ | Whether to receive Apprise notifications for album updates |
+/// | `enabled` | `bool` | ✓ | Whether Apprise notifications are enabled |
+/// | `tag` | [`String`](::std::string::String) | ✓ | Tag to notify in that configuration |
+/// | `urls` | [`Vec<String>`](::std::string::String) | ✓ | Apprise URLs to notify |
+/// | `use_server_config` | `bool` | ✓ | Whether to notify through the Apprise configuration set by the administrator instead of the URLs |
+///
+/// See: <https://api.immich.app/models/AppriseNotificationsResponse>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct AppriseNotificationsResponse {
+    /// Whether to receive Apprise notifications for album invites (required)
+    #[serde(rename = "albumInvite")]
+    pub album_invite: bool,
+    /// Whether to receive Apprise notifications for album updates (required)
+    #[serde(rename = "albumUpdate")]
+    pub album_update: bool,
+    /// Whether Apprise notifications are enabled (required)
+    pub enabled: bool,
+    /// Tag to notify in that configuration (required)
+    pub tag: String,
+    /// Apprise URLs to notify (required)
+    pub urls: Vec<String>,
+    /// Whether to notify through the Apprise configuration set by the administrator instead of the URLs (required)
+    #[serde(rename = "useServerConfig")]
+    pub use_server_config: bool,
+}
+
+impl ::std::fmt::Debug for AppriseNotificationsResponse {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AppriseNotificationsResponse")
+            .field("album_invite", &self.album_invite)
+            .field("album_update", &self.album_update)
+            .field("enabled", &self.enabled)
+            .field("tag", &self.tag)
+            .field("urls", &"[REDACTED]")
+            .field("use_server_config", &self.use_server_config)
+            .finish()
+    }
+}
+
+impl AppriseNotificationsResponse {
+    /// Creates a new [`AppriseNotificationsResponse`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(
+        album_invite: bool,
+        album_update: bool,
+        enabled: bool,
+        tag: impl Into<String>,
+        urls: impl IntoIterator<Item = impl Into<String>>,
+        use_server_config: bool,
+    ) -> Self {
+        Self {
+            album_invite,
+            album_update,
+            enabled,
+            tag: tag.into(),
+            urls: urls.into_iter().map(Into::into).collect(),
+            use_server_config,
+        }
+    }
+    /// Sets `album_invite`.
+    #[must_use]
+    pub fn album_invite(mut self, value: bool) -> Self {
+        self.album_invite = value;
+        self
+    }
+    /// Sets `album_update`.
+    #[must_use]
+    pub fn album_update(mut self, value: bool) -> Self {
+        self.album_update = value;
+        self
+    }
+    /// Sets `enabled`.
+    #[must_use]
+    pub fn enabled(mut self, value: bool) -> Self {
+        self.enabled = value;
+        self
+    }
+    /// Sets `tag`.
+    #[must_use]
+    pub fn tag(mut self, value: impl Into<String>) -> Self {
+        self.tag = value.into();
+        self
+    }
+    /// Sets `urls`.
+    #[must_use]
+    pub fn urls(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.urls = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `use_server_config`.
+    #[must_use]
+    pub fn use_server_config(mut self, value: bool) -> Self {
+        self.use_server_config = value;
+        self
+    }
+}
+
+/// `AppriseNotificationsUpdate`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `album_invite` | `bool` |  | Whether to receive Apprise notifications for album invites |
+/// | `album_update` | `bool` |  | Whether to receive Apprise notifications for album updates |
+/// | `enabled` | `bool` |  | Whether Apprise notifications are enabled |
+/// | `tag` | [`String`](::std::string::String) |  | Tag to notify in that configuration (pattern: `^([\dA-Za-z][\w-]*)?$`) |
+/// | `urls` | [`Vec<String>`](::std::string::String) |  | Apprise URLs to notify |
+/// | `use_server_config` | `bool` |  | Whether to notify through the Apprise configuration set by the administrator instead of the URLs |
+///
+/// See: <https://api.immich.app/models/AppriseNotificationsUpdate>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct AppriseNotificationsUpdate {
+    /// Whether to receive Apprise notifications for album invites
+    #[serde(
+        rename = "albumInvite",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub album_invite: Option<bool>,
+    /// Whether to receive Apprise notifications for album updates
+    #[serde(
+        rename = "albumUpdate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub album_update: Option<bool>,
+    /// Whether Apprise notifications are enabled
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub enabled: Option<bool>,
+    /// Tag to notify in that configuration (pattern: `^([\dA-Za-z][\w-]*)?$`)
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tag: Option<String>,
+    /// Apprise URLs to notify
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub urls: Option<Vec<String>>,
+    /// Whether to notify through the Apprise configuration set by the administrator instead of the URLs
+    #[serde(
+        rename = "useServerConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub use_server_config: Option<bool>,
+}
+
+impl ::std::fmt::Debug for AppriseNotificationsUpdate {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AppriseNotificationsUpdate")
+            .field("album_invite", &self.album_invite)
+            .field("album_update", &self.album_update)
+            .field("enabled", &self.enabled)
+            .field("tag", &self.tag)
+            .field("urls", &self.urls.as_ref().map(|_| "[REDACTED]"))
+            .field("use_server_config", &self.use_server_config)
+            .finish()
+    }
+}
+
+impl AppriseNotificationsUpdate {
+    /// Creates a new [`AppriseNotificationsUpdate`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new() -> Self {
+        Self {
+            album_invite: None,
+            album_update: None,
+            enabled: None,
+            tag: None,
+            urls: None,
+            use_server_config: None,
+        }
+    }
+    /// Sets `album_invite`.
+    #[must_use]
+    pub fn album_invite(mut self, value: bool) -> Self {
+        self.album_invite = Some(value);
+        self
+    }
+    /// Sets or clears `album_invite`.
+    #[must_use]
+    pub fn set_album_invite(mut self, value: Option<bool>) -> Self {
+        self.album_invite = value;
+        self
+    }
+    /// Sets `album_update`.
+    #[must_use]
+    pub fn album_update(mut self, value: bool) -> Self {
+        self.album_update = Some(value);
+        self
+    }
+    /// Sets or clears `album_update`.
+    #[must_use]
+    pub fn set_album_update(mut self, value: Option<bool>) -> Self {
+        self.album_update = value;
+        self
+    }
+    /// Sets `enabled`.
+    #[must_use]
+    pub fn enabled(mut self, value: bool) -> Self {
+        self.enabled = Some(value);
+        self
+    }
+    /// Sets or clears `enabled`.
+    #[must_use]
+    pub fn set_enabled(mut self, value: Option<bool>) -> Self {
+        self.enabled = value;
+        self
+    }
+    /// Sets `tag`.
+    #[must_use]
+    pub fn tag(mut self, value: impl Into<String>) -> Self {
+        self.tag = Some(value.into());
+        self
+    }
+    /// Sets or clears `tag`.
+    #[must_use]
+    pub fn set_tag(mut self, value: Option<String>) -> Self {
+        self.tag = value;
+        self
+    }
+    /// Sets `urls`.
+    #[must_use]
+    pub fn urls(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.urls = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    /// Sets or clears `urls`.
+    #[must_use]
+    pub fn set_urls(mut self, value: Option<Vec<String>>) -> Self {
+        self.urls = value;
+        self
+    }
+    /// Sets `use_server_config`.
+    #[must_use]
+    pub fn use_server_config(mut self, value: bool) -> Self {
+        self.use_server_config = Some(value);
+        self
+    }
+    /// Sets or clears `use_server_config`.
+    #[must_use]
+    pub fn set_use_server_config(mut self, value: Option<bool>) -> Self {
+        self.use_server_config = value;
+        self
+    }
+}
+
 /// `AvatarUpdate`
 ///
 /// | Field | Type | Required | Description |
@@ -387,7 +639,7 @@ impl CreateProfileImageDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Profile image change date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Profile image change date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `profile_image_path` | [`String`](::std::string::String) | ✓ | Profile image file path |
 /// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
@@ -395,7 +647,7 @@ impl CreateProfileImageDTO {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct CreateProfileImageResponseDTO {
-    /// Profile image change date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Profile image change date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Profile image file path (required)
@@ -1786,6 +2038,7 @@ impl<'de> ::serde::Deserialize<'de> for UserMetadataKey {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `albums` | [`AlbumsResponse`] | ✓ |  |
+/// | `apprise_notifications` | [`AppriseNotificationsResponse`] | ✓ |  |
 /// | `cast` | [`CastResponse`] | ✓ |  |
 /// | `download` | [`DownloadResponse`] | ✓ |  |
 /// | `email_notifications` | [`EmailNotificationsResponse`] | ✓ |  |
@@ -1804,6 +2057,9 @@ impl<'de> ::serde::Deserialize<'de> for UserMetadataKey {
 pub struct UserPreferencesResponseDTO {
     /// (required)
     pub albums: AlbumsResponse,
+    /// (required)
+    #[serde(rename = "appriseNotifications")]
+    pub apprise_notifications: AppriseNotificationsResponse,
     /// (required)
     pub cast: CastResponse,
     /// (required)
@@ -1837,6 +2093,7 @@ impl UserPreferencesResponseDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(
         albums: AlbumsResponse,
+        apprise_notifications: AppriseNotificationsResponse,
         cast: CastResponse,
         download: DownloadResponse,
         email_notifications: EmailNotificationsResponse,
@@ -1851,6 +2108,7 @@ impl UserPreferencesResponseDTO {
     ) -> Self {
         Self {
             albums,
+            apprise_notifications,
             cast,
             download,
             email_notifications,
@@ -1868,6 +2126,12 @@ impl UserPreferencesResponseDTO {
     #[must_use]
     pub fn albums(mut self, value: AlbumsResponse) -> Self {
         self.albums = value;
+        self
+    }
+    /// Sets `apprise_notifications`.
+    #[must_use]
+    pub fn apprise_notifications(mut self, value: AppriseNotificationsResponse) -> Self {
+        self.apprise_notifications = value;
         self
     }
     /// Sets `cast`.
@@ -1943,6 +2207,7 @@ impl UserPreferencesResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `albums` | [`AlbumsUpdate`] |  |  |
+/// | `apprise_notifications` | [`AppriseNotificationsUpdate`] |  |  |
 /// | `avatar` | [`AvatarUpdate`] |  |  |
 /// | `cast` | [`CastUpdate`] |  |  |
 /// | `download` | [`DownloadUpdate`] |  |  |
@@ -1962,6 +2227,12 @@ impl UserPreferencesResponseDTO {
 pub struct UserPreferencesUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub albums: Option<AlbumsUpdate>,
+    #[serde(
+        rename = "appriseNotifications",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub apprise_notifications: Option<AppriseNotificationsUpdate>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub avatar: Option<AvatarUpdate>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -2007,6 +2278,7 @@ impl UserPreferencesUpdateDTO {
     pub fn new() -> Self {
         Self {
             albums: None,
+            apprise_notifications: None,
             avatar: None,
             cast: None,
             download: None,
@@ -2031,6 +2303,18 @@ impl UserPreferencesUpdateDTO {
     #[must_use]
     pub fn set_albums(mut self, value: Option<AlbumsUpdate>) -> Self {
         self.albums = value;
+        self
+    }
+    /// Sets `apprise_notifications`.
+    #[must_use]
+    pub fn apprise_notifications(mut self, value: AppriseNotificationsUpdate) -> Self {
+        self.apprise_notifications = Some(value);
+        self
+    }
+    /// Sets or clears `apprise_notifications`.
+    #[must_use]
+    pub fn set_apprise_notifications(mut self, value: Option<AppriseNotificationsUpdate>) -> Self {
+        self.apprise_notifications = value;
         self
     }
     /// Sets `avatar`.
@@ -2186,10 +2470,9 @@ impl UserPreferencesUpdateDTO {
 /// | `avatar_color` | [`UserAvatarColor`] |  |  |
 /// | `email` | [`String`](::std::string::String) |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `name` | [`String`](::std::string::String) |  | User name |
-/// | `password` | [`String`](::std::string::String) |  | User password (deprecated, use change password endpoint) |
 ///
 /// See: <https://api.immich.app/models/UserUpdateMeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserUpdateMeDTO {
     #[serde(
@@ -2203,22 +2486,12 @@ pub struct UserUpdateMeDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub email: Option<String>,
     /// User name
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
-    /// User password (deprecated, use change password endpoint)
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
-}
-
-impl ::std::fmt::Debug for UserUpdateMeDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("UserUpdateMeDTO")
-            .field("avatar_color", &self.avatar_color)
-            .field("email", &self.email)
-            .field("name", &self.name)
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .finish()
-    }
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
 }
 
 impl UserUpdateMeDTO {
@@ -2230,7 +2503,6 @@ impl UserUpdateMeDTO {
             avatar_color: None,
             email: None,
             name: None,
-            password: None,
         }
     }
     /// Sets `avatar_color`.
@@ -2266,25 +2538,19 @@ impl UserUpdateMeDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
         self
     }
-    /// Sets `password`.
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
     #[must_use]
-    pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
-        self
-    }
-    /// Sets or clears `password`.
-    #[must_use]
-    pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
 }

@@ -323,13 +323,13 @@ impl UpdateSessionBuilder<'_> {
     pub async fn send(self) -> Result<SessionResponseDTO, crate::Error> {
         tracing::trace!(
             module = "sessions",
-            method = "PUT",
+            method = "PATCH",
             path = "/sessions/{id}",
             "HTTP request"
         );
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("sessions"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),

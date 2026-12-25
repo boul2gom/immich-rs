@@ -4,10 +4,11 @@ use std::str::FromStr;
 use immich_models::activities::{ReactionLevel, ReactionType};
 use immich_models::albums::{AlbumUserRole, AssetOrder, BulkIdErrorReason, CreateAlbumDTO};
 use immich_models::assets::{AssetEditActionItemParameters, ExifResponseDTO, UpdateAssetDTO};
-use immich_models::authentication::LoginCredentialDTO;
+use immich_models::authentication::{AuthCodeExchangeDTO, LoginCredentialDTO, LoginResponseDTO};
 use immich_models::id::{
     ActivityId, AlbumId, ApiKeyId, AssetFileId, AssetId, ClusterGroupId, DuplicateId, FaceId, LibraryId, MemoryId,
-    NotificationId, PartnerId, PersonId, PluginId, SessionId, SharedLinkId, StackId, TagId, UserId, WorkflowId,
+    NotificationId, PartnerId, PasskeyId, PersonId, PluginId, SessionId, SharedLinkId, StackId, TagId, UploadId,
+    UserId, WorkflowId,
 };
 use immich_models::libraries::{CreateLibraryDTO, LibraryResponseDTO, UpdateLibraryDTO};
 use immich_models::queues::QueueJobResponseDTO;
@@ -15,10 +16,10 @@ use immich_models::search::{MetadataSearchDTO, NumberFilterNullable, SearchFilte
 use immich_models::server::ServerFeatureLevel;
 use immich_models::shared_links::SharedLinkEditDTO;
 use immich_models::sync::SyncUserMetadataV1;
-use immich_models::system::config::HlsVideoResolution;
+use immich_models::system::config::{AdminConfigFieldDTO, HlsVideoResolution};
 use immich_models::tags::TagCreateDTO;
-use immich_models::users::UserUpdateMeDTO;
-use immich_models::users::admin::UserAdminCreateDTO;
+use immich_models::users::AppriseNotificationsUpdate;
+use immich_models::users::admin::{UserAdminCreateDTO, UserAdminUpdateDTO};
 use pretty_assertions::assert_eq;
 use serde_json::json;
 
@@ -150,7 +151,9 @@ fn tag_and_user_dtos_accept_plain_strings_including_local_self_hosted_domains() 
     assert_eq!(deserialized, tag);
 
     // Self-hosted instances frequently use non-RFC `.local` or bare-hostname addresses
-    let local_admin = UserAdminCreateDTO::new("admin@localhost", "Local Admin", "securePassword123!")
+    let local_admin = UserAdminCreateDTO::new("admin@localhost")
+        .name("Local Admin")
+        .password("securePassword123!")
         .should_change_password(false)
         .quota_size_in_bytes(10_000_000_000_i64);
 
@@ -160,7 +163,7 @@ fn tag_and_user_dtos_accept_plain_strings_including_local_self_hosted_domains() 
 }
 
 #[test]
-fn all_twenty_id_newtypes_are_repr_transparent_and_preserve_uuid_wire_format() {
+fn all_twenty_two_id_newtypes_are_repr_transparent_and_preserve_uuid_wire_format() {
     assert_eq!(size_of::<AssetId>(), size_of::<uuid::Uuid>());
     assert_eq!(size_of::<Option<AssetId>>(), size_of::<Option<uuid::Uuid>>());
 
@@ -187,7 +190,7 @@ fn all_twenty_id_newtypes_are_repr_transparent_and_preserve_uuid_wire_format() {
     assert_eq!(json_asset, "\"a1b2c3d4-e5f6-4a1b-8c2d-3e4f5a6b7c8d\"");
     assert_eq!(serde_json::from_str::<AssetId>(&json_asset).unwrap(), asset_id);
 
-    // Exhaustively verify all 20 domain ID newtypes construct from Uuid and serialize identically
+    // Exhaustively verify all 22 domain ID newtypes construct from Uuid and serialize identically
     let serialized_all = [
         serde_json::to_string(&ActivityId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&AlbumId::from(raw_uuid)).unwrap(),
@@ -201,12 +204,14 @@ fn all_twenty_id_newtypes_are_repr_transparent_and_preserve_uuid_wire_format() {
         serde_json::to_string(&MemoryId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&NotificationId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&PartnerId::from(raw_uuid)).unwrap(),
+        serde_json::to_string(&PasskeyId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&PersonId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&PluginId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&SessionId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&SharedLinkId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&StackId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&TagId::from(raw_uuid)).unwrap(),
+        serde_json::to_string(&UploadId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&UserId::from(raw_uuid)).unwrap(),
         serde_json::to_string(&WorkflowId::from(raw_uuid)).unwrap(),
     ];
@@ -307,9 +312,9 @@ fn redacted_debug_keeps_the_derived_layout() {
         format!("{:#?}", LoginCredentialDTO::new("me@example.com", "hunter2")),
         "LoginCredentialDTO {\n    email: \"me@example.com\",\n    password: \"[REDACTED]\",\n}"
     );
-    let update = |dto: UserUpdateMeDTO| format!("{dto:?}");
-    assert!(update(UserUpdateMeDTO::new()).contains("password: None"));
-    assert!(update(UserUpdateMeDTO::new().password("hunter2")).contains(r#"password: Some("[REDACTED]")"#));
+    let update = |dto: UserAdminUpdateDTO| format!("{dto:?}");
+    assert!(update(UserAdminUpdateDTO::new()).contains("password: None"));
+    assert!(update(UserAdminUpdateDTO::new().password("hunter2")).contains(r#"password: Some("[REDACTED]")"#));
 }
 
 #[test]
@@ -340,4 +345,45 @@ fn debug_never_prints_the_password_of_a_queued_job() {
         printed.contains(r#"data: "[REDACTED]""#) && !printed.contains("hunter2"),
         "{printed}"
     );
+}
+
+#[test]
+fn debug_never_prints_apprise_urls_one_time_codes_or_config_values() {
+    let apprise = AppriseNotificationsUpdate::new().urls(["tgram://hunter2/42"]);
+    let exchange = AuthCodeExchangeDTO::new("hunter2-code", "hunter2-verifier");
+    let field: AdminConfigFieldDTO = serde_json::from_value(json!({
+        "key": "notifications.smtp.transport.password",
+        "envName": "IMMICH_SMTP_PASSWORD",
+        "isEditable": true,
+        "value": "hunter2",
+        "sources": [{ "source": "database", "value": { "nested": "hunter2" } }]
+    }))
+    .expect("config field must deserialize");
+
+    for printed in [
+        format!("{apprise:?}"),
+        format!("{exchange:?}"),
+        format!("{field:?}"),
+        format!("{:?}", field.sources),
+    ] {
+        assert!(
+            printed.contains("[REDACTED]") && !printed.contains("hunter2"),
+            "{printed}"
+        );
+    }
+}
+
+#[test]
+fn v4_null_names_are_readable_and_sendable() {
+    let login: LoginResponseDTO = serde_json::from_value(json!({
+        "accessToken": "token", "isAdmin": false, "isOnboarded": true, "name": null, "profileImagePath": null,
+        "shouldChangePassword": false, "userEmail": "me@example.com",
+        "userId": "a1a2a3a4-b1b2-4c1c-8d1d-d1d2d3d4d5d6"
+    }))
+    .expect("a login without a name must deserialize");
+    assert_eq!((login.name, login.profile_image_path), (None, None));
+
+    let json = |dto: UserAdminUpdateDTO| serde_json::to_value(dto).unwrap();
+    assert_eq!(json(UserAdminUpdateDTO::new()), json!({}));
+    assert_eq!(json(UserAdminUpdateDTO::new().name_null()), json!({ "name": null }));
 }

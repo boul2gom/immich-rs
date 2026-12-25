@@ -1044,10 +1044,15 @@ impl UpdatePersonBuilder<'_> {
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<PersonResponseDTO, crate::Error> {
-        tracing::trace!(module = "people", method = "PUT", path = "/people/{id}", "HTTP request");
+        tracing::trace!(
+            module = "people",
+            method = "PATCH",
+            path = "/people/{id}",
+            "HTTP request"
+        );
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("people"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),

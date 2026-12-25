@@ -39,4 +39,4 @@ mod serde_helpers;
 pub use id::*;
 
 /// Target Immich `OpenAPI` version from which these models were generated.
-pub const TARGET_IMMICH_VERSION: &str = "v3.4.3";
+pub const TARGET_IMMICH_VERSION: &str = "v4.0.1";

@@ -15,7 +15,7 @@ const SECRET_PROPERTIES: [&str; 12] = [
 ];
 
 /// `(schema, property)` pairs holding a secret under a name that is harmless in other schemas.
-const SECRET_SCHEMA_PROPERTIES: [(&str, &str); 9] = [
+const SECRET_SCHEMA_PROPERTIES: [(&str, &str); 16] = [
     ("SharedLinkResponseDto", "key"),
     ("OAuthCallbackDto", "url"),
     ("OAuthCallbackDto", "state"),
@@ -26,6 +26,16 @@ const SECRET_SCHEMA_PROPERTIES: [(&str, &str); 9] = [
     ("SharedLinkResponseDto", "slug"),
     // Free-form object that may hold the temporary password of a new account.
     ("QueueJobResponseDto", "data"),
+    ("AuthCodeResponseDto", "code"),
+    ("AuthCodeExchangeDto", "code"),
+    // Apprise URLs embed the tokens of the services they notify.
+    ("AppriseNotificationsResponse", "urls"),
+    ("AppriseNotificationsUpdate", "urls"),
+    // On an Apprise server without a password, the ID alone gives access to the URLs it stores.
+    ("AdminConfigAppriseDto", "configId"),
+    // Any configuration value, passwords included.
+    ("AdminConfigFieldDto", "value"),
+    ("AdminConfigFieldSourceDto", "value"),
 ];
 
 /// Whether a property holds a secret that `Debug` must not print. Both names are the `OpenAPI` ones.

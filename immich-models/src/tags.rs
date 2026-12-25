@@ -56,13 +56,13 @@ impl TagBulkAssetsDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `count` | `i64` | ✓ | Number of assets tagged |
+/// | `count` | `i64` | ✓ | Number of assets tagged/untagged |
 ///
 /// See: <https://api.immich.app/models/TagBulkAssetsResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct TagBulkAssetsResponseDTO {
-    /// Number of assets tagged (required)
+    /// Number of assets tagged/untagged (required)
     pub count: i64,
 }
 
@@ -259,6 +259,81 @@ impl TagUpsertDTO {
     #[must_use]
     pub fn tags(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.tags = value.into_iter().map(Into::into).collect();
+        self
+    }
+}
+
+/// `TagsForAssetsDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs to retrieve tags for |
+///
+/// See: <https://api.immich.app/models/TagsForAssetsDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct TagsForAssetsDTO {
+    /// Asset IDs to retrieve tags for (required)
+    #[serde(rename = "assetIds")]
+    pub asset_ids: Vec<AssetId>,
+}
+
+impl TagsForAssetsDTO {
+    /// Creates a new [`TagsForAssetsDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(asset_ids: impl IntoIterator<Item = impl Into<AssetId>>) -> Self {
+        Self {
+            asset_ids: asset_ids.into_iter().map(Into::into).collect(),
+        }
+    }
+    /// Sets `asset_ids`.
+    #[must_use]
+    pub fn asset_ids(mut self, value: impl IntoIterator<Item = impl Into<AssetId>>) -> Self {
+        self.asset_ids = value.into_iter().map(Into::into).collect();
+        self
+    }
+}
+
+/// `TagsForAssetsResponseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) |  | Asset IDs associated with the tag |
+/// | `tag_id` | [`TagId`] | ✓ | Tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+///
+/// See: <https://api.immich.app/models/TagsForAssetsResponseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct TagsForAssetsResponseDTO {
+    /// Asset IDs associated with the tag
+    #[serde(rename = "assetIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub asset_ids: Vec<AssetId>,
+    /// Tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
+    #[serde(rename = "tagId")]
+    pub tag_id: TagId,
+}
+
+impl TagsForAssetsResponseDTO {
+    /// Creates a new [`TagsForAssetsResponseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(tag_id: impl Into<TagId>) -> Self {
+        Self {
+            asset_ids: Vec::new(),
+            tag_id: tag_id.into(),
+        }
+    }
+    /// Sets `asset_ids`.
+    #[must_use]
+    pub fn asset_ids(mut self, value: impl IntoIterator<Item = impl Into<AssetId>>) -> Self {
+        self.asset_ids = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `tag_id`.
+    #[must_use]
+    pub fn tag_id(mut self, value: impl Into<TagId>) -> Self {
+        self.tag_id = value.into();
         self
     }
 }

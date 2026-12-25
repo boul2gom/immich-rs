@@ -57,67 +57,6 @@ impl<'a> std::future::IntoFuture for CreatePartnerBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Partners::create_partner_deprecated`].
-#[derive(Debug, Clone)]
-#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
-pub struct CreatePartnerDeprecatedBuilder<'a> {
-    client: &'a crate::ImmichClient,
-    request_config: crate::core::RequestConfig,
-    id: UserId,
-}
-
-impl CreatePartnerDeprecatedBuilder<'_> {
-    /// Overrides or sets the timeout for this specific request.
-    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
-        self.request_config.set_timeout(timeout);
-        self
-    }
-    /// Adds a custom HTTP header to this specific request.
-    ///
-    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
-    /// when the request is sent.
-    pub fn header(
-        mut self,
-        key: impl TryInto<reqwest::header::HeaderName>,
-        value: impl TryInto<reqwest::header::HeaderValue>,
-    ) -> Self {
-        self.request_config.insert_header(key, value);
-        self
-    }
-    /// Sends the HTTP request and awaits the server response.
-    ///
-    /// # Errors
-    ///
-    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
-    pub async fn send(self) -> Result<PartnerResponseDTO, crate::Error> {
-        tracing::trace!(
-            module = "partners",
-            method = "POST",
-            path = "/partners/{id}",
-            "HTTP request"
-        );
-        let __seg_1 = self.id.to_string();
-        let mut request = self.client.prepare_request_segments(
-            reqwest::Method::POST,
-            &[
-                crate::core::PathSegment::Static("partners"),
-                crate::core::PathSegment::Param(__seg_1.as_str()),
-            ],
-        )?;
-        request = self.request_config.apply(request)?;
-        let response = self.client.execute::<PartnerResponseDTO>("partners", request).await?;
-        Ok(response)
-    }
-}
-
-impl<'a> std::future::IntoFuture for CreatePartnerDeprecatedBuilder<'a> {
-    type Output = Result<PartnerResponseDTO, crate::Error>;
-    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
-    fn into_future(self) -> Self::IntoFuture {
-        Box::pin(self.send())
-    }
-}
-
 /// Fluent request builder for [`Partners::get_partners`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
@@ -339,34 +278,6 @@ impl<'a> Partners<'a> {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
             body: body.into(),
-        }
-    }
-    /// Create a partner
-    ///
-    /// Create a new partner to share assets with.
-    ///
-    /// ### Parameters
-    ///
-    /// | Name | Type | Required | Description |
-    /// |------|------|:--------:|-------------|
-    /// | `id` | `UserId` | ✓ |  |
-    ///
-    /// ### Responses
-    ///
-    /// | Code | Description |
-    /// |------|-------------|
-    /// | `201` |  |
-    ///
-    /// **Returns:** `PartnerResponseDTO`
-    ///
-    /// # Errors
-    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(since = "1.0.0", note = "Deprecated since Immich v1.0.0.")]
-    pub fn create_partner_deprecated(&self, id: impl Into<UserId>) -> CreatePartnerDeprecatedBuilder<'a> {
-        CreatePartnerDeprecatedBuilder {
-            client: self.client,
-            request_config: crate::core::RequestConfig::default(),
-            id: id.into(),
         }
     }
     /// Retrieve partners

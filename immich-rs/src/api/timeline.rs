@@ -17,6 +17,7 @@ pub struct GetTimeBucketBuilder<'a> {
     request_config: crate::core::RequestConfig,
     album_id: Option<AlbumId>,
     bbox: Option<String>,
+    has_coordinates: Option<bool>,
     is_favorite: Option<bool>,
     is_trashed: Option<bool>,
     key: Option<String>,
@@ -40,6 +41,7 @@ impl std::fmt::Debug for GetTimeBucketBuilder<'_> {
             .field("request_config", &self.request_config)
             .field("album_id", &self.album_id)
             .field("bbox", &self.bbox)
+            .field("has_coordinates", &self.has_coordinates)
             .field("is_favorite", &self.is_favorite)
             .field("is_trashed", &self.is_trashed)
             .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
@@ -94,6 +96,16 @@ impl GetTimeBucketBuilder<'_> {
     /// Sets or clears `bbox`.
     pub fn set_bbox(mut self, value: Option<String>) -> Self {
         self.bbox = value;
+        self
+    }
+    /// Filter by GPS coordinates (true for assets with coordinates only, false for assets without)
+    pub fn has_coordinates(mut self, value: bool) -> Self {
+        self.has_coordinates = Some(value);
+        self
+    }
+    /// Sets or clears `hasCoordinates`.
+    pub fn set_has_coordinates(mut self, value: Option<bool>) -> Self {
+        self.has_coordinates = value;
         self
     }
     /// Filter by favorite status (true for favorites only, false for non-favorites only)
@@ -238,6 +250,8 @@ impl GetTimeBucketBuilder<'_> {
             album_id: Option<&'b AlbumId>,
             #[serde(rename = "bbox", skip_serializing_if = "Option::is_none")]
             bbox: Option<&'b String>,
+            #[serde(rename = "hasCoordinates", skip_serializing_if = "Option::is_none")]
+            has_coordinates: Option<&'b bool>,
             #[serde(rename = "isFavorite", skip_serializing_if = "Option::is_none")]
             is_favorite: Option<&'b bool>,
             #[serde(rename = "isTrashed", skip_serializing_if = "Option::is_none")]
@@ -278,6 +292,7 @@ impl GetTimeBucketBuilder<'_> {
         let query = QueryParams {
             album_id: self.album_id.as_ref(),
             bbox: self.bbox.as_ref(),
+            has_coordinates: self.has_coordinates.as_ref(),
             is_favorite: self.is_favorite.as_ref(),
             is_trashed: self.is_trashed.as_ref(),
             key: self.key.as_ref(),
@@ -318,6 +333,7 @@ pub struct GetTimeBucketsBuilder<'a> {
     request_config: crate::core::RequestConfig,
     album_id: Option<AlbumId>,
     bbox: Option<String>,
+    has_coordinates: Option<bool>,
     is_favorite: Option<bool>,
     is_trashed: Option<bool>,
     key: Option<String>,
@@ -340,6 +356,7 @@ impl std::fmt::Debug for GetTimeBucketsBuilder<'_> {
             .field("request_config", &self.request_config)
             .field("album_id", &self.album_id)
             .field("bbox", &self.bbox)
+            .field("has_coordinates", &self.has_coordinates)
             .field("is_favorite", &self.is_favorite)
             .field("is_trashed", &self.is_trashed)
             .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
@@ -393,6 +410,16 @@ impl GetTimeBucketsBuilder<'_> {
     /// Sets or clears `bbox`.
     pub fn set_bbox(mut self, value: Option<String>) -> Self {
         self.bbox = value;
+        self
+    }
+    /// Filter by GPS coordinates (true for assets with coordinates only, false for assets without)
+    pub fn has_coordinates(mut self, value: bool) -> Self {
+        self.has_coordinates = Some(value);
+        self
+    }
+    /// Sets or clears `hasCoordinates`.
+    pub fn set_has_coordinates(mut self, value: Option<bool>) -> Self {
+        self.has_coordinates = value;
         self
     }
     /// Filter by favorite status (true for favorites only, false for non-favorites only)
@@ -537,6 +564,8 @@ impl GetTimeBucketsBuilder<'_> {
             album_id: Option<&'b AlbumId>,
             #[serde(rename = "bbox", skip_serializing_if = "Option::is_none")]
             bbox: Option<&'b String>,
+            #[serde(rename = "hasCoordinates", skip_serializing_if = "Option::is_none")]
+            has_coordinates: Option<&'b bool>,
             #[serde(rename = "isFavorite", skip_serializing_if = "Option::is_none")]
             is_favorite: Option<&'b bool>,
             #[serde(rename = "isTrashed", skip_serializing_if = "Option::is_none")]
@@ -575,6 +604,7 @@ impl GetTimeBucketsBuilder<'_> {
         let query = QueryParams {
             album_id: self.album_id.as_ref(),
             bbox: self.bbox.as_ref(),
+            has_coordinates: self.has_coordinates.as_ref(),
             is_favorite: self.is_favorite.as_ref(),
             is_trashed: self.is_trashed.as_ref(),
             key: self.key.as_ref(),
@@ -627,6 +657,7 @@ impl<'a> Timeline<'a> {
     /// |------|------|:--------:|-------------|
     /// | `album_id` | `AlbumId` |  | Filter assets belonging to a specific album |
     /// | `bbox` | `String` |  | Bounding box coordinates as west,south,east,north (WGS84) |
+    /// | `has_coordinates` | `bool` |  | Filter by GPS coordinates (true for assets with coordinates only, false for assets without) |
     /// | `is_favorite` | `bool` |  | Filter by favorite status (true for favorites only, false for non-favorites only) |
     /// | `is_trashed` | `bool` |  | Filter by trash status (true for trashed assets only, false for non-trashed only) |
     /// | `key` | `String` |  |  |
@@ -658,6 +689,7 @@ impl<'a> Timeline<'a> {
             request_config: crate::core::RequestConfig::default(),
             album_id: None,
             bbox: None,
+            has_coordinates: None,
             is_favorite: None,
             is_trashed: None,
             key: None,
@@ -684,6 +716,7 @@ impl<'a> Timeline<'a> {
     /// |------|------|:--------:|-------------|
     /// | `album_id` | `AlbumId` |  | Filter assets belonging to a specific album |
     /// | `bbox` | `String` |  | Bounding box coordinates as west,south,east,north (WGS84) |
+    /// | `has_coordinates` | `bool` |  | Filter by GPS coordinates (true for assets with coordinates only, false for assets without) |
     /// | `is_favorite` | `bool` |  | Filter by favorite status (true for favorites only, false for non-favorites only) |
     /// | `is_trashed` | `bool` |  | Filter by trash status (true for trashed assets only, false for non-trashed only) |
     /// | `key` | `String` |  |  |
@@ -714,6 +747,7 @@ impl<'a> Timeline<'a> {
             request_config: crate::core::RequestConfig::default(),
             album_id: None,
             bbox: None,
+            has_coordinates: None,
             is_favorite: None,
             is_trashed: None,
             key: None,

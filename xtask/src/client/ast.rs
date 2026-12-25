@@ -2,7 +2,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::visit_mut::VisitMut;
 
-use super::openapi::{BodyKind, EndpointDef, ParamDef, ParamLocation};
+use super::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation};
 use crate::common::{camel_to_snake, snake_to_camel};
 
 struct TypeReplacer<'a, S: std::hash::BuildHasher> {
@@ -180,6 +180,12 @@ fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
                 BodyKind::Json => {
                     doc_lines.push(format!(" | `body` | `{}` | ✓ | JSON request body |", body.rust_type));
                 }
+                BodyKind::Binary { content_type } => {
+                    doc_lines.push(format!(
+                        " | `body` | `{}` | ✓ | `{content_type}` request body |",
+                        body.rust_type
+                    ));
+                }
             }
         }
     }
@@ -289,13 +295,8 @@ pub(crate) fn emit_endpoint<S: std::hash::BuildHasher>(
     let doc_lines = build_doc_lines(module_path, endpoint);
 
     let method_upper = endpoint.method.to_uppercase();
-    let reqwest_method = match method_upper.as_str() {
-        "POST" => quote! { reqwest::Method::POST },
-        "PUT" => quote! { reqwest::Method::PUT },
-        "DELETE" => quote! { reqwest::Method::DELETE },
-        "PATCH" => quote! { reqwest::Method::PATCH },
-        _ => quote! { reqwest::Method::GET },
-    };
+    let method_ident = format_ident!("{method_upper}");
+    let reqwest_method = quote! { reqwest::Method::#method_ident };
 
     let ret_type = if let Some(t) = &endpoint.response_type {
         let ty = map_type(t, type_map);
@@ -342,12 +343,15 @@ pub(crate) fn emit_endpoint<S: std::hash::BuildHasher>(
     )
 }
 
-/// `Debug` implementation of a builder whose query opens a shared link, printing `"[REDACTED]"` in place of the `key`
-/// and `slug` values. `None` when the builder holds neither: it derives `Debug`.
+/// `Debug` implementation of a builder whose query opens a shared link or whose body is raw bytes, printing
+/// `"[REDACTED]"` in place of the `key` and `slug` values and the length of the bytes. `None` when the builder holds none
+/// of them: it derives `Debug`.
 fn redacted_debug_impl(builder_ident: &proc_macro2::Ident, endpoint: &EndpointDef) -> Option<TokenStream> {
     let opens_shared_link =
         |param: &ParamDef| param.in_ == ParamLocation::Query && matches!(param.name.as_str(), "key" | "slug");
-    if !endpoint.params.iter().any(opens_shared_link) {
+    let is_binary = |body: &BodyDef| matches!(body.kind, BodyKind::Binary { .. });
+    let has_binary_body = endpoint.body.as_ref().is_some_and(is_binary);
+    if !has_binary_body && !endpoint.params.iter().any(opens_shared_link) {
         return None;
     }
 
@@ -365,6 +369,7 @@ fn redacted_debug_impl(builder_ident: &proc_macro2::Ident, endpoint: &EndpointDe
     let body_field = endpoint.body.as_ref().map(|body| match body.kind {
         BodyKind::Multipart => quote! { .field("form", &self.form) },
         BodyKind::Json | BodyKind::FormUrlEncoded => quote! { .field("body", &self.body) },
+        BodyKind::Binary { .. } => quote! { .field("body", &format_args!("{} bytes", self.body.len())) },
     });
 
     Some(quote! {
@@ -605,7 +610,7 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
                 builder_fields.push(quote! { form: reqwest::multipart::Form });
                 builder_inits.push(quote! { form });
             }
-            BodyKind::Json | BodyKind::FormUrlEncoded => {
+            BodyKind::Json | BodyKind::FormUrlEncoded | BodyKind::Binary { .. } => {
                 let body_ty = map_type(&body.rust_type, type_map);
                 req_fn_args.push(quote! { body: impl Into<#body_ty> });
                 builder_fields.push(quote! { body: #body_ty });
@@ -696,6 +701,14 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
                 request_builder = quote! {
                     #request_builder
                     request = request.json(&self.body);
+                };
+            }
+            BodyKind::Binary { content_type } => {
+                request_builder = quote! {
+                    #request_builder
+                    request = request
+                        .header(reqwest::header::CONTENT_TYPE, #content_type)
+                        .body(self.body);
                 };
             }
         }

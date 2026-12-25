@@ -5,10 +5,11 @@
 //! API endpoints for `albums`.
 
 use immich_models::albums::{
-    AddUsersDTO, AlbumResponseDTO, AlbumStatisticsResponseDTO, AlbumsAddAssetsDTO, AlbumsAddAssetsResponseDTO,
-    BulkIdResponseDTO, BulkIdsDTO, CreateAlbumDTO, MapMarkerResponseDTO, UpdateAlbumDTO, UpdateAlbumUserDTO,
+    AddUsersDTO, AlbumContributionResponseDTO, AlbumResponseDTO, AlbumStatisticsResponseDTO, AlbumsAddAssetsDTO,
+    AlbumsAddAssetsResponseDTO, BulkIdResponseDTO, BulkIdsDTO, CreateAlbumDTO, MapMarkerResponseDTO, UpdateAlbumDTO,
+    UpdateAlbumUserDTO,
 };
-use immich_models::id::{AlbumId, AssetId};
+use immich_models::id::{AlbumId, AssetId, UserId};
 
 /// Fluent request builder for [`Albums::add_assets_to_album`].
 #[derive(Debug, Clone)]
@@ -301,6 +302,71 @@ impl DeleteAlbumBuilder<'_> {
 
 impl<'a> std::future::IntoFuture for DeleteAlbumBuilder<'a> {
     type Output = Result<(), crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+/// Fluent request builder for [`Albums::get_album_contributions`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct GetAlbumContributionsBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+    id: AlbumId,
+}
+
+impl GetAlbumContributionsBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<Vec<AlbumContributionResponseDTO>, crate::Error> {
+        tracing::trace!(
+            module = "albums",
+            method = "GET",
+            path = "/albums/{id}/contributions",
+            "HTTP request"
+        );
+        let __seg_1 = self.id.to_string();
+        let mut request = self.client.prepare_request_segments(
+            reqwest::Method::GET,
+            &[
+                crate::core::PathSegment::Static("albums"),
+                crate::core::PathSegment::Param(__seg_1.as_str()),
+                crate::core::PathSegment::Static("contributions"),
+            ],
+        )?;
+        request = self.request_config.apply(request)?;
+        let response = self
+            .client
+            .execute::<Vec<AlbumContributionResponseDTO>>("albums", request)
+            .await?;
+        Ok(response)
+    }
+}
+
+impl<'a> std::future::IntoFuture for GetAlbumContributionsBuilder<'a> {
+    type Output = Result<Vec<AlbumContributionResponseDTO>, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
@@ -773,7 +839,7 @@ pub struct RemoveUserFromAlbumBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
     id: AlbumId,
-    user_id: String,
+    user_id: UserId,
 }
 
 impl RemoveUserFromAlbumBuilder<'_> {
@@ -807,13 +873,14 @@ impl RemoveUserFromAlbumBuilder<'_> {
             "HTTP request"
         );
         let __seg_1 = self.id.to_string();
+        let __seg_3 = self.user_id.to_string();
         let mut request = self.client.prepare_request_segments(
             reqwest::Method::DELETE,
             &[
                 crate::core::PathSegment::Static("albums"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),
                 crate::core::PathSegment::Static("user"),
-                crate::core::PathSegment::Param(self.user_id.as_str()),
+                crate::core::PathSegment::Param(__seg_3.as_str()),
             ],
         )?;
         request = self.request_config.apply(request)?;
@@ -900,7 +967,7 @@ pub struct UpdateAlbumUserBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
     id: AlbumId,
-    user_id: String,
+    user_id: UserId,
     body: UpdateAlbumUserDTO,
 }
 
@@ -935,13 +1002,14 @@ impl UpdateAlbumUserBuilder<'_> {
             "HTTP request"
         );
         let __seg_1 = self.id.to_string();
+        let __seg_3 = self.user_id.to_string();
         let mut request = self.client.prepare_request_segments(
             reqwest::Method::PUT,
             &[
                 crate::core::PathSegment::Static("albums"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),
                 crate::core::PathSegment::Static("user"),
-                crate::core::PathSegment::Param(self.user_id.as_str()),
+                crate::core::PathSegment::Param(__seg_3.as_str()),
             ],
         )?;
         request = self.request_config.apply(request)?;
@@ -1115,6 +1183,33 @@ impl<'a> Albums<'a> {
             id: id.into(),
         }
     }
+    /// Retrieve album contributions
+    ///
+    /// Retrieve the number of assets each user added to a specific album.
+    ///
+    /// ### Parameters
+    ///
+    /// | Name | Type | Required | Description |
+    /// |------|------|:--------:|-------------|
+    /// | `id` | `AlbumId` | ✓ |  |
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `200` |  |
+    ///
+    /// **Returns:** `Vec<AlbumContributionResponseDTO>`
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn get_album_contributions(&self, id: impl Into<AlbumId>) -> GetAlbumContributionsBuilder<'a> {
+        GetAlbumContributionsBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
+            id: id.into(),
+        }
+    }
     /// Retrieve an album
     ///
     /// Retrieve information about a specific album by its ID.
@@ -1274,7 +1369,7 @@ impl<'a> Albums<'a> {
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
     /// | `id` | `AlbumId` | ✓ | Album ID |
-    /// | `user_id` | `String` | ✓ | Album user ID, or "me" to reference the current user. |
+    /// | `user_id` | `UserId` | ✓ | Album user ID |
     ///
     /// ### Responses
     ///
@@ -1287,7 +1382,7 @@ impl<'a> Albums<'a> {
     pub fn remove_user_from_album(
         &self,
         id: impl Into<AlbumId>,
-        user_id: impl Into<String>,
+        user_id: impl Into<UserId>,
     ) -> RemoveUserFromAlbumBuilder<'a> {
         RemoveUserFromAlbumBuilder {
             client: self.client,
@@ -1338,7 +1433,7 @@ impl<'a> Albums<'a> {
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
     /// | `id` | `AlbumId` | ✓ | Album ID |
-    /// | `user_id` | `String` | ✓ | Album user ID, or "me" to reference the current user. |
+    /// | `user_id` | `UserId` | ✓ | Album user ID |
     /// | `body` | `UpdateAlbumUserDTO` | ✓ | JSON request body |
     ///
     /// ### Responses
@@ -1352,7 +1447,7 @@ impl<'a> Albums<'a> {
     pub fn update_album_user(
         &self,
         id: impl Into<AlbumId>,
-        user_id: impl Into<String>,
+        user_id: impl Into<UserId>,
         body: impl Into<UpdateAlbumUserDTO>,
     ) -> UpdateAlbumUserBuilder<'a> {
         UpdateAlbumUserBuilder {
