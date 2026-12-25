@@ -20,6 +20,7 @@ mod bulk;
 mod core;
 mod download;
 mod upload;
+mod upload_response;
 mod utils;
 
 pub use core::{BoxCloneSyncService, ByteStream, RequestConfig};
@@ -72,6 +73,7 @@ pub use progress::{ProgressSender, TransferProgress};
 pub use upload::UploadBytesOptions;
 #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
 pub use upload::UploadOptions;
+pub use upload_response::UploadResponse;
 pub use utils::checksum::calculate_bytes_checksum;
 #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
 pub use utils::checksum::calculate_file_checksum;
@@ -92,4 +94,5 @@ pub mod prelude {
     pub use crate::upload::UploadBytesOptions;
     #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
     pub use crate::upload::UploadOptions;
+    pub use crate::upload_response::UploadResponse;
 }

@@ -2,7 +2,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::visit_mut::VisitMut;
 
-use super::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation};
+use super::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation, UPLOAD_RESPONSE};
 use crate::common::{camel_to_snake, snake_to_camel};
 
 struct TypeReplacer<'a, S: std::hash::BuildHasher> {
@@ -110,6 +110,15 @@ pub fn emit_client_module<S: std::hash::BuildHasher>(
     }
 }
 
+/// What the spec does not say about an operation.
+fn extra_doc(operation_id: &str) -> Option<&'static str> {
+    match operation_id {
+        "startUpload" => Some(include_str!("start_upload.md")),
+        "resumeUpload" => Some(include_str!("resume_upload.md")),
+        _ => None,
+    }
+}
+
 fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
     let mut doc_lines = Vec::new();
     if let Some(summary) = &endpoint.summary {
@@ -137,6 +146,11 @@ fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
             endpoint.method.to_uppercase(),
             endpoint.path
         ));
+    }
+
+    if let Some(doc) = extra_doc(&endpoint.operation_id) {
+        doc_lines.push(String::new());
+        doc_lines.extend(doc.lines().map(|line| format!(" {line}")));
     }
 
     let all_params_len = endpoint.params.len() + usize::from(endpoint.body.is_some());
@@ -308,8 +322,13 @@ pub(crate) fn emit_endpoint<S: std::hash::BuildHasher>(
     let trace_module = module_path;
     let module_struct_name = snake_to_camel(last_part);
 
-    let return_stmt = if endpoint.response_type.is_some() {
-        if endpoint.is_raw_response {
+    let return_stmt = if let Some(response_type) = &endpoint.response_type {
+        if response_type == UPLOAD_RESPONSE {
+            quote! {
+                let raw_response = self.client.execute_stream(#trace_module, request).await?;
+                crate::UploadResponse::from_response(raw_response).await
+            }
+        } else if endpoint.is_raw_response {
             quote! {
                 let raw_response = self.client.execute_stream(#trace_module, request).await?;
                 Ok(crate::ByteStream::new(raw_response))

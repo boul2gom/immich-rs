@@ -467,3 +467,91 @@ fn newest_stable_tag_orders_numerically_and_skips_release_candidates() {
     assert_eq!(xtask::newest_stable_tag(refs).as_deref(), Some("v3.4.10"));
     assert_eq!(xtask::newest_stable_tag(["refs/tags/v5.0.0-rc.0"]), None);
 }
+
+fn upload_operation(responses: &Value) -> Value {
+    spec_with_operation("patch", &json!({ "operationId": "doThing", "responses": responses }))
+}
+
+#[test]
+fn success_response_with_an_upload_header_returns_an_upload_response() {
+    let headers = json!({ "Upload-Offset": { "schema": { "type": "integer" } } });
+    let asset = json!({ "application/json": { "schema": { "$ref": "#/components/schemas/AssetMediaResponseDto" } } });
+    for (responses, expected) in [
+        (json!({ "204": { "headers": headers } }), Some("crate::UploadResponse")),
+        (
+            json!({ "200": { "content": asset }, "201": { "headers": headers } }),
+            Some("crate::UploadResponse"),
+        ),
+        (
+            json!({ "104": { "headers": headers }, "204": {}, "409": { "headers": headers } }),
+            None,
+        ),
+        (json!({ "204": { "headers": { "Accept-Patch": {} } } }), None),
+    ] {
+        let endpoints = extract_endpoints(&upload_operation(&responses)).unwrap();
+        assert_eq!(endpoints[0].response_type.as_deref(), expected, "{responses}");
+    }
+}
+
+#[test]
+fn upload_response_the_sdk_cannot_read_is_an_error_naming_the_route() {
+    let headers = json!({ "Upload-Offset": {} });
+    let album = json!({ "application/json": { "schema": { "$ref": "#/components/schemas/AlbumResponseDto" } } });
+    for responses in [
+        json!({ "204": { "headers": { "Upload-Offset": {}, "Upload-Expires": {} } } }),
+        json!({ "200": { "headers": headers, "content": album } }),
+        json!({ "200": { "headers": headers, "content": { "text/plain": {} } } }),
+    ] {
+        let error = extract_endpoints(&upload_operation(&responses))
+            .expect_err("a response the SDK cannot read must be an error")
+            .to_string();
+        assert!(error.contains("patch /things"), "{responses}: {error}");
+    }
+}
+
+#[test]
+fn upload_routes_return_an_upload_response_or_nothing() {
+    let returned: std::collections::BTreeMap<String, Option<String>> = extract_endpoints(&real_spec())
+        .unwrap()
+        .into_iter()
+        .filter(|endpoint| endpoint.path.starts_with("/uploads"))
+        .map(|endpoint| (endpoint.operation_id, endpoint.response_type))
+        .collect();
+    let expected = [
+        ("startUpload", Some("crate::UploadResponse")),
+        ("resumeUpload", Some("crate::UploadResponse")),
+        ("getUploadStatus", Some("crate::UploadResponse")),
+        ("getUploadOptions", Some("crate::UploadResponse")),
+        ("cancelUpload", None),
+        ("uploadSidecar", None),
+    ];
+    assert_eq!(
+        returned,
+        expected
+            .map(|(name, ty)| (name.to_string(), ty.map(String::from)))
+            .into()
+    );
+}
+
+#[test]
+fn upload_docs_show_the_header_values_and_the_conflict_after_a_retry() {
+    let endpoints = extract_endpoints(&real_spec()).unwrap();
+    let code = emit_client_module("assets/uploads", &endpoints, &[], &std::collections::HashMap::new()).to_string();
+    let (resume, start) = code
+        .split_once("pub fn resume_upload")
+        .expect("resume_upload comes before start_upload");
+    for expected in [
+        "%c3%a9t%c3%a9",
+        "sha=:",
+        "alpha",
+        "upload_asset",
+        "live-photo-video-id=",
+        "409",
+    ] {
+        assert!(start.contains(expected), "{expected} is missing from `start_upload`");
+    }
+    assert!(
+        resume.contains("retried automatically"),
+        "the 409 after a retry is missing from `resume_upload`"
+    );
+}

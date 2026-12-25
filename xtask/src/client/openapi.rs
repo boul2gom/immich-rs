@@ -1,5 +1,5 @@
 use anyhow::{Context, Result, bail};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::common::spec::{base_type, is_nullable, without_null};
 
@@ -47,6 +47,12 @@ const fn binary_body(content_type: &'static str) -> (&'static str, BodyKind) {
 
 /// Methods a path can declare, all available as constants of `reqwest::Method`.
 const HTTP_METHODS: [&str; 7] = ["get", "post", "put", "patch", "delete", "options", "head"];
+
+/// Type of the responses whose information is in `Upload-*` headers.
+pub(crate) const UPLOAD_RESPONSE: &str = "crate::UploadResponse";
+
+/// `Upload-*` headers that `UploadResponse` reads, in lower case.
+const UPLOAD_HEADERS: [&str; 4] = ["upload-complete", "upload-length", "upload-limit", "upload-offset"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BodyDef {
@@ -134,6 +140,45 @@ fn body_has_cursor(spec: &Value, schema: &Value) -> Result<bool> {
     Ok(schema
         .get("properties")
         .is_some_and(|props| props.get("cursor").is_some()))
+}
+
+/// Whether a success response declares an `Upload-*` header. What `UploadResponse` cannot hold is an error.
+fn is_upload_response(responses: &Map<String, Value>) -> Result<bool> {
+    let success: Vec<&Value> = responses
+        .iter()
+        .filter(|(code, _)| code.starts_with('2'))
+        .map(|(_, response)| response)
+        .collect();
+    let upload_headers: Vec<String> = success
+        .iter()
+        .filter_map(|response| response["headers"].as_object())
+        .flat_map(Map::keys)
+        .map(|name| name.to_ascii_lowercase())
+        .filter(|name| name.starts_with("upload-"))
+        .collect();
+    if upload_headers.is_empty() {
+        return Ok(false);
+    }
+
+    if let Some(unknown) = upload_headers
+        .iter()
+        .find(|name| !UPLOAD_HEADERS.contains(&name.as_str()))
+    {
+        bail!("response header `{unknown}` is not supported");
+    }
+    for (content_type, media) in success
+        .iter()
+        .filter_map(|response| response["content"].as_object())
+        .flatten()
+    {
+        let schema = &media["schema"];
+        let is_asset =
+            !is_nullable(schema) && resolve_rust_type(schema) == ("AssetMediaResponseDTO".to_string(), false);
+        if content_type != "application/json" || !is_asset {
+            bail!("an upload response with a `{content_type}` body of schema {schema} is not supported");
+        }
+    }
+    Ok(true)
 }
 
 #[doc(hidden)]
@@ -250,7 +295,11 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                     .get("200")
                     .or_else(|| responses.get("201"))
                     .or_else(|| responses.get("202"));
-                if let Some(resp) = success {
+                if is_upload_response(responses)
+                    .with_context(|| format!("{method} {path}: cannot read the upload response"))?
+                {
+                    response_type = Some(UPLOAD_RESPONSE.to_string());
+                } else if let Some(resp) = success {
                     if let Some(content) = resp.get("content").and_then(|c| c.as_object()) {
                         if let Some(json) = content.get("application/json") {
                             let schema = &json["schema"];

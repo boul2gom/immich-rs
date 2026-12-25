@@ -4,7 +4,6 @@
 
 //! API endpoints for `uploads`.
 
-use immich_models::assets::AssetMediaResponseDTO;
 use immich_models::id::UploadId;
 
 /// Fluent request builder for [`Uploads::cancel_upload`].
@@ -145,7 +144,7 @@ impl GetUploadOptionsBuilder<'_> {
     /// # Errors
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
-    pub async fn send(self) -> Result<(), crate::Error> {
+    pub async fn send(self) -> Result<crate::UploadResponse, crate::Error> {
         tracing::trace!(
             module = "assets/uploads",
             method = "OPTIONS",
@@ -154,13 +153,13 @@ impl GetUploadOptionsBuilder<'_> {
         );
         let mut request = self.client.prepare_request(reqwest::Method::OPTIONS, "/uploads")?;
         request = self.request_config.apply(request)?;
-        self.client.execute_unit("assets/uploads", request).await?;
-        Ok(())
+        let raw_response = self.client.execute_stream("assets/uploads", request).await?;
+        crate::UploadResponse::from_response(raw_response).await
     }
 }
 
 impl<'a> std::future::IntoFuture for GetUploadOptionsBuilder<'a> {
-    type Output = Result<(), crate::Error>;
+    type Output = Result<crate::UploadResponse, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
@@ -233,7 +232,7 @@ impl GetUploadStatusBuilder<'_> {
     /// # Errors
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
-    pub async fn send(self) -> Result<(), crate::Error> {
+    pub async fn send(self) -> Result<crate::UploadResponse, crate::Error> {
         #[derive(serde::Serialize)]
         struct QueryParams<'b> {
             #[serde(rename = "key", skip_serializing_if = "Option::is_none")]
@@ -261,13 +260,13 @@ impl GetUploadStatusBuilder<'_> {
             slug: self.slug.as_ref(),
         };
         request = request.query(&query);
-        self.client.execute_unit("assets/uploads", request).await?;
-        Ok(())
+        let raw_response = self.client.execute_stream("assets/uploads", request).await?;
+        crate::UploadResponse::from_response(raw_response).await
     }
 }
 
 impl<'a> std::future::IntoFuture for GetUploadStatusBuilder<'a> {
-    type Output = Result<(), crate::Error>;
+    type Output = Result<crate::UploadResponse, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
@@ -358,7 +357,7 @@ impl ResumeUploadBuilder<'_> {
     /// # Errors
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
-    pub async fn send(self) -> Result<AssetMediaResponseDTO, crate::Error> {
+    pub async fn send(self) -> Result<crate::UploadResponse, crate::Error> {
         #[derive(serde::Serialize)]
         struct QueryParams<'b> {
             #[serde(rename = "key", skip_serializing_if = "Option::is_none")]
@@ -394,16 +393,13 @@ impl ResumeUploadBuilder<'_> {
         request = request
             .header(reqwest::header::CONTENT_TYPE, "application/partial-upload")
             .body(self.body);
-        let response = self
-            .client
-            .execute::<AssetMediaResponseDTO>("assets/uploads", request)
-            .await?;
-        Ok(response)
+        let raw_response = self.client.execute_stream("assets/uploads", request).await?;
+        crate::UploadResponse::from_response(raw_response).await
     }
 }
 
 impl<'a> std::future::IntoFuture for ResumeUploadBuilder<'a> {
-    type Output = Result<AssetMediaResponseDTO, crate::Error>;
+    type Output = Result<crate::UploadResponse, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
@@ -516,7 +512,7 @@ impl StartUploadBuilder<'_> {
     /// # Errors
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
-    pub async fn send(self) -> Result<AssetMediaResponseDTO, crate::Error> {
+    pub async fn send(self) -> Result<crate::UploadResponse, crate::Error> {
         #[derive(serde::Serialize)]
         struct QueryParams<'b> {
             #[serde(rename = "key", skip_serializing_if = "Option::is_none")]
@@ -551,16 +547,13 @@ impl StartUploadBuilder<'_> {
         request = request
             .header(reqwest::header::CONTENT_TYPE, "application/octet-stream")
             .body(self.body);
-        let response = self
-            .client
-            .execute::<AssetMediaResponseDTO>("assets/uploads", request)
-            .await?;
-        Ok(response)
+        let raw_response = self.client.execute_stream("assets/uploads", request).await?;
+        crate::UploadResponse::from_response(raw_response).await
     }
 }
 
 impl<'a> std::future::IntoFuture for StartUploadBuilder<'a> {
-    type Output = Result<AssetMediaResponseDTO, crate::Error>;
+    type Output = Result<crate::UploadResponse, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
@@ -730,6 +723,8 @@ impl<'a> Uploads<'a> {
     /// |------|-------------|
     /// | `200` | The upload limits |
     ///
+    /// **Returns:** `crate::UploadResponse`
+    ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
     pub fn get_upload_options(&self) -> GetUploadOptionsBuilder<'a> {
@@ -756,6 +751,8 @@ impl<'a> Uploads<'a> {
     /// |------|-------------|
     /// | `204` | The state of the upload |
     ///
+    /// **Returns:** `crate::UploadResponse`
+    ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
     pub fn get_upload_status(&self, id: impl Into<UploadId>) -> GetUploadStatusBuilder<'a> {
@@ -770,6 +767,9 @@ impl<'a> Uploads<'a> {
     /// Resume an upload
     ///
     /// Appends data to a resumable upload at the offset in the Upload-Offset header.
+    ///
+    /// Requests are retried automatically, so a `409` can mean that the server already has this part, or its beginning. Call
+    /// `get_upload_status` and continue from its `offset`.
     ///
     /// ### Parameters
     ///
@@ -791,7 +791,7 @@ impl<'a> Uploads<'a> {
     /// | `204` | The data was appended |
     /// | `409` | Upload-Offset does not match the offset of the upload |
     ///
-    /// **Returns:** `AssetMediaResponseDTO`
+    /// **Returns:** `crate::UploadResponse`
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
@@ -818,6 +818,50 @@ impl<'a> Uploads<'a> {
     ///
     /// Starts a resumable upload of an asset. The request can carry the whole file or only its first part.
     ///
+    /// Immich marks the `/uploads` routes as alpha: they can change in any version. `ImmichClient::upload_asset` stays
+    /// the normal way to upload a file.
+    ///
+    /// The two required headers are RFC 9651 dictionaries, sent as you write them:
+    /// - `repr_digest` is `sha=:<base64>:`, the SHA-1 of the whole file, not of the part you send. The base64 encodes
+    ///   the 20 bytes of the hash, not the hexadecimal text that `calculate_bytes_checksum` returns.
+    /// - `x_immich_asset_data` needs `original-file-name`, `file-created-at` and `file-modified-at`. It also accepts
+    ///   `is-favorite` (`?1` or `?0`), `visibility`, `live-photo-video-id` and `i-cloud-id`. Text values are quoted, for
+    ///   example `live-photo-video-id="a1a2a3a4-b1b2-4c1c-8d1d-d1d2d3d4d5d6"`. A name that is not ASCII is
+    ///   a display string, `%"..."`: each byte of its UTF-8 that is not printable ASCII, and each `%` and `"`, is
+    ///   written `%` and two lower-case hexadecimal digits.
+    ///
+    /// To send the file in several parts, set `upload_complete("?0")` and `upload_length`, the size of the whole file.
+    /// The answer has the `upload_id` that `resume_upload` takes.
+    ///
+    /// Interruptions and retries:
+    /// - Keep the first part small and save the `upload_id`. If `start_upload` is interrupted, the ID is lost, and calling it
+    ///   again for the same file restarts the upload from zero.
+    /// - Requests are retried automatically, so a `409` from `resume_upload` can mean that the server already has the part, or
+    ///   its beginning. Call `get_upload_status` and continue from its `offset`.
+    /// - For the same reason, a `duplicate` status on the last part can be this same upload: the `id` of the asset is then the
+    ///   `upload_id`.
+    ///
+    /// ```rust,no_run
+    /// # async fn example(client: &immich_rs::ImmichClient, first_part: Vec<u8>) -> Result<(), immich_rs::Error> {
+    /// // été.jpg
+    /// let asset_data = concat!(
+    ///     r#"original-file-name=%"%c3%a9t%c3%a9.jpg", "#,
+    ///     r#"file-created-at="2024-07-14T09:30:00Z", "#,
+    ///     r#"file-modified-at="2024-07-14T09:30:00Z", "#,
+    ///     "is-favorite=?1",
+    /// );
+    /// let started = client
+    ///     .assets()
+    ///     .uploads()
+    ///     .start_upload("sha=:qZk+NkcGgWq6PiVxeFDCbJzQ2J0=:", asset_data, first_part)
+    ///     .upload_complete("?0")
+    ///     .upload_length(8_000_000)
+    ///     .await?;
+    /// println!("{:?}", started.upload_id);
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
     /// ### Parameters
     ///
     /// | Name | Type | Required | Description |
@@ -839,7 +883,7 @@ impl<'a> Uploads<'a> {
     /// | `200` | The upload is complete, or the file is a duplicate |
     /// | `201` | The upload was created and is incomplete |
     ///
-    /// **Returns:** `AssetMediaResponseDTO`
+    /// **Returns:** `crate::UploadResponse`
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.

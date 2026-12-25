@@ -90,6 +90,7 @@
   - [11. Real-time Events with Socket.IO](#11-real-time-events-with-socketio)
   - [12. Safe `OpenAPI` Forward Compatibility](#12-safe-openapi-forward-compatibility)
   - [13. Zero-Network Test Mocking](#13-zero-network-test-mocking)
+  - [14. Resumable Uploads](#14-resumable-uploads)
 - [🌐 WebAssembly (WASM) & Browser Support](#-webassembly-wasm--browser-support)
 - [🛠️ Examples Walkthrough](#️-examples-walkthrough)
 - [💡 Features coming soon](#-features-coming-soon)
@@ -594,6 +595,40 @@ assert_eq!(ver.major, 4);
 # }
 ```
 
+### 14. Resumable Uploads
+
+`client.assets().uploads()` sends a file in several parts, one call per part. Immich marks these routes as alpha, so `upload_asset` stays the normal way to upload:
+
+```rust,no_run
+# use immich_rs::ImmichClient;
+# async fn example(client: &ImmichClient, first: Vec<u8>, last: Vec<u8>) -> Result<(), immich_rs::Error> {
+let uploads = client.assets().uploads();
+
+// SHA-1 of the whole file, in base64
+let digest = "sha=:qZk+NkcGgWq6PiVxeFDCbJzQ2J0=:";
+let asset_data = r#"original-file-name="clip.mp4", file-created-at="2024-07-14T09:30:00Z", file-modified-at="2024-07-14T09:30:00Z""#;
+
+let started = uploads
+    .start_upload(digest, asset_data, first)
+    .upload_complete("?0") // more parts will follow
+    .upload_length(8_000_000) // size of the whole file
+    .await?;
+
+// No ID when the server already has the file: `started.asset` is then the duplicate
+if let Some(id) = started.upload_id {
+    let status = uploads.get_upload_status(id).await?;
+    // `last` is the file from this offset to its end
+    if let Some(offset) = status.offset {
+        let done = uploads.resume_upload(id, "?1", offset, last).await?;
+        println!("Uploaded: {:?}", done.asset);
+    }
+}
+# Ok(())
+# }
+```
+
+Keep the first part small and save its `upload_id`: without it, an interrupted upload restarts from zero. The documentation of `start_upload` describes the header values, the retries and the interruptions.
+
 ---
 
 ## 🌐 WebAssembly (WASM) & Browser Support
@@ -631,7 +666,7 @@ Explore complete executable scripts in the [`immich-rs/examples`](immich-rs/exam
 
 ## 💡 Features coming soon
 
-- [ ] **Resumable Chunked Uploads**: TUS or custom chunked upload protocol support for huge multi-gigabyte video files.
+- [ ] **Resumable Upload Helper**: Splitting, sending and resuming a huge file in one call, on top of the `/uploads` routes.
 - [ ] **CLI Tool (`immich-cli`)**: Standalone binary for command-line backup, sync, and album management.
 - [ ] **Client Caching**: Optional cache middleware for thumbnail images and repeated immutable asset queries.
 - [ ] **OpenTelemetry Tracing Middleware**: Distributed tracing propagation via W3C `TraceContext` headers.

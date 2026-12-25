@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 This version targets Immich `v4.0.1`. To keep using an Immich v3 server, stay on `2.x`.
 
 ### Added
-- **Resumable uploads**: `client.assets().uploads()` gives access to the `/uploads` routes, with the new `UploadId`.
+- **Resumable uploads**: `client.assets().uploads()` gives access to the `/uploads` routes, with the new `UploadId`. The calls that Immich answers with headers return an `UploadResponse`: the upload ID, the offset, the limits, and the asset once the upload is complete. Immich marks these routes as alpha, so `upload_asset` stays the normal way to upload.
 - **Other new v4 routes**: one-time login codes (`create_auth_code`, `exchange_auth_code`), Apprise notifications (`get_apprise_tags`, `send_test_apprise_admin`), notification and storage template previews, the source of each setting (`get_admin_config_fields`), album contributions, and tags of several assets at once (`query_tags_for_assets`, `bulk_untag_assets`).
 - **New fields**: pinned albums (`AlbumResponseDTO::is_pinned`, `UpdateAlbumDTO::is_pinned`), `SmartSearchDTO::cursor`, and `has_coordinates` on the timeline requests.
 
