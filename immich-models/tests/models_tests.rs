@@ -8,7 +8,7 @@ use immich_models::id::{
     ActivityId, AlbumId, ApiKeyId, AssetFileId, AssetId, ClusterGroupId, DuplicateId, FaceId, LibraryId, MemoryId,
     NotificationId, PartnerId, PersonId, PluginId, SessionId, SharedLinkId, StackId, TagId, UserId, WorkflowId,
 };
-use immich_models::libraries::{CreateLibraryDTO, LibraryResponseDTO};
+use immich_models::libraries::{CreateLibraryDTO, LibraryResponseDTO, UpdateLibraryDTO};
 use immich_models::search::{MetadataSearchDTO, NumberFilterNullable};
 use immich_models::server::ServerFeatureLevel;
 use immich_models::shared_links::SharedLinkEditDTO;
@@ -261,4 +261,26 @@ fn unrated_filter_is_expressible() {
     let value = serde_json::to_value(search).unwrap();
     assert!(value["rating"].is_null() && value.get("rating").is_some());
     assert!(value["tagIds"].is_null() && value.get("tagIds").is_some());
+}
+
+#[test]
+fn update_lists_distinguish_absent_from_empty() {
+    let json = |dto: UpdateLibraryDTO| serde_json::to_value(dto).unwrap();
+    assert_eq!(json(UpdateLibraryDTO::new()), json!({}));
+    assert_eq!(
+        json(UpdateLibraryDTO::new().exclusion_patterns(["**/tmp/**"])),
+        json!({"exclusionPatterns": ["**/tmp/**"]})
+    );
+    assert_eq!(
+        json(UpdateLibraryDTO::new().exclusion_patterns(Vec::<String>::new())),
+        json!({"exclusionPatterns": []})
+    );
+    assert_eq!(
+        json(
+            UpdateLibraryDTO::new()
+                .exclusion_patterns(["a"])
+                .set_exclusion_patterns(None)
+        ),
+        json!({})
+    );
 }

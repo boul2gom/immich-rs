@@ -726,18 +726,62 @@ pub fn transform_tri_state_fields<S1: std::hash::BuildHasher, S2: std::hash::Bui
                 "{rust_name} already has a field named `{null_setter}`, which is the null setter of `{field_ident}`"
             );
 
-            let rename = get_serde_rename(field).map(|name| quote! { rename = #name, });
-            field.attrs.retain(|a| !a.path().is_ident("serde"));
-            field.attrs.push(syn::parse_quote!(#[serde(
-                #rename
-                default,
-                skip_serializing_if = "Option::is_none",
-                deserialize_with = "crate::serde_helpers::double_option"
-            )]));
+            rebuild_optional_serde_attr(field, Some("crate::serde_helpers::double_option"));
             let ty = &field.ty;
             field.ty = syn::parse_quote!(Option<#ty>);
         }
     }
+}
+
+/// Turns the optional, non-nullable arrays of `PUT`/`PATCH` bodies into `Option<Vec<T>>`,
+/// so that an absent list and an empty one (which clears it) are two different values.
+pub fn transform_optional_update_lists<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    schema_docs: &HashMap<String, SchemaDoc, S1>,
+    rename_map: &HashMap<String, String, S2>,
+    usage: &SchemaUsage,
+) {
+    for item in &mut file.items {
+        let syn::Item::Struct(s) = item else {
+            continue;
+        };
+        let rust_name = s.ident.to_string();
+        let original_name = rename_map.get(&rust_name).unwrap_or(&rust_name);
+        let Some(schema_doc) = schema_docs
+            .get(original_name)
+            .filter(|_| usage.is_update(original_name))
+        else {
+            continue;
+        };
+
+        for field in &mut s.fields {
+            let wire_name = get_wire_field_name(field);
+            let is_optional_list = is_vec_type(&field.ty)
+                && schema_doc
+                    .properties
+                    .iter()
+                    .any(|p| p.original_name == wire_name && !p.nullable && !p.required);
+            if is_optional_list {
+                rebuild_optional_serde_attr(field, None);
+                let ty = &field.ty;
+                field.ty = syn::parse_quote!(Option<#ty>);
+            }
+        }
+    }
+}
+
+/// Replaces the serde attributes of a field with `rename` (kept), `default`, `skip_serializing_if = "Option::is_none"`
+/// and `deserialize_with` when given.
+fn rebuild_optional_serde_attr(field: &mut syn::Field, deserialize_with: Option<&str>) {
+    let rename = get_serde_rename(field).map(|name| quote! { rename = #name, });
+    let deserialize_with = deserialize_with.map(|path| quote! { , deserialize_with = #path });
+    field.attrs.retain(|a| !a.path().is_ident("serde"));
+    field.attrs.push(syn::parse_quote!(#[serde(
+        #rename
+        default,
+        skip_serializing_if = "Option::is_none"
+        #deserialize_with
+    )]));
 }
 
 /// Name of the method sending an explicit `null` for a field, without the `_` that escapes keywords (`type_`).

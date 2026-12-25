@@ -773,8 +773,8 @@ pub struct WorkflowUpdateDTO {
         deserialize_with = "crate::serde_helpers::double_option"
     )]
     pub name: Option<Option<String>>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub steps: Vec<WorkflowStepDTO>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steps: Option<Vec<WorkflowStepDTO>>,
     /// Workflow trigger type
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub trigger: Option<WorkflowTrigger>,
@@ -790,7 +790,7 @@ impl WorkflowUpdateDTO {
             enabled: None,
             logging: None,
             name: None,
-            steps: Vec::new(),
+            steps: None,
             trigger: None,
         }
     }
@@ -857,7 +857,13 @@ impl WorkflowUpdateDTO {
     /// Sets `steps`.
     #[must_use]
     pub fn steps(mut self, value: impl IntoIterator<Item = WorkflowStepDTO>) -> Self {
-        self.steps = value.into_iter().collect();
+        self.steps = Some(value.into_iter().collect());
+        self
+    }
+    /// Sets or clears `steps`.
+    #[must_use]
+    pub fn set_steps(mut self, value: Option<Vec<WorkflowStepDTO>>) -> Self {
+        self.steps = value;
         self
     }
     /// Sets `trigger`.

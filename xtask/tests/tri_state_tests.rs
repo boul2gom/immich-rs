@@ -121,3 +121,85 @@ fn generation_stops_when_a_null_setter_would_collide_with_a_field() {
         "slugNull": { "type": "boolean" }
     })));
 }
+
+#[test]
+fn optional_non_nullable_arrays_of_update_schemas_are_option_vec() {
+    let spec = real_spec();
+    let usage = SchemaUsage::from_spec(&spec);
+    let mut expected = BTreeSet::new();
+    let mut arrays = BTreeSet::new();
+    let mut nullable_arrays = BTreeSet::new();
+    for (schema_name, schema) in spec["components"]["schemas"].as_object().expect("schemas") {
+        let required = schema["required"].as_array().cloned().unwrap_or_default();
+        for (prop, prop_schema) in schema["properties"].as_object().into_iter().flatten() {
+            if prop_schema["type"] != "array" {
+                continue;
+            }
+            let field = (rename_type(schema_name), prop.clone());
+            arrays.insert(field.clone());
+            if prop_schema["nullable"] == true {
+                nullable_arrays.insert(field);
+            } else if usage.is_update(schema_name) && !required.contains(&json!(prop)) {
+                expected.insert(field);
+            }
+        }
+    }
+
+    let file = build_models_ast(&spec).expect("build_models_ast must succeed");
+    let generated: BTreeSet<(String, String)> = struct_fields(&file)
+        .filter(|(_, _, ty)| {
+            extract_option_inner(ty).is_some_and(|inner| inner.to_token_stream().to_string().starts_with("Vec"))
+        })
+        .map(|(name, wire, _)| (name, wire))
+        .collect();
+
+    assert!(expected.contains(&("UpdateLibraryDTO".to_string(), "exclusionPatterns".to_string())));
+    assert_eq!(
+        expected.difference(&generated).collect::<Vec<_>>(),
+        Vec::<&(String, String)>::new()
+    );
+    // Any other array turned into `Option<Vec<_>>` must be nullable, never a converted required one
+    // (binary strings are `Vec<u8>` too, but are not arrays in the spec).
+    let over_converted: Vec<_> = generated
+        .difference(&expected)
+        .filter(|field| arrays.contains(*field) && !nullable_arrays.contains(*field))
+        .collect();
+    assert_eq!(
+        over_converted,
+        Vec::<&(String, String)>::new(),
+        "converted although required"
+    );
+    assert_eq!(
+        field_type(&file, "UpdateLibraryDTO", "exclusionPatterns"),
+        "Option<Vec<String>>"
+    );
+    assert_eq!(
+        field_type(&file, "CreateLibraryDTO", "exclusionPatterns"),
+        "Vec<String>"
+    );
+}
+
+#[test]
+fn update_array_becomes_option_vec_and_nullable_array_stays_tri_state() {
+    let file = build_models_ast(&sample_spec(&json!({
+        "owner": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "ids": { "type": "array", "items": { "type": "string" }, "nullable": true }
+    })))
+    .expect("build_models_ast must succeed");
+
+    assert_eq!(field_type(&file, "EditDTO", "owner"), "Vec<String>");
+    assert_eq!(field_type(&file, "EditDTO", "tags"), "Option<Vec<String>>");
+    assert_eq!(field_type(&file, "EditDTO", "ids"), "Option<Option<Vec<String>>>");
+}
+
+#[test]
+fn array_of_a_create_only_schema_stays_a_plain_vec() {
+    let mut spec = sample_spec(&json!({ "tags": { "type": "array", "items": { "type": "string" } } }));
+    spec["paths"]["/items"] = json!({
+        "post": spec["paths"]["/items"]["patch"].clone()
+    });
+    let file = build_models_ast(&spec).expect("build_models_ast must succeed");
+
+    assert_eq!(field_type(&file, "EditDTO", "tags"), "Vec<String>");
+}

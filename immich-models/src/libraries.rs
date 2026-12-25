@@ -288,15 +288,11 @@ impl LibraryStatsResponseDTO {
 #[non_exhaustive]
 pub struct UpdateLibraryDTO {
     /// Exclusion patterns (max 128)
-    #[serde(
-        rename = "exclusionPatterns",
-        default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
-    )]
-    pub exclusion_patterns: Vec<String>,
+    #[serde(rename = "exclusionPatterns", default, skip_serializing_if = "Option::is_none")]
+    pub exclusion_patterns: Option<Vec<String>>,
     /// Import paths (max 128)
-    #[serde(rename = "importPaths", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub import_paths: Vec<String>,
+    #[serde(rename = "importPaths", default, skip_serializing_if = "Option::is_none")]
+    pub import_paths: Option<Vec<String>>,
     /// Library name
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
@@ -308,21 +304,33 @@ impl UpdateLibraryDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new() -> Self {
         Self {
-            exclusion_patterns: Vec::new(),
-            import_paths: Vec::new(),
+            exclusion_patterns: None,
+            import_paths: None,
             name: None,
         }
     }
     /// Sets `exclusion_patterns`.
     #[must_use]
     pub fn exclusion_patterns(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
-        self.exclusion_patterns = value.into_iter().map(Into::into).collect();
+        self.exclusion_patterns = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    /// Sets or clears `exclusion_patterns`.
+    #[must_use]
+    pub fn set_exclusion_patterns(mut self, value: Option<Vec<String>>) -> Self {
+        self.exclusion_patterns = value;
         self
     }
     /// Sets `import_paths`.
     #[must_use]
     pub fn import_paths(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
-        self.import_paths = value.into_iter().map(Into::into).collect();
+        self.import_paths = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    /// Sets or clears `import_paths`.
+    #[must_use]
+    pub fn set_import_paths(mut self, value: Option<Vec<String>>) -> Self {
+        self.import_paths = value;
         self
     }
     /// Sets `name`.

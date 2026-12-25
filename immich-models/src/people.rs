@@ -473,8 +473,8 @@ impl PeopleUpdateItem {
 #[non_exhaustive]
 pub struct PeopleUsersUpsertDTO {
     /// Person IDs, required when type is omitted
-    #[serde(rename = "personIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub person_ids: Vec<PersonId>,
+    #[serde(rename = "personIds", default, skip_serializing_if = "Option::is_none")]
+    pub person_ids: Option<Vec<PersonId>>,
     /// Role that should be applied (required)
     pub role: PersonUserRole,
     /// User IDs that should be given access to the person (required)
@@ -490,7 +490,7 @@ impl PeopleUsersUpsertDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(role: PersonUserRole, shared_with_ids: impl IntoIterator<Item = impl Into<UserId>>) -> Self {
         Self {
-            person_ids: Vec::new(),
+            person_ids: None,
             role,
             shared_with_ids: shared_with_ids.into_iter().map(Into::into).collect(),
             type_: None,
@@ -499,7 +499,13 @@ impl PeopleUsersUpsertDTO {
     /// Sets `person_ids`.
     #[must_use]
     pub fn person_ids(mut self, value: impl IntoIterator<Item = impl Into<PersonId>>) -> Self {
-        self.person_ids = value.into_iter().map(Into::into).collect();
+        self.person_ids = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    /// Sets or clears `person_ids`.
+    #[must_use]
+    pub fn set_person_ids(mut self, value: Option<Vec<PersonId>>) -> Self {
+        self.person_ids = value;
         self
     }
     /// Sets `role`.

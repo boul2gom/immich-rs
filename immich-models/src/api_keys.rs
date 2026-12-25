@@ -250,8 +250,8 @@ pub struct ApiKeyUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
     /// List of permissions
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub permissions: Vec<Permission>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permissions: Option<Vec<Permission>>,
 }
 
 impl ApiKeyUpdateDTO {
@@ -261,7 +261,7 @@ impl ApiKeyUpdateDTO {
     pub fn new() -> Self {
         Self {
             name: None,
-            permissions: Vec::new(),
+            permissions: None,
         }
     }
     /// Sets `name`.
@@ -279,7 +279,13 @@ impl ApiKeyUpdateDTO {
     /// Sets `permissions`.
     #[must_use]
     pub fn permissions(mut self, value: impl IntoIterator<Item = Permission>) -> Self {
-        self.permissions = value.into_iter().collect();
+        self.permissions = Some(value.into_iter().collect());
+        self
+    }
+    /// Sets or clears `permissions`.
+    #[must_use]
+    pub fn set_permissions(mut self, value: Option<Vec<Permission>>) -> Self {
+        self.permissions = value;
         self
     }
 }
