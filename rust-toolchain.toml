@@ -1,0 +1,5 @@
+# Pinned so that a new Rust release cannot break CI on its own: Renovate proposes each update in a pull request.
+[toolchain]
+channel = "1.101.0"
+components = ["clippy"]
+targets = ["wasm32-unknown-unknown"]

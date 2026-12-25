@@ -115,9 +115,7 @@ jobs:
           shared-key: "immich-rs"
 
       - name: 🛠️ Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          components: clippy
+        run: rustup toolchain install
 
       - name: 🦀 Check with Clippy (all targets, examples & features)
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
@@ -146,9 +144,7 @@ jobs:
           shared-key: "immich-rs"
 
       - name: 🛠️ Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          targets: wasm32-unknown-unknown
+        run: rustup toolchain install
 
       - name: 🌐 WASM target check (default, minimal & all-features)
         run: |
@@ -185,8 +181,8 @@ jobs:
         with:
           shared-key: "immich-rs"
 
-      - name: 🛠️ Set up stable & nightly Rust toolchains
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: 🛠️ Set up Rust toolchain
+        run: rustup toolchain install
 
       - name: 🛠️ Set up nightly Rust (for docsrs doc_cfg check)
         uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
@@ -251,7 +247,7 @@ jobs:
           shared-key: "immich-rs"
 
       - name: 🛠️ Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        run: rustup toolchain install
 
       - name: 🔐 Log in to GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin

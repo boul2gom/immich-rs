@@ -61,18 +61,13 @@ jobs:
           shared-key: "immich-rs"
 
       - name: 🛠️ Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          components: clippy
+        run: rustup toolchain install
 
       - name: 🛠️ Set up nightly Rust (for rustfmt)
         uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
         with:
           toolchain: nightly
           components: rustfmt
-
-      - name: ⚙️ Set stable as default toolchain
-        run: rustup default stable
 
       - name: 🔐 Import GPG Key and setup Git
         uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
