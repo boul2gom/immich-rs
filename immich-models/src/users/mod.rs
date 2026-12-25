@@ -2189,7 +2189,7 @@ impl UserPreferencesUpdateDTO {
 /// | `password` | [`String`] |  | User password (deprecated, use change password endpoint) |
 ///
 /// See: <https://api.immich.app/models/UserUpdateMeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserUpdateMeDTO {
     #[serde(
@@ -2208,6 +2208,17 @@ pub struct UserUpdateMeDTO {
     /// User password (deprecated, use change password endpoint)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub password: Option<String>,
+}
+
+impl ::std::fmt::Debug for UserUpdateMeDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("UserUpdateMeDTO")
+            .field("avatar_color", &self.avatar_color)
+            .field("email", &self.email)
+            .field("name", &self.name)
+            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl UserUpdateMeDTO {

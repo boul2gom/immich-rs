@@ -15,7 +15,7 @@ pub use crate::id::UserId;
 /// | `license_key` | [`String`] | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
 ///
 /// See: <https://api.immich.app/models/LicenseKeyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LicenseKeyDTO {
     /// Activation key (required)
@@ -24,6 +24,15 @@ pub struct LicenseKeyDTO {
     /// License key (format: /^IM(SV|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV|CL)(-[\dA-Za-z]{4}){8}$`) (required)
     #[serde(rename = "licenseKey")]
     pub license_key: String,
+}
+
+impl ::std::fmt::Debug for LicenseKeyDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("LicenseKeyDTO")
+            .field("activation_key", &"[REDACTED]")
+            .field("license_key", &"[REDACTED]")
+            .finish()
+    }
 }
 
 impl LicenseKeyDTO {

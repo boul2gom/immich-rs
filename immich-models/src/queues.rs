@@ -412,7 +412,7 @@ impl QueueDeleteDTO {
 /// | `timestamp` | `i64` | ✓ | Job creation timestamp |
 ///
 /// See: <https://api.immich.app/models/QueueJobResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct QueueJobResponseDTO {
     /// Job data payload (required)
@@ -424,6 +424,17 @@ pub struct QueueJobResponseDTO {
     pub name: JobName,
     /// Job creation timestamp (required)
     pub timestamp: i64,
+}
+
+impl ::std::fmt::Debug for QueueJobResponseDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("QueueJobResponseDTO")
+            .field("data", &"[REDACTED]")
+            .field("id", &self.id)
+            .field("name", &self.name)
+            .field("timestamp", &self.timestamp)
+            .finish()
+    }
 }
 
 impl QueueJobResponseDTO {

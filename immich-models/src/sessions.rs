@@ -98,7 +98,7 @@ impl SessionCreateDTO {
 /// | `updated_at` | [`String`] | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/SessionCreateResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SessionCreateResponseDTO {
     /// App version (required)
@@ -132,6 +132,23 @@ pub struct SessionCreateResponseDTO {
     /// Last update date (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
+}
+
+impl ::std::fmt::Debug for SessionCreateResponseDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SessionCreateResponseDTO")
+            .field("app_version", &self.app_version)
+            .field("created_at", &self.created_at)
+            .field("current", &self.current)
+            .field("device_os", &self.device_os)
+            .field("device_type", &self.device_type)
+            .field("expires_at", &self.expires_at)
+            .field("id", &self.id)
+            .field("is_pending_sync_reset", &self.is_pending_sync_reset)
+            .field("token", &"[REDACTED]")
+            .field("updated_at", &self.updated_at)
+            .finish()
+    }
 }
 
 impl SessionCreateResponseDTO {

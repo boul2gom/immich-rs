@@ -2084,7 +2084,7 @@ impl AdminConfigNotificationsDTO {
 /// | `token_endpoint_auth_method` | [`OAuthTokenEndpointAuthMethod`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigOAuthDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigOAuthDTO {
     /// Account management URL
@@ -2153,6 +2153,35 @@ pub struct AdminConfigOAuthDTO {
     /// (required)
     #[serde(rename = "tokenEndpointAuthMethod")]
     pub token_endpoint_auth_method: OAuthTokenEndpointAuthMethod,
+}
+
+impl ::std::fmt::Debug for AdminConfigOAuthDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AdminConfigOAuthDTO")
+            .field("account_management_url", &self.account_management_url)
+            .field("allow_insecure_requests", &self.allow_insecure_requests)
+            .field("auto_launch", &self.auto_launch)
+            .field("auto_register", &self.auto_register)
+            .field("button_text", &self.button_text)
+            .field("client_id", &self.client_id)
+            .field("client_secret", &"[REDACTED]")
+            .field("default_storage_quota", &self.default_storage_quota)
+            .field("enabled", &self.enabled)
+            .field("end_session_endpoint", &self.end_session_endpoint)
+            .field("issuer_url", &self.issuer_url)
+            .field("mobile_override_enabled", &self.mobile_override_enabled)
+            .field("mobile_redirect_uri", &self.mobile_redirect_uri)
+            .field("profile_signing_algorithm", &self.profile_signing_algorithm)
+            .field("prompt", &self.prompt)
+            .field("role_claim", &self.role_claim)
+            .field("scope", &self.scope)
+            .field("signing_algorithm", &self.signing_algorithm)
+            .field("storage_label_claim", &self.storage_label_claim)
+            .field("storage_quota_claim", &self.storage_quota_claim)
+            .field("timeout", &self.timeout)
+            .field("token_endpoint_auth_method", &self.token_endpoint_auth_method)
+            .finish()
+    }
 }
 
 impl AdminConfigOAuthDTO {
@@ -2676,7 +2705,7 @@ impl AdminConfigSmtpDTO {
 /// | `username` | [`String`] | ✓ | SMTP username |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpTransportDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigSmtpTransportDTO {
     /// SMTP server hostname (required)
@@ -2692,6 +2721,19 @@ pub struct AdminConfigSmtpTransportDTO {
     pub secure: bool,
     /// SMTP username (required)
     pub username: String,
+}
+
+impl ::std::fmt::Debug for AdminConfigSmtpTransportDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AdminConfigSmtpTransportDTO")
+            .field("host", &self.host)
+            .field("ignore_cert", &self.ignore_cert)
+            .field("password", &"[REDACTED]")
+            .field("port", &self.port)
+            .field("secure", &self.secure)
+            .field("username", &self.username)
+            .finish()
+    }
 }
 
 impl AdminConfigSmtpTransportDTO {

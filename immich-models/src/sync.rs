@@ -2500,7 +2500,7 @@ impl SyncAssetV2 {
 /// | `storage_label` | [`String`] | ✓ | User storage label |
 ///
 /// See: <https://api.immich.app/models/SyncAuthUserV1>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SyncAuthUserV1 {
     #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
@@ -2538,6 +2538,26 @@ pub struct SyncAuthUserV1 {
     /// User storage label (required)
     #[serde(rename = "storageLabel")]
     pub storage_label: Option<String>,
+}
+
+impl ::std::fmt::Debug for SyncAuthUserV1 {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SyncAuthUserV1")
+            .field("avatar_color", &self.avatar_color)
+            .field("deleted_at", &self.deleted_at)
+            .field("email", &self.email)
+            .field("has_profile_image", &self.has_profile_image)
+            .field("id", &self.id)
+            .field("is_admin", &self.is_admin)
+            .field("name", &self.name)
+            .field("oauth_id", &self.oauth_id)
+            .field("pin_code", &self.pin_code.as_ref().map(|_| "[REDACTED]"))
+            .field("profile_changed_at", &self.profile_changed_at)
+            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
+            .field("quota_usage_in_bytes", &self.quota_usage_in_bytes)
+            .field("storage_label", &self.storage_label)
+            .finish()
+    }
 }
 
 impl SyncAuthUserV1 {
@@ -2699,7 +2719,7 @@ impl SyncAuthUserV1 {
 /// | `storage_label` | [`String`] | ✓ | User storage label |
 ///
 /// See: <https://api.immich.app/models/SyncAuthUserV2>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SyncAuthUserV2 {
     #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
@@ -2737,6 +2757,26 @@ pub struct SyncAuthUserV2 {
     /// User storage label (required)
     #[serde(rename = "storageLabel")]
     pub storage_label: Option<String>,
+}
+
+impl ::std::fmt::Debug for SyncAuthUserV2 {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SyncAuthUserV2")
+            .field("avatar_color", &self.avatar_color)
+            .field("deleted_at", &self.deleted_at)
+            .field("email", &self.email)
+            .field("has_profile_image", &self.has_profile_image)
+            .field("id", &self.id)
+            .field("is_admin", &self.is_admin)
+            .field("name", &self.name)
+            .field("oauth_id", &self.oauth_id)
+            .field("pin_code", &self.pin_code.as_ref().map(|_| "[REDACTED]"))
+            .field("profile_changed_at", &self.profile_changed_at)
+            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
+            .field("quota_usage_in_bytes", &self.quota_usage_in_bytes)
+            .field("storage_label", &self.storage_label)
+            .finish()
+    }
 }
 
 impl SyncAuthUserV2 {
@@ -4497,7 +4537,7 @@ impl SyncUserMetadataDeleteV1 {
 /// | `value` | `object` | ✓ | User metadata value |
 ///
 /// See: <https://api.immich.app/models/SyncUserMetadataV1>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct SyncUserMetadataV1 {
     /// (required)
@@ -4507,6 +4547,16 @@ pub struct SyncUserMetadataV1 {
     pub user_id: UserId,
     /// User metadata value (required)
     pub value: ::serde_json::Map<String, ::serde_json::Value>,
+}
+
+impl ::std::fmt::Debug for SyncUserMetadataV1 {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SyncUserMetadataV1")
+            .field("key", &self.key)
+            .field("user_id", &self.user_id)
+            .field("value", &"[REDACTED]")
+            .finish()
+    }
 }
 
 impl SyncUserMetadataV1 {

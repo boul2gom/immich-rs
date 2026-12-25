@@ -22,7 +22,7 @@ pub use crate::activities::UserAvatarColor;
 /// | `storage_label` | [`String`] |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminCreateDTO {
     #[serde(
@@ -75,6 +75,26 @@ pub struct UserAdminCreateDTO {
         deserialize_with = "crate::serde_helpers::double_option"
     )]
     pub storage_label: Option<Option<String>>,
+}
+
+impl ::std::fmt::Debug for UserAdminCreateDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("UserAdminCreateDTO")
+            .field("avatar_color", &self.avatar_color)
+            .field("email", &self.email)
+            .field("is_admin", &self.is_admin)
+            .field("name", &self.name)
+            .field("notify", &self.notify)
+            .field("password", &"[REDACTED]")
+            .field(
+                "pin_code",
+                &self.pin_code.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
+            )
+            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
+            .field("should_change_password", &self.should_change_password)
+            .field("storage_label", &self.storage_label)
+            .finish()
+    }
 }
 
 impl UserAdminCreateDTO {
@@ -274,7 +294,7 @@ impl UserAdminDeleteDTO {
 /// | `storage_label` | [`String`] |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminUpdateDTO {
     #[serde(
@@ -327,6 +347,25 @@ pub struct UserAdminUpdateDTO {
         deserialize_with = "crate::serde_helpers::double_option"
     )]
     pub storage_label: Option<Option<String>>,
+}
+
+impl ::std::fmt::Debug for UserAdminUpdateDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("UserAdminUpdateDTO")
+            .field("avatar_color", &self.avatar_color)
+            .field("email", &self.email)
+            .field("is_admin", &self.is_admin)
+            .field("name", &self.name)
+            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
+            .field(
+                "pin_code",
+                &self.pin_code.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
+            )
+            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
+            .field("should_change_password", &self.should_change_password)
+            .field("storage_label", &self.storage_label)
+            .finish()
+    }
 }
 
 impl UserAdminUpdateDTO {

@@ -218,7 +218,7 @@ impl AssetIdsResponseDTO {
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SharedLinkCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkCreateDTO {
     /// Album ID (for album sharing) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
@@ -272,6 +272,29 @@ pub struct SharedLinkCreateDTO {
     /// (required)
     #[serde(rename = "type")]
     pub type_: SharedLinkType,
+}
+
+impl ::std::fmt::Debug for SharedLinkCreateDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SharedLinkCreateDTO")
+            .field("album_id", &self.album_id)
+            .field("allow_download", &self.allow_download)
+            .field("allow_upload", &self.allow_upload)
+            .field("asset_ids", &self.asset_ids)
+            .field("description", &self.description)
+            .field("expires_at", &self.expires_at)
+            .field(
+                "password",
+                &self.password.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
+            )
+            .field("show_metadata", &self.show_metadata)
+            .field(
+                "slug",
+                &self.slug.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
+            )
+            .field("type_", &self.type_)
+            .finish()
+    }
 }
 
 impl SharedLinkCreateDTO {
@@ -427,7 +450,7 @@ impl SharedLinkCreateDTO {
 /// | `slug` | [`String`] |  | Custom URL slug |
 ///
 /// See: <https://api.immich.app/models/SharedLinkEditDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkEditDTO {
     /// Allow downloads
@@ -480,6 +503,26 @@ pub struct SharedLinkEditDTO {
         deserialize_with = "crate::serde_helpers::double_option"
     )]
     pub slug: Option<Option<String>>,
+}
+
+impl ::std::fmt::Debug for SharedLinkEditDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SharedLinkEditDTO")
+            .field("allow_download", &self.allow_download)
+            .field("allow_upload", &self.allow_upload)
+            .field("description", &self.description)
+            .field("expires_at", &self.expires_at)
+            .field(
+                "password",
+                &self.password.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
+            )
+            .field("show_metadata", &self.show_metadata)
+            .field(
+                "slug",
+                &self.slug.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
+            )
+            .finish()
+    }
 }
 
 impl SharedLinkEditDTO {
@@ -614,11 +657,19 @@ impl SharedLinkEditDTO {
 /// | `password` | [`String`] | ✓ | Shared link password |
 ///
 /// See: <https://api.immich.app/models/SharedLinkLoginDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkLoginDTO {
     /// Shared link password (required)
     pub password: String,
+}
+
+impl ::std::fmt::Debug for SharedLinkLoginDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SharedLinkLoginDTO")
+            .field("password", &"[REDACTED]")
+            .finish()
+    }
 }
 
 impl SharedLinkLoginDTO {
@@ -658,7 +709,7 @@ impl SharedLinkLoginDTO {
 /// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/SharedLinkResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkResponseDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -696,6 +747,27 @@ pub struct SharedLinkResponseDTO {
     /// Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     #[serde(rename = "userId")]
     pub user_id: UserId,
+}
+
+impl ::std::fmt::Debug for SharedLinkResponseDTO {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SharedLinkResponseDTO")
+            .field("album", &self.album)
+            .field("allow_download", &self.allow_download)
+            .field("allow_upload", &self.allow_upload)
+            .field("assets", &self.assets)
+            .field("created_at", &self.created_at)
+            .field("description", &self.description)
+            .field("expires_at", &self.expires_at)
+            .field("id", &self.id)
+            .field("key", &"[REDACTED]")
+            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
+            .field("show_metadata", &self.show_metadata)
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("type_", &self.type_)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 
 impl SharedLinkResponseDTO {

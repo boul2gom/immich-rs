@@ -4,16 +4,20 @@ use std::str::FromStr;
 use immich_models::activities::{ReactionLevel, ReactionType};
 use immich_models::albums::{AlbumUserRole, AssetOrder, BulkIdErrorReason, CreateAlbumDTO};
 use immich_models::assets::{AssetEditActionItemParameters, ExifResponseDTO};
+use immich_models::authentication::LoginCredentialDTO;
 use immich_models::id::{
     ActivityId, AlbumId, ApiKeyId, AssetFileId, AssetId, ClusterGroupId, DuplicateId, FaceId, LibraryId, MemoryId,
     NotificationId, PartnerId, PersonId, PluginId, SessionId, SharedLinkId, StackId, TagId, UserId, WorkflowId,
 };
 use immich_models::libraries::{CreateLibraryDTO, LibraryResponseDTO, UpdateLibraryDTO};
+use immich_models::queues::QueueJobResponseDTO;
 use immich_models::search::{MetadataSearchDTO, NumberFilterNullable};
 use immich_models::server::ServerFeatureLevel;
 use immich_models::shared_links::SharedLinkEditDTO;
+use immich_models::sync::SyncUserMetadataV1;
 use immich_models::system::config::HlsVideoResolution;
 use immich_models::tags::TagCreateDTO;
+use immich_models::users::UserUpdateMeDTO;
 use immich_models::users::admin::UserAdminCreateDTO;
 use pretty_assertions::assert_eq;
 use serde_json::json;
@@ -282,5 +286,58 @@ fn update_lists_distinguish_absent_from_empty() {
                 .set_exclusion_patterns(None)
         ),
         json!({})
+    );
+}
+
+#[test]
+fn debug_never_prints_secrets() {
+    let login = format!("{:?}", LoginCredentialDTO::new("me@example.com", "hunter2"));
+    assert!(login.contains("me@example.com") && login.contains("[REDACTED]") && !login.contains("hunter2"));
+
+    let edit = |dto: SharedLinkEditDTO| format!("{dto:?}");
+    assert!(edit(SharedLinkEditDTO::new()).contains("password: None"));
+    assert!(edit(SharedLinkEditDTO::new().password_null()).contains("password: Some(None)"));
+    let set = edit(SharedLinkEditDTO::new().password("hunter2"));
+    assert!(set.contains(r#"password: Some(Some("[REDACTED]"))"#) && !set.contains("hunter2"));
+}
+
+#[test]
+fn redacted_debug_keeps_the_derived_layout() {
+    assert_eq!(
+        format!("{:#?}", LoginCredentialDTO::new("me@example.com", "hunter2")),
+        "LoginCredentialDTO {\n    email: \"me@example.com\",\n    password: \"[REDACTED]\",\n}"
+    );
+    let update = |dto: UserUpdateMeDTO| format!("{dto:?}");
+    assert!(update(UserUpdateMeDTO::new()).contains("password: None"));
+    assert!(update(UserUpdateMeDTO::new().password("hunter2")).contains(r#"password: Some("[REDACTED]")"#));
+}
+
+#[test]
+fn debug_never_prints_the_licence_key_of_synced_user_metadata() {
+    let metadata: SyncUserMetadataV1 = serde_json::from_value(json!({
+        "key": "license",
+        "userId": "a1a2a3a4-b1b2-4c1c-8d1d-d1d2d3d4d5d6",
+        "value": { "licenseKey": "IMCL-hunter2" }
+    }))
+    .expect("user metadata must deserialize");
+    let printed = format!("{metadata:?}");
+    assert!(
+        printed.contains(r#"value: "[REDACTED]""#) && !printed.contains("hunter2"),
+        "{printed}"
+    );
+}
+
+#[test]
+fn debug_never_prints_the_password_of_a_queued_job() {
+    let job: QueueJobResponseDTO = serde_json::from_value(json!({
+        "name": "NotifyUserSignup",
+        "timestamp": 1,
+        "data": { "password": "hunter2" }
+    }))
+    .expect("job must deserialize");
+    let printed = format!("{job:?}");
+    assert!(
+        printed.contains(r#"data: "[REDACTED]""#) && !printed.contains("hunter2"),
+        "{printed}"
     );
 }

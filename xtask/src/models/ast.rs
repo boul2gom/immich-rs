@@ -830,6 +830,11 @@ pub fn is_string_type(ty: &syn::Type) -> bool {
     matches!(ty, syn::Type::Path(tp) if tp.path.segments.len() == 1 && tp.path.segments[0].ident == "String")
 }
 
+fn is_json_map_type(ty: &syn::Type) -> bool {
+    matches!(ty, syn::Type::Path(tp) if tp.path.segments.len() == 2
+        && tp.path.segments[0].ident == "serde_json" && tp.path.segments[1].ident == "Map")
+}
+
 #[must_use]
 pub fn is_typed_id_type(ty: &syn::Type) -> bool {
     if let syn::Type::Path(tp) = ty
@@ -1219,6 +1224,66 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
     }
 
     file.items = new_items;
+}
+
+/// Replaces the derived `Debug` of structs holding secrets with one that prints `"[REDACTED]"` in their place.
+pub fn transform_redact_debug<S: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    rename_map: &HashMap<String, String, S>,
+) {
+    let mut new_items = Vec::with_capacity(file.items.len());
+    for mut item in file.items.drain(..) {
+        let mut debug_impl: Option<syn::Item> = None;
+        if let syn::Item::Struct(s) = &mut item {
+            let struct_ident = &s.ident;
+            let struct_name = struct_ident.to_string();
+            let schema = rename_map.get(&struct_name).unwrap_or(&struct_name);
+            let mut has_secret = false;
+            let mut fields: Vec<proc_macro2::TokenStream> = Vec::new();
+            for field in &s.fields {
+                let Some(ident) = &field.ident else {
+                    continue;
+                };
+                let redacted = if crate::common::secrets::is_secret_field(schema, &get_wire_field_name(field)) {
+                    redacted_value(ident, &field.ty)
+                } else {
+                    None
+                };
+                has_secret |= redacted.is_some();
+                let value = redacted.unwrap_or_else(|| quote! { self.#ident });
+                let name = ident.to_string();
+                fields.push(quote! { .field(#name, &#value) });
+            }
+            if has_secret {
+                debug_impl = Some(syn::parse_quote! {
+                    impl ::std::fmt::Debug for #struct_ident {
+                        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                            f.debug_struct(#struct_name)#(#fields)*.finish()
+                        }
+                    }
+                });
+                remove_derives(&mut s.attrs, &["Debug"]);
+            }
+        }
+        new_items.push(item);
+        new_items.extend(debug_impl);
+    }
+    file.items = new_items;
+}
+
+/// Expression printing a secret text or JSON object as `"[REDACTED]"` inside its `Some` layers, or `None` for any
+/// other type (`AuthStatusResponseDto.password` is a boolean).
+fn redacted_value(ident: &syn::Ident, ty: &syn::Type) -> Option<proc_macro2::TokenStream> {
+    let is_redactable = |ty: &syn::Type| is_string_type(ty) || is_json_map_type(ty);
+    if is_redactable(ty) {
+        return Some(quote! { "[REDACTED]" });
+    }
+    let inner = extract_option_inner(ty)?;
+    if is_redactable(inner) {
+        return Some(quote! { self.#ident.as_ref().map(|_| "[REDACTED]") });
+    }
+    is_redactable(extract_option_inner(inner)?)
+        .then(|| quote! { self.#ident.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")) })
 }
 
 /// Adds an associated constant per known value to the newtypes of integer enumerations.
