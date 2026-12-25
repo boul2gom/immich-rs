@@ -1,5 +1,7 @@
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use serde_json::Value;
+
+use crate::common::spec::{base_type, is_nullable, without_null};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParamDef {
@@ -153,6 +155,9 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
             if let Some(request_body) = op.get("requestBody")
                 && let Some(content) = request_body.get("content").and_then(|c| c.as_object())
             {
+                if content.values().any(|media| is_nullable(&media["schema"])) {
+                    bail!("{method} {path}: a nullable request body is not supported");
+                }
                 if let Some(json) = content.get("application/json") {
                     let schema = &json["schema"];
                     let (rust_type, _) = resolve_rust_type(schema);
@@ -203,6 +208,9 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                     if let Some(content) = resp.get("content").and_then(|c| c.as_object()) {
                         if let Some(json) = content.get("application/json") {
                             let schema = &json["schema"];
+                            if is_nullable(schema) {
+                                bail!("{method} {path}: a nullable response is not supported");
+                            }
                             let (rt, is_arr) = resolve_rust_type(schema);
                             if is_arr {
                                 response_type = Some(format!("Vec<{rt}>"));
@@ -250,13 +258,14 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
 #[must_use]
 #[doc(hidden)]
 pub fn resolve_rust_type(schema: &Value) -> (String, bool) {
+    let schema = without_null(schema);
     if let Some(ref_str) = schema.get("$ref").and_then(|v| v.as_str()) {
         let name = ref_str.split('/').next_back().unwrap_or(ref_str);
         let rust_name = crate::common::naming::rename_type(name);
         return (rust_name, false);
     }
 
-    let type_str = schema.get("type").and_then(|v| v.as_str()).unwrap_or("object");
+    let type_str = base_type(schema).unwrap_or("object");
     match type_str {
         "string" => {
             if schema.get("format").and_then(|v| v.as_str()) == Some("binary") {

@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use super::openapi::collect_refs;
 use super::{HashMap, HashSet};
+use crate::common::spec::base_type;
 
 /// Schemas reachable (following `$ref`s) from each side of the API, by original `OpenAPI` name.
 #[derive(Debug)]
@@ -87,9 +88,10 @@ pub fn relax_lenient_integers(schemas: &mut Value, usage: &SchemaUsage) {
 }
 
 fn relax_integers(node: &mut Value) {
+    let is_integer = base_type(node) == Some("integer");
     match node {
         Value::Object(map) => {
-            if map.get("type").and_then(Value::as_str) == Some("integer") {
+            if is_integer {
                 for constraint in [
                     "minimum",
                     "maximum",
@@ -116,7 +118,7 @@ pub fn integer_enum_constants(spec: &Value, usage: &SchemaUsage) -> HashMap<Stri
     schemas
         .into_iter()
         .flatten()
-        .filter(|(name, schema)| schema["type"] == "integer" && !usage.is_strict(name))
+        .filter(|(name, schema)| base_type(schema) == Some("integer") && !usage.is_strict(name))
         .filter_map(|(name, schema)| {
             let constants = schema["enum"]
                 .as_array()?

@@ -1,5 +1,7 @@
 use serde_json::Value;
 
+use crate::common::spec::{base_type, without_null};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PaginationKind {
     /// Object wrapping an items list with a boolean or cursor next field
@@ -33,6 +35,7 @@ impl PaginatorDef {
 #[must_use]
 #[doc(hidden)]
 pub fn detect_paginator(op: &Value, response_schema: &Value, spec: &Value) -> Option<PaginatorDef> {
+    let response_schema = without_null(response_schema);
     let mut param_names = Vec::new();
     if let Some(params) = op.get("parameters").and_then(|p| p.as_array()) {
         for p in params {
@@ -43,7 +46,7 @@ pub fn detect_paginator(op: &Value, response_schema: &Value, spec: &Value) -> Op
     }
 
     // 1. Direct array response pagination (e.g. searchMemories returning Vec<MemoryResponseDto> with page & size)
-    if response_schema.get("type").and_then(|t| t.as_str()) == Some("array") {
+    if base_type(response_schema) == Some("array") {
         let items_schema = &response_schema["items"];
         let (item_inner_type, _) = super::openapi::resolve_rust_type(items_schema);
 
@@ -107,18 +110,18 @@ pub fn detect_paginator(op: &Value, response_schema: &Value, spec: &Value) -> Op
         // Prioritize the explicit `"items"` property first before scanning other array properties
         let candidate_array = props
             .get("items")
-            .filter(|v| v.get("type").and_then(|t| t.as_str()) == Some("array"))
+            .filter(|v| base_type(v) == Some("array"))
             .map(|v| ("items", v))
             .or_else(|| {
                 props
                     .iter()
-                    .find(|(_, v)| v.get("type").and_then(|t| t.as_str()) == Some("array"))
+                    .find(|(_, v)| base_type(v) == Some("array"))
                     .map(|(k, v)| (k.as_str(), v))
             });
 
         if let (Some(hnf), Some((arr_key, arr_val))) = (has_next_field, candidate_array) {
             let items_field = crate::common::camel_to_snake(arr_key);
-            let items_schema = &arr_val["items"];
+            let items_schema = &without_null(arr_val)["items"];
             let (rt, _) = super::openapi::resolve_rust_type(items_schema);
             let item_inner_type = if rt == "serde_json::Value" && arr_key == "items" {
                 if let Some(ref_str) = response_schema.get("$ref").and_then(|v| v.as_str()) {

@@ -1,4 +1,5 @@
 use super::{Context, HashMap, HashSet, Result};
+use crate::common::spec::{base_type, is_nullable};
 
 #[derive(Default, Clone, Debug)]
 pub struct SchemaDoc {
@@ -65,7 +66,7 @@ pub fn extract_schema_docs(spec: &serde_json::Value) -> HashMap<String, SchemaDo
                         };
                         PropDoc {
                             required: is_required,
-                            nullable: prop_schema["nullable"] == true,
+                            nullable: is_nullable(prop_schema),
                             original_name: prop_name.clone(),
                             description,
                         }
@@ -173,10 +174,11 @@ pub(crate) fn collect_refs(
     }
 }
 
-/// Translates `OpenAPI` 3.0 schema idioms into JSON Schema Draft 7 for `typify`,
+/// Translates `OpenAPI` 3.1 schema idioms into JSON Schema Draft 7 for `typify`,
 /// stripping regex and string-length validations that would reject valid Immich responses
 /// (such as `admin@localhost`) or drag in runtime regex engines.
 pub fn patch_openapi_v3_to_jsonschema(val: &mut serde_json::Value) {
+    let base = base_type(val).map(String::from);
     match val {
         serde_json::Value::Object(map) => {
             // Recurse first so inner objects are patched
@@ -204,7 +206,7 @@ pub fn patch_openapi_v3_to_jsonschema(val: &mut serde_json::Value) {
             if map.get("format").and_then(serde_json::Value::as_str) == Some("email") {
                 map.remove("format");
             }
-            if map.get("type").and_then(serde_json::Value::as_str) == Some("string") {
+            if base.as_deref() == Some("string") {
                 if map.get("minLength").is_some_and(serde_json::Value::is_number) {
                     map.remove("minLength");
                 }
@@ -213,33 +215,11 @@ pub fn patch_openapi_v3_to_jsonschema(val: &mut serde_json::Value) {
                 }
             }
 
-            // 2c. Translate OpenAPI 3.0 boolean exclusiveMinimum / exclusiveMaximum to JSON Schema Draft 7 numbers
-            if let Some(excl_min) = map.get("exclusiveMinimum").and_then(serde_json::Value::as_bool) {
-                map.remove("exclusiveMinimum");
-                if excl_min && let Some(min_val) = map.remove("minimum") {
-                    map.insert("exclusiveMinimum".to_string(), min_val);
-                }
-            }
-            if let Some(excl_max) = map.get("exclusiveMaximum").and_then(serde_json::Value::as_bool) {
-                map.remove("exclusiveMaximum");
-                if excl_max && let Some(max_val) = map.remove("maximum") {
-                    map.insert("exclusiveMaximum".to_string(), max_val);
-                }
-            }
-
-            // 3. Handle nullable: true
-            let is_nullable = map
-                .get("nullable")
-                .and_then(serde_json::Value::as_bool)
-                .unwrap_or(false);
-            if is_nullable {
-                map.remove("nullable");
-                let original_schema = serde_json::Value::Object(map.clone());
-                map.clear();
-                map.insert(
-                    "anyOf".to_string(),
-                    serde_json::Value::Array(vec![original_schema, serde_json::json!({ "type": "null" })]),
-                );
+            // 3. Give typify the `null` of a type list as an `anyOf` choice: the generated type names depend on it
+            if map.get("type").is_some_and(serde_json::Value::is_array) {
+                map.insert("type".to_string(), base.into());
+                let non_null = serde_json::Value::Object(std::mem::take(map));
+                *val = serde_json::json!({ "anyOf": [non_null, { "type": "null" }] });
             }
         }
         serde_json::Value::Array(arr) => {

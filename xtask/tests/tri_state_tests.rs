@@ -7,6 +7,7 @@ use pretty_assertions::assert_eq;
 use quote::ToTokens;
 use serde_json::{Value, json};
 use xtask::common::naming::rename_type;
+use xtask::common::spec::{base_type, is_nullable};
 use xtask::models::ast::{extract_option_inner, get_wire_field_name};
 use xtask::models::build_models_ast;
 use xtask::models::usage::SchemaUsage;
@@ -17,7 +18,7 @@ fn sample_spec(edit_properties: &Value) -> Value {
         json!({ "content": { "application/json": { "schema": { "$ref": schema_ref } } } })
     };
     json!({
-        "openapi": "3.0.0",
+        "openapi": "3.1.0",
         "info": { "title": "Test", "version": "1.0.0" },
         "paths": {
             "/items": { "patch": { "requestBody": content("EditDto"), "responses": { "200": content("ItemDto") } } }
@@ -25,7 +26,7 @@ fn sample_spec(edit_properties: &Value) -> Value {
         "components": {
             "schemas": {
                 "EditDto": { "type": "object", "required": ["owner"], "properties": edit_properties },
-                "ItemDto": { "type": "object", "properties": { "name": { "type": "string", "nullable": true } } }
+                "ItemDto": { "type": "object", "properties": { "name": { "type": ["string", "null"] } } }
             }
         }
     })
@@ -64,7 +65,7 @@ fn tri_state_fields_are_exactly_the_optional_nullable_request_properties() {
     for (schema_name, schema) in spec["components"]["schemas"].as_object().expect("schemas") {
         let required = schema["required"].as_array().cloned().unwrap_or_default();
         for (prop, prop_schema) in schema["properties"].as_object().into_iter().flatten() {
-            if usage.is_request(schema_name) && prop_schema["nullable"] == true && !required.contains(&json!(prop)) {
+            if usage.is_request(schema_name) && is_nullable(prop_schema) && !required.contains(&json!(prop)) {
                 expected.insert((rename_type(schema_name), prop.clone()));
             }
         }
@@ -84,9 +85,9 @@ fn tri_state_fields_are_exactly_the_optional_nullable_request_properties() {
 #[test]
 fn required_non_nullable_and_response_fields_keep_their_type() {
     let file = build_models_ast(&sample_spec(&json!({
-        "owner": { "type": "string", "nullable": true },
+        "owner": { "type": ["string", "null"] },
         "title": { "type": "string" },
-        "coverId": { "type": "string", "nullable": true }
+        "coverId": { "type": ["string", "null"] }
     })))
     .expect("build_models_ast must succeed");
 
@@ -102,7 +103,7 @@ fn required_non_nullable_and_response_fields_keep_their_type() {
 
 #[test]
 fn null_setter_of_a_keyword_field_has_no_double_underscore() {
-    let file = build_models_ast(&sample_spec(&json!({ "type": { "type": "string", "nullable": true } })))
+    let file = build_models_ast(&sample_spec(&json!({ "type": { "type": ["string", "null"] } })))
         .expect("build_models_ast must succeed");
     let rendered = prettyplease::unparse(&file);
 
@@ -113,7 +114,7 @@ fn null_setter_of_a_keyword_field_has_no_double_underscore() {
 #[should_panic(expected = "EditDTO already has a field named `slug_null`")]
 fn generation_stops_when_a_null_setter_would_collide_with_a_field() {
     let _ = build_models_ast(&sample_spec(&json!({
-        "slug": { "type": "string", "nullable": true },
+        "slug": { "type": ["string", "null"] },
         "slugNull": { "type": "boolean" }
     })));
 }
@@ -128,12 +129,12 @@ fn optional_non_nullable_arrays_of_update_schemas_are_option_vec() {
     for (schema_name, schema) in spec["components"]["schemas"].as_object().expect("schemas") {
         let required = schema["required"].as_array().cloned().unwrap_or_default();
         for (prop, prop_schema) in schema["properties"].as_object().into_iter().flatten() {
-            if prop_schema["type"] != "array" {
+            if base_type(prop_schema) != Some("array") {
                 continue;
             }
             let field = (rename_type(schema_name), prop.clone());
             arrays.insert(field.clone());
-            if prop_schema["nullable"] == true {
+            if is_nullable(prop_schema) {
                 nullable_arrays.insert(field);
             } else if usage.is_update(schema_name) && !required.contains(&json!(prop)) {
                 expected.insert(field);
@@ -191,8 +192,8 @@ fn collect_unreached_properties(node: &Value, path: &str, is_update: bool, unrea
                 for (name, schema) in properties {
                     let path = format!("{path}/{name}");
                     let is_required = required.is_some_and(|names| names.contains(&json!(name)));
-                    let is_optional_list = is_update && schema["type"] == "array" && !is_required;
-                    if !is_top_level && (schema["nullable"] == true || is_optional_list) {
+                    let is_optional_list = is_update && base_type(schema) == Some("array") && !is_required;
+                    if !is_top_level && (is_nullable(schema) || is_optional_list) {
                         unreached.push(path.clone());
                     }
                     collect_unreached_properties(schema, &path, is_update, unreached);
@@ -236,11 +237,11 @@ fn unreached_properties_are_reported_in_all_of_parts_and_inline_objects() {
     let nested = json!({
         "type": "object",
         "required": ["ids"],
-        "properties": { "color": { "type": "string", "nullable": true }, "ids": list, "tags": list }
+        "properties": { "color": { "type": ["string", "null"] }, "ids": list, "tags": list }
     });
     let mut spec = sample_spec(&json!({
         "owner": { "type": "string" },
-        "title": { "type": "string", "nullable": true },
+        "title": { "type": ["string", "null"] },
         "names": list,
         "style": nested
     }));
@@ -266,7 +267,7 @@ fn update_array_becomes_option_vec_and_nullable_array_stays_tri_state() {
     let file = build_models_ast(&sample_spec(&json!({
         "owner": { "type": "array", "items": { "type": "string" } },
         "tags": { "type": "array", "items": { "type": "string" } },
-        "ids": { "type": "array", "items": { "type": "string" }, "nullable": true }
+        "ids": { "type": ["array", "null"], "items": { "type": "string" } }
     })))
     .expect("build_models_ast must succeed");
 

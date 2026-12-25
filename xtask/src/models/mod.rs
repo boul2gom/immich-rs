@@ -109,7 +109,7 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     let schema_docs = extract_schema_docs(spec);
     let schema_tag_map = build_schema_tag_map(spec);
 
-    // Pre-process: OpenAPI 3.0 to JSON Schema translation
+    // Pre-process: OpenAPI 3.1 to JSON Schema translation
     let mut schemas_val = spec["components"]["schemas"].clone();
     let usage = SchemaUsage::from_spec(spec);
     relax_lenient_integers(&mut schemas_val, &usage);
