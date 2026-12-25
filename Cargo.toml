@@ -93,7 +93,7 @@ pretty_assertions = "1.4.1"
 insta = { version = "1.49.0", features = ["yaml"] }
 wasm-bindgen-test = "0.3.80"
 tokio-rustls = "0.26.6"
-tokio-tungstenite = { version = "0.21.0", default-features = false, features = ["handshake"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
 rustls = { version = "0.23.49", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 rustls-pki-types = "1.16.0"
 
