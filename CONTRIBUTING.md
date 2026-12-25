@@ -20,7 +20,7 @@ Thank you for your interest in contributing to `immich-rs`!
 Never edit `@generated` files (`immich-models/src/*` except `id.rs`, and `immich-rs/src/api/*`) by hand. Instead, update `xtask/` and regenerate:
 
 ```sh
-# Regenerate models and client from the local or latest upstream Immich OpenAPI spec
+# Regenerate from the latest Immich release of the current major
 cargo xtask generate
 
 # Regenerate offline from open-api/immich-openapi-specs.json without network calls
@@ -28,6 +28,9 @@ cargo xtask generate --offline
 ```
 
 ## Quality Gates Before Opening a PR
+
+# Move to another Immich major
+cargo xtask generate v5.0.0
 
 ```sh
 # 1. Format with nightly rustfmt

@@ -296,3 +296,15 @@ fn deprecated_endpoints_name_the_immich_version_as_semver() {
     assert_eq!(since("v3.3").as_deref(), Some("3.3.0"));
     assert_eq!(since("v1").as_deref(), Some("1.0.0"));
 }
+
+#[test]
+fn newest_stable_tag_orders_numerically_and_skips_release_candidates() {
+    let refs = [
+        "refs/tags/v3.4.9",
+        "refs/tags/v3.4.10",
+        "refs/tags/v3.5.0-rc.1",
+        "refs/tags/v3.0.0",
+    ];
+    assert_eq!(xtask::newest_stable_tag(refs).as_deref(), Some("v3.4.10"));
+    assert_eq!(xtask::newest_stable_tag(["refs/tags/v5.0.0-rc.0"]), None);
+}

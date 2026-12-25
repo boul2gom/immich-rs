@@ -83,7 +83,7 @@ pub fn run() -> Result<()> {
                     cargo xtask fetch-spec [VERSION]                   Fetch the OpenAPI spec only\n\
                 \n\
                 VERSION is optional (e.g. v3.3.5). Without VERSION (and without --offline),\n\
-                the latest Immich GitHub release is resolved automatically."
+                the latest Immich release of the current major is used. Pass a VERSION to change major."
             );
             Ok(())
         }
@@ -99,8 +99,9 @@ pub fn fetch_spec(version: Option<&str>) -> Result<(bool, String)> {
         println!("[xtask] Target version: {v}");
         v.to_owned()
     } else {
-        println!("[xtask] No version specified — resolving latest release...");
-        latest_immich_release().context("failed to resolve the latest Immich version")?
+        let (_, current) = common::spec::load_openapi_spec(&workspace_root()?)?;
+        println!("[xtask] No version specified — resolving the latest release of the same major as {current}...");
+        latest_immich_release(&current).context("failed to resolve the latest Immich version")?
     };
 
     let remote_sha = github_blob_sha(&tag).with_context(|| format!("fetching blob SHA for {tag}"))?;
@@ -143,17 +144,33 @@ pub fn fetch_spec(version: Option<&str>) -> Result<(bool, String)> {
     Ok((true, tag))
 }
 
-fn latest_immich_release() -> Result<String> {
+/// Each branch of this repository follows one Immich major, so this never moves to another one.
+fn latest_immich_release(current: &str) -> Result<String> {
     #[derive(serde::Deserialize)]
-    struct GitHubRelease {
-        tag_name: String,
+    struct GitRef {
+        #[serde(rename = "ref")]
+        name: String,
     }
 
-    let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
+    let major = current.split('.').next().unwrap_or(current);
+    let url = format!("https://api.github.com/repos/{GITHUB_REPO}/git/matching-refs/tags/{major}.");
     let body = fetch_url(&url).context("calling the GitHub API")?;
-    let release: GitHubRelease = serde_json::from_slice(&body).context("parsing GitHub releases/latest response")?;
-    println!("[xtask] Latest Immich release detected: {}", release.tag_name);
-    Ok(release.tag_name)
+    let refs: Vec<GitRef> = serde_json::from_slice(&body).context("parsing the GitHub tags response")?;
+    let tag = newest_stable_tag(refs.iter().map(|git_ref| git_ref.name.as_str()))
+        .with_context(|| format!("no stable Immich release found for {major}"))?;
+    println!("[xtask] Latest Immich release detected: {tag}");
+    Ok(tag)
+}
+
+/// Returns the highest `vX.Y.Z` among `refs/tags/...` names, ignoring release candidates.
+#[must_use]
+pub fn newest_stable_tag<'a>(refs: impl IntoIterator<Item = &'a str>) -> Option<String> {
+    let version = |name: &str| -> Option<[u64; 3]> {
+        let parts: Result<Vec<u64>, _> = name.strip_prefix("refs/tags/v")?.split('.').map(str::parse).collect();
+        parts.ok()?.try_into().ok()
+    };
+    let [major, minor, patch] = refs.into_iter().filter_map(version).max()?;
+    Some(format!("v{major}.{minor}.{patch}"))
 }
 
 /// Fetches a URL and returns the raw bytes.
