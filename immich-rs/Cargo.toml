@@ -145,9 +145,11 @@ required-features = ["fs"]
 
 [[example]]
 name = "cleanup_duplicates"
+test = true
 
 [[example]]
 name = "export_album"
+test = true
 required-features = ["fs"]
 
 [[example]]

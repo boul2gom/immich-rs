@@ -129,6 +129,15 @@ let create_album = CreateAlbumDTO::new("Summer Trip")
 assert_eq!(create_album.album_name, "Summer Trip");
 ```
 
+When an optional field also accepts `null`, `x_null()` sends an explicit `null`, which clears the value in an update. `set_x(None)` leaves the field out of the request:
+
+```rust
+use immich_models::shared_links::SharedLinkEditDTO;
+
+let edit = SharedLinkEditDTO::new().password_null();
+assert_eq!(serde_json::to_string(&edit).unwrap(), r#"{"password":null}"#);
+```
+
 ### Strongly-Typed IDs
 
 `immich-models` provides 20 typed newtypes for IDs (re-exported at the crate root and in `immich_models::id`) to prevent confusing different entities:

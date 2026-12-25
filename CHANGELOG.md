@@ -5,6 +5,107 @@ All notable changes to `immich-rs` and `immich-models` are documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Sending an explicit `null`**: every optional and nullable field of a request DTO has an `x_null()` method. Immich does not treat an absent field and a `null` field the same way, so this makes it possible to remove the password of a shared link, or to search for unrated photos.
+
+  ```rust
+  use immich_rs::models::search::MetadataSearchDTO;
+  use immich_rs::models::shared_links::SharedLinkEditDTO;
+
+  let edit = SharedLinkEditDTO::new().password_null().expires_at_null();
+  let unrated = MetadataSearchDTO::new().rating_null();
+  ```
+
+- **Named integer enum values**: `HlsVideoResolution::VALUE_1080`, `ServerFeatureLevel::PASSKEYS`, and so on.
+- **Current `@immich/cli` files (`cli-config`)**: `auth.yml` is also read when it stores the API key under `key`.
+
+### Changed
+- **Breaking: optional and nullable request fields are `Option<Option<T>>`.** `None` leaves the field out, `Some(None)` sends `null`. The setters keep their meaning: `set_x(None)` still leaves the field out. Only code that reads or assigns the public fields has to change.
+
+  ```rust
+  // Before
+  edit.password = Some("secret".to_string());
+  // After
+  edit.password = Some(Some("secret".to_string()));
+  // Or, unchanged
+  let edit = edit.password("secret");
+  ```
+
+- **Breaking: a request DTO deserialized from JSON sends its `null` values again.** An explicit `null` in the JSON used to be dropped. It is now kept and sent, so it can clear the value on the server. Remove the field from the JSON to leave the value alone.
+- **Breaking: an empty list in an update is sent.** It used to be left out of the request, so the call changed nothing. **Check calls that may pass an empty list**, as they compile as before:
+  - `UpdateLibraryDTO::exclusion_patterns`, `UpdateLibraryDTO::import_paths` and `WorkflowUpdateDTO::steps`: Immich clears the list;
+  - `ApiKeyUpdateDTO::permissions`: Immich answers with an error and the key keeps its permissions, because a key needs at least one;
+  - `PeopleUsersUpsertDTO::person_ids`: the list names the people to share, it is not a stored value, so an empty one is not a way to stop sharing.
+
+  These public fields are now `Option<Vec<T>>`: code that assigns them directly has to wrap the value in `Some`.
+
+  ```rust
+  // Before: ignored. After: removes every exclusion pattern.
+  let update = UpdateLibraryDTO::new().exclusion_patterns(Vec::<String>::new());
+  // Leaves the patterns alone, before and after.
+  let update = UpdateLibraryDTO::new();
+
+  // Before
+  update.import_paths = vec!["/photos".to_string()];
+  // After
+  update.import_paths = Some(vec!["/photos".to_string()]);
+  ```
+
+- **Breaking: integers the server can return are `i64`, without bounds.** This covers `ExifResponseDTO::rating`, `CropParameters`, `PeopleResponse::minimum_faces`, `WorkflowLogEntryLastStep::index` and the `AdminConfig*` and `UserConfig*` settings, all `NonZeroU64` before, and `AdminConfigSmtpTransportDTO::port`, which was `u16`. The server now checks the range of the values you send. Fields used only in requests, such as `MetadataSearchDTO::rating`, keep their strict type.
+
+  ```rust
+  // Before
+  let stars: Option<u64> = exif.rating.map(NonZeroU64::get);
+  // After: `-1` is a rejected photo
+  let stars: Option<i64> = exif.rating;
+  ```
+
+- **Breaking: integer enums accept any value.** `HlsVideoResolution` and `ServerFeatureLevel` implement `From<i64>` instead of a fallible conversion, and parsing one from text fails with `ParseIntError`.
+
+  ```rust
+  // Before
+  let resolution = HlsVideoResolution::try_from(1080_i64)?;
+  // After
+  let resolution = HlsVideoResolution::VALUE_1080; // or HlsVideoResolution::from(1080)
+  ```
+
+- **Breaking: face endpoints take the ID the server expects.** `get_faces` takes an `AssetId` and `reassign_faces_by_id` a `PersonId`, instead of a `FaceId`. `delete_face` still takes a `FaceId`.
+
+  ```rust
+  // Before
+  client.assets().faces().get_faces(FaceId::from(asset_id.into_inner())).await?;
+  // After
+  client.assets().faces().get_faces(asset_id).await?;
+  ```
+
+- **Breaking: a broken configuration file is an error (`cli-config`).** `ImmichClient::from_env_or_config()` stops at a file that is unreadable or malformed, and names it, even if a later source is valid. A file that is missing or has no credentials is still skipped.
+- **Live events use the client's TLS settings and default headers (`socketio`)**: root certificates, client identity, `danger_accept_invalid_certs`, `default_headers` and credentials in the base URL. The Socket.IO library limits what works: `subscribe_events()` returns `Error::Validation` for certificates given as `reqwest` objects and for private keys that are not unencrypted `PKCS#8`.
+- **Dropping an `EventSubscription` closes its connection (`socketio`)**. Keep the subscription alive for as long as you need events.
+
+### Fixed
+- **Ratings of `-1`**: reading a rejected photo no longer fails. An unexpected integer in a response no longer makes the whole response unreadable.
+- **Live events (`socketio`)**:
+  - connect to the endpoint Immich really serves, over WebSocket, including under a sub-path;
+  - `ServerEvent::ConfigUpdate` is received, for the event `on_config_update`; its value is `null`, because Immich sends no data with it. The SDK used to wait for `on_config`, which Immich does not send: an event of that name now arrives as `ServerEvent::Other`;
+  - the stream ends with `None` when the server disconnects the client, for example when it refuses the API key, instead of waiting forever;
+  - connection errors give their cause;
+  - reconnection attempts stay spaced out during a long outage.
+- **Memory pagination**: `search_memories().into_paginator()` ends after the first page when no `size` is set. It used to repeat that page forever.
+- **Configuration discovery (`cli-config`)**: an `immich-go` file without credentials no longer hides the next one.
+- **Model documentation**: the types shown are those of the fields.
+- **`export_album` example**: exports every page, and an album name can no longer write outside the destination folder.
+- **`cleanup_duplicates` example**: the kept photo keeps its favorite flag and its rejected rating, and the run stops when the server refuses a group.
+- **`live_events` example**: exits with an error when the server ends the stream.
+
+### Security
+- **Secrets are no longer printed**: `Debug` shows `[REDACTED]` for passwords, PIN codes, tokens, OAuth secrets, license keys, and shared link keys and slugs, in models and request builders. The type of the fields does not change.
+- **Headers**: the values of `default_headers`, of per-request headers and of `Set-Cookie` in a `ByteStream` are hidden in `Debug`.
+- **URLs**: credentials in the base URL are hidden in `Debug`, and `Error::Transport` keeps neither credentials nor query parameters, so a shared link key no longer reaches the retry logs.
+- **Configuration errors (`cli-config`)**: a parse error gives the file, and the position when known, but no longer quotes the content, which can hold the API key.
+- **Known limit (`socketio`)**: at `TRACE` level, the logs of the underlying WebSocket library include the request headers, API key included. Do not enable that level for `tungstenite` where logs are kept or shared.
+
 ## [1.1.0] - 2026-11-03
 
 ### Changed

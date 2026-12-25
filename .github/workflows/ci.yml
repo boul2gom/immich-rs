@@ -290,7 +290,7 @@ jobs:
           done
 
       - name: 🚀 Run E2E Seeded Demo Workflow Tests
-        run: cargo test -p immich-rs --test e2e_workflow_tests -- --ignored --nocapture
+        run: cargo test -p immich-rs --features socketio --test e2e_workflow_tests -- --ignored --nocapture
         env:
           RUST_LOG: info
           IMMICH_RUN_E2E: "1"

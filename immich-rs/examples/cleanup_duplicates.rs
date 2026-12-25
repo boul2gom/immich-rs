@@ -1525,10 +1525,10 @@ mod tests {
     fn keeps_both_burst_originals_and_trashes_only_their_paired_copies() {
         let dt_a = DateTime::parse_from_rfc3339("2026-05-23T12:12:09Z").unwrap().to_utc();
         let dt_b = DateTime::parse_from_rfc3339("2026-05-23T12:12:11Z").unwrap().to_utc();
-        let orig_a_id = Uuid::new_v4();
-        let orig_b_id = Uuid::new_v4();
-        let copy_a_id = Uuid::new_v4();
-        let copy_b_id = Uuid::new_v4();
+        let first_orig_id = Uuid::new_v4();
+        let second_orig_id = Uuid::new_v4();
+        let first_copy_id = Uuid::new_v4();
+        let second_copy_id = Uuid::new_v4();
         let shared_album_id = AlbumId::from(Uuid::new_v4());
 
         let exif_base = ExifResponseDTO::new()
@@ -1541,7 +1541,7 @@ mod tests {
             .focal_length(6.86);
 
         let orig_a = sample_asset(TestAssetSpec {
-            id: orig_a_id,
+            id: first_orig_id,
             file_name: "IMG_6711.HEIC",
             path: "/data/library/user/2026/May/20260523_141209.heic",
             dims: ImageDimensions {
@@ -1553,7 +1553,7 @@ mod tests {
             exif: exif_base.clone().date_time_original(dt_a),
         });
         let orig_b = sample_asset(TestAssetSpec {
-            id: orig_b_id,
+            id: second_orig_id,
             file_name: "IMG_6712.HEIC",
             path: "/data/library/user/2026/May/20260523_141211.heic",
             dims: ImageDimensions {
@@ -1565,7 +1565,7 @@ mod tests {
             exif: exif_base.clone().date_time_original(dt_b),
         });
         let copy_a = sample_asset(TestAssetSpec {
-            id: copy_a_id,
+            id: first_copy_id,
             file_name: "IMG_6711.HEIC",
             path: "/data/library/user/2026/May/20260523_141209+1.heic",
             dims: ImageDimensions {
@@ -1577,7 +1577,7 @@ mod tests {
             exif: exif_base.clone().date_time_original(dt_a),
         });
         let copy_b = sample_asset(TestAssetSpec {
-            id: copy_b_id,
+            id: second_copy_id,
             file_name: "IMG_6712.HEIC",
             path: "/data/library/user/2026/May/20260523_141211+1.heic",
             dims: ImageDimensions {
@@ -1592,22 +1592,22 @@ mod tests {
         let mut album_map = BTreeMap::new();
         let mut albums = BTreeMap::new();
         albums.insert(shared_album_id, "Summer Trip 2026".to_owned());
-        album_map.insert(AssetId::from(copy_a_id), albums.clone());
-        album_map.insert(AssetId::from(copy_b_id), albums);
+        album_map.insert(AssetId::from(first_copy_id), albums.clone());
+        album_map.insert(AssetId::from(second_copy_id), albums);
 
         let dto = DuplicateResponseDTO::new(
             vec![orig_a, orig_b, copy_a, copy_b],
             DuplicateId::from(Uuid::new_v4()),
-            vec![AssetId::from(orig_b_id)],
+            vec![AssetId::from(second_orig_id)],
         );
 
         let evaluated = evaluate_duplicate_group(dto, &album_map);
 
         assert_eq!(evaluated.clusters.len(), 2);
-        assert!(evaluated.is_kept(AssetId::from(orig_a_id)));
-        assert!(evaluated.is_kept(AssetId::from(orig_b_id)));
-        assert!(!evaluated.is_kept(AssetId::from(copy_a_id)));
-        assert!(!evaluated.is_kept(AssetId::from(copy_b_id)));
+        assert!(evaluated.is_kept(AssetId::from(first_orig_id)));
+        assert!(evaluated.is_kept(AssetId::from(second_orig_id)));
+        assert!(!evaluated.is_kept(AssetId::from(first_copy_id)));
+        assert!(!evaluated.is_kept(AssetId::from(second_copy_id)));
         assert!(
             evaluated
                 .clusters

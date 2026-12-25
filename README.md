@@ -106,7 +106,7 @@
 - **Zero API drift**: All models and client bindings are generated from official `OpenAPI` specifications with lossless unknown enum handling (`Unknown(String)`).
 - **Compile-time safety**: Transparent newtypes for 20 domain IDs (`AssetId`, `AlbumId`, `UserId`, etc.) ensure you never pass an asset ID where an album ID was expected.
 - **Enterprise-grade resilience**: Token-bucket rate limiting, jittered exponential backoff, RFC 9110 `Retry-After` parsing, and method-idempotence checks.
-- **Zero credential leaks**: All keys and tokens are strictly masked in `Debug` implementations and OpenTelemetry/tracing spans.
+- **Masked credentials**: API keys, tokens and passwords are masked in `Debug` output, in transport errors and in the SDK's own tracing spans.
 - **Universal deployment**: Native multi-threaded Tokio support and complete browser WASM support (`wasm32-unknown-unknown`).
 
 ---
@@ -120,7 +120,7 @@
 - **High-Throughput Ingestion**: Parallel bulk uploads with concurrent bounded SHA-1 checksum calculation and upstream deduplication check.
 - **Enterprise-Grade Network Layer**: Idempotence-aware retry policies (500 retried only on idempotent methods), RFC 9110 `Retry-After` parsing, and token-bucket rate limiting.
 - **Real-Time Event Streaming**: Asynchronous event streams over Socket.IO delivering asset uploads, deletions, facial updates, and custom plugin events.
-- **Zero Credential Leaks**: API keys, bearer tokens, and secrets are strictly redacted in all `Debug` implementations and tracing instrumentation.
+- **Masked Credentials**: API keys, bearer tokens, and secrets are redacted in `Debug` output, in transport errors, and in the SDK's own tracing spans. One exception to know with `socketio`: at `TRACE` level, the underlying WebSocket library logs the request headers, API key included.
 - **Universal Multi-Platform**: First-class support for native Tokio platforms as well as browser environments via `wasm32-unknown-unknown`.
 
 ---
