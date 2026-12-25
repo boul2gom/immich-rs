@@ -5,6 +5,7 @@
 //! `OpenAPI` data models for `sessions`.
 
 pub use crate::id::SessionId;
+pub use crate::redact::Redact;
 
 /// `SessionCreateDTO`
 ///
@@ -128,7 +129,7 @@ pub struct SessionCreateResponseDTO {
     #[serde(rename = "isPendingSyncReset")]
     pub is_pending_sync_reset: bool,
     /// Session token (required)
-    pub token: String,
+    pub token: Redact<String>,
     /// Last update date (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
@@ -145,7 +146,7 @@ impl SessionCreateResponseDTO {
         device_type: impl Into<String>,
         id: impl Into<SessionId>,
         is_pending_sync_reset: bool,
-        token: impl Into<String>,
+        token: impl Into<Redact<String>>,
         updated_at: impl Into<String>,
     ) -> Self {
         Self {
@@ -223,7 +224,7 @@ impl SessionCreateResponseDTO {
     }
     /// Sets `token`.
     #[must_use]
-    pub fn token(mut self, value: impl Into<String>) -> Self {
+    pub fn token(mut self, value: impl Into<Redact<String>>) -> Self {
         self.token = value.into();
         self
     }

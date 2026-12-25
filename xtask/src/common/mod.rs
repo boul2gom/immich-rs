@@ -5,6 +5,7 @@ pub mod fmt;
 pub mod fs_tree;
 pub mod id_mapping;
 pub mod naming;
+pub mod secrets;
 pub mod spec;
 pub mod tables;
 

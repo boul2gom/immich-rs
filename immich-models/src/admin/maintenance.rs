@@ -4,6 +4,8 @@
 
 //! `OpenAPI` data models for `maintenance`.
 
+pub use crate::redact::Redact;
+
 /// Integrity report type
 ///
 /// See: <https://api.immich.app/models/IntegrityReport>
@@ -500,7 +502,7 @@ impl MaintenanceDetectInstallStorageFolderDTO {
 pub struct MaintenanceLoginDTO {
     /// Maintenance token
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub token: Option<String>,
+    pub token: Option<Redact<String>>,
 }
 
 impl MaintenanceLoginDTO {
@@ -512,13 +514,13 @@ impl MaintenanceLoginDTO {
     }
     /// Sets `token`.
     #[must_use]
-    pub fn token(mut self, value: impl Into<String>) -> Self {
+    pub fn token(mut self, value: impl Into<Redact<String>>) -> Self {
         self.token = Some(value.into());
         self
     }
     /// Sets or clears `token`.
     #[must_use]
-    pub fn set_token(mut self, value: Option<String>) -> Self {
+    pub fn set_token(mut self, value: Option<Redact<String>>) -> Self {
         self.token = value;
         self
     }
