@@ -26,7 +26,7 @@ const VISIBLE_PROPERTIES: [&str; 2] = ["passwordLogin", "tokenEndpointAuthMethod
 
 fn spec_with_schemas(schemas: &Value) -> Value {
     json!({
-        "openapi": "3.0.0",
+        "openapi": "3.1.0",
         "info": { "title": "Test", "version": "1.0.0" },
         "paths": {},
         "components": { "schemas": schemas }
@@ -161,7 +161,7 @@ fn guard_flags_secrets_that_are_not_plain_strings() {
             "apiTokens": { "type": "array", "items": { "type": "string" } },
             "token": { "$ref": "#/components/schemas/Tok" },
             "hasPassword": { "type": "boolean" },
-            "resetPassword": { "type": "boolean", "nullable": true }
+            "resetPassword": { "type": ["boolean", "null"] }
         } }
     }));
 
@@ -232,7 +232,7 @@ fn secret_of_an_inline_object_is_redacted() {
 fn nullable_secret_object_keeps_its_option_layer() {
     let spec = spec_with_schemas(
         &json!({ "VaultDto": { "type": "object", "required": ["secret"], "properties": {
-        "secret": { "type": "object", "additionalProperties": {}, "nullable": true }
+        "secret": { "type": ["object", "null"], "additionalProperties": {} }
     } } }),
     );
     let file = build_models_ast(&spec).expect("build_models_ast must succeed");

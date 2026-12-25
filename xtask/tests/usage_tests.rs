@@ -28,7 +28,7 @@ fn sample_spec() -> Value {
     });
 
     json!({
-        "openapi": "3.0.0",
+        "openapi": "3.1.0",
         "info": { "title": "Test", "version": "1.0.0" },
         "paths": {
             "/items": {
@@ -118,8 +118,8 @@ fn schema_usage_follows_recursive_references_without_looping() {
 #[test]
 fn relax_lenient_integers_strips_every_constraint_from_lenient_schemas_only() {
     let bounded = json!({
-        "type": "integer", "minimum": 0, "maximum": 9, "exclusiveMinimum": true, "exclusiveMaximum": true,
-        "enum": [1, 2], "format": "uint8", "nullable": true
+        "type": ["integer", "null"], "minimum": 0, "maximum": 9, "exclusiveMinimum": 0, "exclusiveMaximum": 9,
+        "enum": [1, 2], "format": "uint8"
     });
     let number = json!({ "type": "number", "minimum": 0, "maximum": 1 });
     let mut spec = sample_spec();
@@ -134,7 +134,7 @@ fn relax_lenient_integers_strips_every_constraint_from_lenient_schemas_only() {
 
     assert_eq!(
         schemas["Orphan"]["properties"],
-        json!({ "count": { "type": "integer", "nullable": true }, "ratio": number })
+        json!({ "count": { "type": ["integer", "null"] }, "ratio": number })
     );
     assert_eq!(schemas["In"], spec["components"]["schemas"]["In"]);
 }
