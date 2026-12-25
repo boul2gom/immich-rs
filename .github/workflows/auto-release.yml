@@ -31,6 +31,23 @@ on:
         default: 'all'
 
 jobs:
+  maintenance:
+    name: 🌿 Run on the maintenance branches
+    # Scheduled workflows only run on the default branch.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 🌿 Start this workflow on every `immich-v*` branch
+        run: |
+          gh api "repos/$GH_REPO/git/matching-refs/heads/immich-v" --jq '.[].ref | ltrimstr("refs/heads/")' |
+            while read -r branch; do gh workflow run auto-release.yml --ref "$branch"; done
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
   check_updates:
     name: ✅ Check update commits
     runs-on: ubuntu-latest
@@ -76,9 +93,10 @@ jobs:
 
       - name: ✅ Check unreleased commits
         id: check_commits
-        uses: boul2gom/actions/unreleased-commits@78b5f5c43b82d3128ac25f7de178af66b7bc296c # v1.0.20
+        uses: boul2gom/actions/unreleased-commits@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.ref_name }}
           force_release: ${{ inputs.force_release || (inputs.release_type != 'auto' && inputs.release_type != '') || false }}
           exclude_patterns: "[Github Actions],chore(actions):,chore(actions)!:,[skip ci]"
           sub_projects: |
@@ -100,11 +118,11 @@ jobs:
 
       - name: ✅ Check CI status
         id: check_ci
-        uses: boul2gom/actions/ci-status@78b5f5c43b82d3128ac25f7de178af66b7bc296c # v1.0.20
+        uses: boul2gom/actions/ci-status@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           workflow_id: ci.yml
-          branch: main
+          branch: ${{ github.ref_name }}
 
   semver_gate:
     name: 🔖 Semver compatibility gate
@@ -296,6 +314,12 @@ jobs:
             echo "final_type=$FINAL_TYPE" >> $GITHUB_OUTPUT
           fi
 
+      - name: 🛑 Refuse a major release on a maintenance branch
+        if: ${{ startsWith(github.ref_name, 'immich-v') && steps.harmonize.outputs.final_type == 'major' }}
+        run: |
+          echo "::error::$GITHUB_REF_NAME contains a breaking change. The next major version belongs to the default branch."
+          exit 1
+
   create_release:
     name: 🔖 Create a new release
     needs: [check_updates, check_status, semver_gate]
@@ -425,9 +449,10 @@ jobs:
       - name: 📝 Generate release notes
         if: ${{ needs.check_updates.outputs.has_updates == 'true' }}
         id: generate_release_notes
-        uses: boul2gom/actions/release-notes@78b5f5c43b82d3128ac25f7de178af66b7bc296c # v1.0.20
+        uses: boul2gom/actions/release-notes@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.ref_name }}
           version: ${{ steps.get_version.outputs.version }}
           sub_projects: |
             immich-models:immich-models/
@@ -441,4 +466,5 @@ jobs:
           name: 🔖 v${{ steps.get_version.outputs.version }}
           draft: false
           prerelease: false
+          make_latest: ${{ !startsWith(github.ref_name, 'immich-v') }}
           body: ${{ steps.generate_release_notes.outputs.release_notes }}

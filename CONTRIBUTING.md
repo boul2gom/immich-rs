@@ -14,6 +14,13 @@ Thank you for your interest in contributing to `immich-rs`!
 - **`immich-models/`**: Generated `OpenAPI` DTOs, forward-compatible enums, and strongly typed domain IDs (`id.rs`).
 - **`immich-rs/`**: Async HTTP SDK, Tower middleware (`RetryLayer`, `RateLimitLayer`), streaming uploads, atomic downloads, Socket.IO events, and runnable `examples/`.
 - **`xtask/`**: `OpenAPI` AST code generator (`typify` + `syn` + `prettyplease`) keeping models and client endpoints synchronized with upstream Immich releases.
+## Branches
+
+- **`main`** follows the latest Immich major.
+- **`immich-vN`** keeps the SDK maintained for Immich `vN`. These branches get dependency updates, Immich `vN` syncs and weekly releases, but never a major version.
+
+When Immich publishes a new major: create `immich-vN` from the last release of `main`, then move `main` to the new major. Workflows and Renovate pick up the new branch by its name. To fix a bug on both, merge it into `main` first, then `git cherry-pick -x` it onto `immich-vN`.
+
 
 ## Code Generation (`cargo xtask`)
 

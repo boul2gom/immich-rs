@@ -11,6 +11,23 @@ permissions:
   issues: write
 
 jobs:
+  maintenance:
+    name: 🌿 Run on the maintenance branches
+    # Scheduled workflows only run on the default branch.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 🌿 Start this workflow on every `immich-v*` branch
+        run: |
+          gh api "repos/$GH_REPO/git/matching-refs/heads/immich-v" --jq '.[].ref | ltrimstr("refs/heads/")' |
+            while read -r branch; do gh workflow run sync-api.yml --ref "$branch"; done
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
   sync:
     name: 🔗 Sync OpenAPI client and models
     runs-on: ubuntu-latest
@@ -84,11 +101,12 @@ jobs:
             cargo clippy --workspace --all-targets --all-features -- -D warnings
             cargo test --workspace --all-features
 
-            git checkout -B sync-api
+            BRANCH="sync-api-$GITHUB_REF_NAME"
+            git checkout -B "$BRANCH"
             git commit -m "chore: sync OpenAPI client and models"
-            git push origin sync-api --force
+            git push origin "$BRANCH" --force
             gh label create e2e --description "Run Docker E2E suite on this PR" --force || true
-            gh pr create --title "chore: sync OpenAPI client and models" --body "Automated PR to sync models and client with the latest Immich release." --base main --head sync-api --label e2e || gh pr edit sync-api --add-label e2e
+            gh pr create --title "chore: sync OpenAPI client and models" --body "Automated PR to sync models and client with the latest Immich release." --base "$GITHUB_REF_NAME" --head "$BRANCH" --label e2e || gh pr edit "$BRANCH" --add-label e2e
           fi
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}

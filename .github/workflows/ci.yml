@@ -2,15 +2,15 @@ name: "🔌 Github CI - Development"
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'immich-v*']
   pull_request:
-    branches: [main]
+    branches: [main, 'immich-v*']
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  # Never cancel a run on `main`: a later (e.g. Renovate) push would otherwise replace an in-flight E2E run with a skipped one.
+  # Never cancel a run on a release branch: a later (e.g. Renovate) push would otherwise replace an in-flight E2E run with a skipped one.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
