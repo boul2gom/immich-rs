@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-27
+
 This version targets Immich `v4.0.1`. To keep using an Immich v3 server, stay on `2.x`: the README has a [compatibility table](README.md#-compatibility).
 
 ### Added
