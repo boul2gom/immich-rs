@@ -3,13 +3,23 @@ source: xtask/tests/codegen_snapshots.rs
 expression: rendered
 ---
 /// Fluent request builder for [`Assets::get_asset_info`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetAssetInfoBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
     id: immich_models::id::AssetId,
     key: Option<String>,
+}
+impl std::fmt::Debug for GetAssetInfoBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAssetInfoBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 impl GetAssetInfoBuilder<'_> {
     /// Overrides or sets the timeout for this specific request.

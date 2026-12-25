@@ -300,7 +300,7 @@ impl<'a> std::future::IntoFuture for DeleteBulkAssetMetadataBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::download_asset`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct DownloadAssetBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -309,6 +309,19 @@ pub struct DownloadAssetBuilder<'a> {
     id: AssetId,
     key: Option<String>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for DownloadAssetBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DownloadAssetBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("edited", &self.edited)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl DownloadAssetBuilder<'_> {
@@ -474,7 +487,7 @@ impl<'a> std::future::IntoFuture for EditAssetBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::end_session`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct EndSessionBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -483,6 +496,19 @@ pub struct EndSessionBuilder<'a> {
     key: Option<String>,
     session_id: SessionId,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for EndSessionBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EndSessionBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("session_id", &self.session_id)
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl EndSessionBuilder<'_> {
@@ -636,7 +662,7 @@ impl<'a> std::future::IntoFuture for GetAssetEditsBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::get_asset_info`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetAssetInfoBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -644,6 +670,18 @@ pub struct GetAssetInfoBuilder<'a> {
     id: AssetId,
     key: Option<String>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for GetAssetInfoBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAssetInfoBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl GetAssetInfoBuilder<'_> {
@@ -1026,7 +1064,7 @@ impl<'a> std::future::IntoFuture for GetAssetStatisticsBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::get_main_playlist`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetMainPlaylistBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -1034,6 +1072,18 @@ pub struct GetMainPlaylistBuilder<'a> {
     id: AssetId,
     key: Option<String>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for GetMainPlaylistBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMainPlaylistBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl GetMainPlaylistBuilder<'_> {
@@ -1124,7 +1174,7 @@ impl<'a> std::future::IntoFuture for GetMainPlaylistBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::get_media_playlist`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetMediaPlaylistBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -1135,6 +1185,21 @@ pub struct GetMediaPlaylistBuilder<'a> {
     slug: Option<String>,
     variant_index: i64,
     x_immich_hls_pos: Option<f64>,
+}
+
+impl std::fmt::Debug for GetMediaPlaylistBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMediaPlaylistBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("session_id", &self.session_id)
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("variant_index", &self.variant_index)
+            .field("x_immich_hls_pos", &self.x_immich_hls_pos)
+            .finish()
+    }
 }
 
 impl GetMediaPlaylistBuilder<'_> {
@@ -1242,7 +1307,7 @@ impl<'a> std::future::IntoFuture for GetMediaPlaylistBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::get_segment`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetSegmentBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -1254,6 +1319,22 @@ pub struct GetSegmentBuilder<'a> {
     slug: Option<String>,
     variant_index: i64,
     x_immich_hls_msn: Option<i64>,
+}
+
+impl std::fmt::Debug for GetSegmentBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSegmentBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("filename", &self.filename)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("session_id", &self.session_id)
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("variant_index", &self.variant_index)
+            .field("x_immich_hls_msn", &self.x_immich_hls_msn)
+            .finish()
+    }
 }
 
 impl GetSegmentBuilder<'_> {
@@ -1361,7 +1442,7 @@ impl<'a> std::future::IntoFuture for GetSegmentBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::play_asset_video`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct PlayAssetVideoBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -1369,6 +1450,18 @@ pub struct PlayAssetVideoBuilder<'a> {
     id: AssetId,
     key: Option<String>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for PlayAssetVideoBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PlayAssetVideoBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl PlayAssetVideoBuilder<'_> {
@@ -1808,7 +1901,6 @@ impl<'a> std::future::IntoFuture for UpdateBulkAssetMetadataBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::upload_asset`].
-#[derive(Debug)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct UploadAssetBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -1817,6 +1909,19 @@ pub struct UploadAssetBuilder<'a> {
     slug: Option<String>,
     x_immich_checksum: Option<String>,
     form: reqwest::multipart::Form,
+}
+
+impl std::fmt::Debug for UploadAssetBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UploadAssetBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("x_immich_checksum", &self.x_immich_checksum)
+            .field("form", &self.form)
+            .finish()
+    }
 }
 
 impl UploadAssetBuilder<'_> {
@@ -1906,7 +2011,7 @@ impl<'a> std::future::IntoFuture for UploadAssetBuilder<'a> {
 }
 
 /// Fluent request builder for [`Assets::view_asset`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct ViewAssetBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -1916,6 +2021,20 @@ pub struct ViewAssetBuilder<'a> {
     key: Option<String>,
     size: Option<AssetMediaSize>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for ViewAssetBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ViewAssetBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("edited", &self.edited)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("size", &self.size)
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl ViewAssetBuilder<'_> {

@@ -337,6 +337,45 @@ pub(crate) fn emit_endpoint<S: std::hash::BuildHasher>(
     )
 }
 
+/// `Debug` implementation of a builder whose query opens a shared link, printing `"[REDACTED]"` in place of the `key`
+/// and `slug` values. `None` when the builder holds neither: it derives `Debug`.
+fn redacted_debug_impl(builder_ident: &proc_macro2::Ident, endpoint: &EndpointDef) -> Option<TokenStream> {
+    let opens_shared_link =
+        |param: &ParamDef| param.in_ == ParamLocation::Query && matches!(param.name.as_str(), "key" | "slug");
+    if !endpoint.params.iter().any(opens_shared_link) {
+        return None;
+    }
+
+    let builder_name = builder_ident.to_string();
+    let param_fields = endpoint.params.iter().map(|param| {
+        let ident = param_ident(endpoint, &param.name);
+        let name = ident.to_string();
+        let value = match (opens_shared_link(param), param.required) {
+            (false, _) => quote! { self.#ident },
+            (true, true) => quote! { "[REDACTED]" },
+            (true, false) => quote! { self.#ident.as_ref().map(|_| "[REDACTED]") },
+        };
+        quote! { .field(#name, &#value) }
+    });
+    let body_field = endpoint.body.as_ref().map(|body| match body.kind {
+        BodyKind::Multipart => quote! { .field("form", &self.form) },
+        BodyKind::Json | BodyKind::FormUrlEncoded => quote! { .field("body", &self.body) },
+    });
+
+    Some(quote! {
+        impl std::fmt::Debug for #builder_ident<'_> {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.debug_struct(#builder_name)
+                    .field("client", &self.client)
+                    .field("request_config", &self.request_config)
+                    #(#param_fields)*
+                    #body_field
+                    .finish()
+            }
+        }
+    })
+}
+
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 fn emit_builder_endpoint<S: std::hash::BuildHasher>(
     endpoint: &EndpointDef,
@@ -657,10 +696,12 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
         }
     }
 
-    let derive_tokens = if is_multipart {
-        quote! { #[derive(Debug)] }
-    } else {
-        quote! { #[derive(Debug, Clone)] }
+    let debug_impl = redacted_debug_impl(&builder_ident, endpoint);
+    let derive_tokens = match (is_multipart, debug_impl.is_some()) {
+        (true, true) => quote! {},
+        (true, false) => quote! { #[derive(Debug)] },
+        (false, true) => quote! { #[derive(Clone)] },
+        (false, false) => quote! { #[derive(Debug, Clone)] },
     };
 
     let (into_paginator_tokens, paginator_struct_tokens) = if endpoint.operation_id == "searchAssets" {
@@ -685,6 +726,8 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
         pub struct #builder_ident<'a> {
             #(#builder_fields),*
         }
+
+        #debug_impl
 
         #builder_impl_header {
             #(#setters)*

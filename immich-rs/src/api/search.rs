@@ -330,7 +330,7 @@ impl<'a> std::future::IntoFuture for SearchAssetStatisticsBuilder<'a> {
 }
 
 /// Fluent request builder for [`Search::search_assets`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct SearchAssetsBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -338,6 +338,18 @@ pub struct SearchAssetsBuilder<'a> {
     key: Option<String>,
     slug: Option<String>,
     body: MetadataSearchDTO,
+}
+
+impl std::fmt::Debug for SearchAssetsBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchAssetsBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("body", &self.body)
+            .finish()
+    }
 }
 
 impl<'a> SearchAssetsBuilder<'a> {

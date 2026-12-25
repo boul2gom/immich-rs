@@ -129,7 +129,11 @@ pub fn resolve_endpoint_param_id(operation_id: &str, module_path: &str, param_sn
         "albums" => Some("AlbumId"),
         "api_keys" => Some("ApiKeyId"),
         "assets" => Some("AssetId"),
-        "assets/faces" => Some("FaceId"),
+        "assets/faces" => match operation_id {
+            "getFaces" => Some("AssetId"),
+            "reassignFacesById" => Some("PersonId"),
+            _ => Some("FaceId"),
+        },
         "assets/files" => Some("AssetFileId"),
         "assets/stacks" => Some("StackId"),
         "clusters" => Some("ClusterGroupId"),

@@ -225,13 +225,24 @@ impl<'a> std::future::IntoFuture for GetAllSharedLinksBuilder<'a> {
 }
 
 /// Fluent request builder for [`SharedLinks::get_my_shared_link`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetMySharedLinkBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
     key: Option<String>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for GetMySharedLinkBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMySharedLinkBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl GetMySharedLinkBuilder<'_> {
@@ -507,7 +518,7 @@ impl<'a> std::future::IntoFuture for RemoveSharedLinkAssetsBuilder<'a> {
 }
 
 /// Fluent request builder for [`SharedLinks::shared_link_login`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct SharedLinkLoginBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -515,6 +526,18 @@ pub struct SharedLinkLoginBuilder<'a> {
     key: Option<String>,
     slug: Option<String>,
     body: SharedLinkLoginDTO,
+}
+
+impl std::fmt::Debug for SharedLinkLoginBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SharedLinkLoginBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("body", &self.body)
+            .finish()
+    }
 }
 
 impl SharedLinkLoginBuilder<'_> {

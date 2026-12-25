@@ -1,6 +1,7 @@
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use xtask::client::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation, extract_endpoints};
+use xtask::common::id_mapping::resolve_endpoint_param_id;
 
 #[test]
 fn extract_endpoints_fuses_path_level_params_and_normalizes_dto_names() {
@@ -221,5 +222,21 @@ fn extract_endpoints_detects_multipart_and_form_urlencoded_content_types() {
             rust_type: "OAuthLogoutDTO".to_string(),
             kind: BodyKind::FormUrlEncoded,
         })
+    );
+}
+
+#[test]
+fn face_endpoints_resolve_id_to_the_entity_the_server_expects() {
+    assert_eq!(
+        resolve_endpoint_param_id("getFaces", "assets/faces", "id"),
+        Some("AssetId")
+    );
+    assert_eq!(
+        resolve_endpoint_param_id("reassignFacesById", "assets/faces", "id"),
+        Some("PersonId")
+    );
+    assert_eq!(
+        resolve_endpoint_param_id("deleteFace", "assets/faces", "id"),
+        Some("FaceId")
     );
 }

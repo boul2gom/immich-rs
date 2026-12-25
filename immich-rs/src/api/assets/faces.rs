@@ -6,7 +6,7 @@
 
 use immich_models::assets::PersonResponseDTO;
 use immich_models::assets::faces::{AssetFaceCreateDTO, AssetFaceDeleteDTO, AssetFaceResponseDTO, FaceDTO};
-use immich_models::id::FaceId;
+use immich_models::id::{AssetId, FaceId, PersonId};
 
 /// Fluent request builder for [`Faces::create_face`].
 #[derive(Debug, Clone)]
@@ -132,7 +132,7 @@ impl<'a> std::future::IntoFuture for DeleteFaceBuilder<'a> {
 pub struct GetFacesBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
-    id: FaceId,
+    id: AssetId,
 }
 
 impl GetFacesBuilder<'_> {
@@ -162,7 +162,7 @@ impl GetFacesBuilder<'_> {
         #[derive(serde::Serialize)]
         struct QueryParams<'b> {
             #[serde(rename = "id")]
-            id: &'b FaceId,
+            id: &'b AssetId,
         }
         tracing::trace!(module = "assets/faces", method = "GET", path = "/faces", "HTTP request");
         let mut request = self.client.prepare_request(reqwest::Method::GET, "/faces")?;
@@ -191,7 +191,7 @@ impl<'a> std::future::IntoFuture for GetFacesBuilder<'a> {
 pub struct ReassignFacesByIdBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
-    id: FaceId,
+    id: PersonId,
     body: FaceDTO,
 }
 
@@ -322,7 +322,7 @@ impl<'a> Faces<'a> {
     ///
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
-    /// | `id` | `FaceId` | ✓ | Face ID |
+    /// | `id` | `AssetId` | ✓ | Face ID |
     ///
     /// ### Responses
     ///
@@ -334,7 +334,7 @@ impl<'a> Faces<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    pub fn get_faces(&self, id: impl Into<FaceId>) -> GetFacesBuilder<'a> {
+    pub fn get_faces(&self, id: impl Into<AssetId>) -> GetFacesBuilder<'a> {
         GetFacesBuilder {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
@@ -349,7 +349,7 @@ impl<'a> Faces<'a> {
     ///
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
-    /// | `id` | `FaceId` | ✓ |  |
+    /// | `id` | `PersonId` | ✓ |  |
     /// | `body` | `FaceDTO` | ✓ | JSON request body |
     ///
     /// ### Responses
@@ -364,7 +364,7 @@ impl<'a> Faces<'a> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
     pub fn reassign_faces_by_id(
         &self,
-        id: impl Into<FaceId>,
+        id: impl Into<PersonId>,
         body: impl Into<FaceDTO>,
     ) -> ReassignFacesByIdBuilder<'a> {
         ReassignFacesByIdBuilder {

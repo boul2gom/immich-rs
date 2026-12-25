@@ -115,12 +115,13 @@ pub fn generate_paginator<S: std::hash::BuildHasher>(
         } => {
             let size_check = if let Some(sp) = size_param {
                 let sp_ident = format_ident!("{sp}");
+                // Without a size, the server ignores the page number and returns everything each time.
                 quote! {
-                    else if let Some(expected) = builder.#sp_ident {
-                        let count_i64 = i64::try_from(count).unwrap_or(i64::MAX);
-                        if count_i64 < expected {
-                            break;
-                        }
+                    let Some(expected) = builder.#sp_ident else {
+                        break;
+                    };
+                    if i64::try_from(count).unwrap_or(i64::MAX) < expected {
+                        break;
                     }
                 }
             } else {
@@ -150,7 +151,8 @@ pub fn generate_paginator<S: std::hash::BuildHasher>(
                         yield items;
                         if count == 0 {
                             break;
-                        } #size_check
+                        }
+                        #size_check
                         current_page += 1;
                     }
                 }

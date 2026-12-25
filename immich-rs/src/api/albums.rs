@@ -308,7 +308,7 @@ impl<'a> std::future::IntoFuture for DeleteAlbumBuilder<'a> {
 }
 
 /// Fluent request builder for [`Albums::get_album_info`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetAlbumInfoBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -316,6 +316,18 @@ pub struct GetAlbumInfoBuilder<'a> {
     id: AlbumId,
     key: Option<String>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for GetAlbumInfoBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAlbumInfoBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl GetAlbumInfoBuilder<'_> {
@@ -398,7 +410,7 @@ impl<'a> std::future::IntoFuture for GetAlbumInfoBuilder<'a> {
 }
 
 /// Fluent request builder for [`Albums::get_album_map_markers`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetAlbumMapMarkersBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -406,6 +418,18 @@ pub struct GetAlbumMapMarkersBuilder<'a> {
     id: AlbumId,
     key: Option<String>,
     slug: Option<String>,
+}
+
+impl std::fmt::Debug for GetAlbumMapMarkersBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAlbumMapMarkersBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("id", &self.id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 impl GetAlbumMapMarkersBuilder<'_> {

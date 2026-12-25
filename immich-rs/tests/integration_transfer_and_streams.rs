@@ -758,3 +758,87 @@ async fn search_assets_stream_follows_next_page_tokens() -> Result<()> {
     );
     Ok(())
 }
+
+fn memory_json() -> serde_json::Value {
+    serde_json::json!({
+        "id": "00000000-0000-0000-0000-000000000501",
+        "ownerId": "00000000-0000-0000-0000-000000000001",
+        "type": "on_this_day",
+        "data": { "year": 2023 },
+        "isSaved": false,
+        "assets": [],
+        "createdAt": "2024-01-01T00:00:00.000Z",
+        "updatedAt": "2024-01-01T00:00:00.000Z",
+        "memoryAt": "2023-01-01T00:00:00.000Z"
+    })
+}
+
+#[tokio::test]
+async fn memories_without_size_are_fetched_once() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    // Without `size`, the server ignores `page` and returns every memory each time.
+    Mock::given(method("GET"))
+        .and(path("/memories"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([memory_json()])))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let items = client.memories().search_memories().into_paginator().items();
+    let memories = tokio::time::timeout(std::time::Duration::from_secs(5), items.collect())
+        .await
+        .expect("the paginator must stop after the first page")?;
+
+    assert_eq!(memories.len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn memories_with_size_keep_paginating() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    for (page, body) in [("1", serde_json::json!([memory_json()])), ("2", serde_json::json!([]))] {
+        Mock::given(method("GET"))
+            .and(path("/memories"))
+            .and(query_param("page", page))
+            .and(query_param("size", "1"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(body))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+
+    let items = client
+        .memories()
+        .search_memories()
+        .into_paginator()
+        .page_size(1)
+        .items();
+    let memories = items.collect().await?;
+
+    assert_eq!(memories.len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn builder_debug_redacts_shared_link_key_and_slug_but_not_metadata_key() {
+    let (client, _server) = common::mock_client(0).await;
+    let id = uuid::Uuid::parse_str("00000000-0000-0000-0000-000000000601").unwrap();
+
+    let shared = format!(
+        "{:?}",
+        client.assets().get_asset_info(id).key("share-key").slug("share-slug")
+    );
+    assert!(shared.contains(r#"key: Some("[REDACTED]")"#), "{shared}");
+    assert!(shared.contains(r#"slug: Some("[REDACTED]")"#), "{shared}");
+    assert!(
+        !shared.contains("share-key") && !shared.contains("share-slug"),
+        "{shared}"
+    );
+    assert!(shared.contains(&id.to_string()), "{shared}");
+
+    let without_key = format!("{:?}", client.assets().get_asset_info(id));
+    assert!(without_key.contains("key: None, slug: None"), "{without_key}");
+
+    let metadata = format!("{:?}", client.assets().get_asset_metadata_by_key(id, "mobile-app"));
+    assert!(metadata.contains(r#"key: "mobile-app""#), "{metadata}");
+}

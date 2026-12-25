@@ -7,7 +7,7 @@
 use immich_models::assets::downloads::{DownloadArchiveDTO, DownloadInfoDTO, DownloadResponseDTO};
 
 /// Fluent request builder for [`Downloads::download_archive`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct DownloadArchiveBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -15,6 +15,18 @@ pub struct DownloadArchiveBuilder<'a> {
     key: Option<String>,
     slug: Option<String>,
     body: DownloadArchiveDTO,
+}
+
+impl std::fmt::Debug for DownloadArchiveBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DownloadArchiveBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("body", &self.body)
+            .finish()
+    }
 }
 
 impl DownloadArchiveBuilder<'_> {
@@ -98,7 +110,7 @@ impl<'a> std::future::IntoFuture for DownloadArchiveBuilder<'a> {
 }
 
 /// Fluent request builder for [`Downloads::get_download_info`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetDownloadInfoBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -106,6 +118,18 @@ pub struct GetDownloadInfoBuilder<'a> {
     key: Option<String>,
     slug: Option<String>,
     body: DownloadInfoDTO,
+}
+
+impl std::fmt::Debug for GetDownloadInfoBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDownloadInfoBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("body", &self.body)
+            .finish()
+    }
 }
 
 impl GetDownloadInfoBuilder<'_> {

@@ -715,10 +715,9 @@ impl<'a> SearchMemoriesPaginator<'a> {
             let mut current_page = builder.page.unwrap_or(1);
             async_stream::try_stream! {
                 loop { let items = builder.clone().page(current_page).send(). await ?;
-                let count = items.len(); yield items; if count == 0 { break; } else if
-                let Some(expected) = builder.size { let count_i64 = i64::try_from(count)
-                .unwrap_or(i64::MAX); if count_i64 < expected { break; } } current_page
-                += 1; }
+                let count = items.len(); yield items; if count == 0 { break; } let
+                Some(expected) = builder.size else { break; }; if i64::try_from(count)
+                .unwrap_or(i64::MAX) < expected { break; } current_page += 1; }
             }
         };
         crate::client::PaginationStream::new(stream)
