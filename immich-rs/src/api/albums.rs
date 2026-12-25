@@ -1362,7 +1362,9 @@ impl<'a> Albums<'a> {
     }
     /// Remove user from album
     ///
-    /// Remove a user from an album. Use an ID of "me" to leave a shared album.
+    /// Remove a user from an album.
+    ///
+    /// This method takes a `UserId`: give your own ID to leave the album.
     ///
     /// ### Parameters
     ///

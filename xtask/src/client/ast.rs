@@ -110,11 +110,15 @@ pub fn emit_client_module<S: std::hash::BuildHasher>(
     }
 }
 
+/// Still in the spec of `removeUserFromAlbum`, but Immich v4 refuses "me".
+const OUTDATED_ME_DOC: &str = r#" Use an ID of "me" to leave a shared album."#;
+
 /// What the spec does not say about an operation.
 fn extra_doc(operation_id: &str) -> Option<&'static str> {
     match operation_id {
         "startUpload" => Some(include_str!("start_upload.md")),
         "resumeUpload" => Some(include_str!("resume_upload.md")),
+        "removeUserFromAlbum" => Some("This method takes a `UserId`: give your own ID to leave the album."),
         _ => None,
     }
 }
@@ -131,7 +135,7 @@ fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
         if !doc_lines.is_empty() {
             doc_lines.push(String::new());
         }
-        for line in desc.lines() {
+        for line in desc.replace(OUTDATED_ME_DOC, "").lines() {
             let s = crate::common::doc::sanitize_doc_line(line);
             if s.is_empty() {
                 doc_lines.push(String::new());
