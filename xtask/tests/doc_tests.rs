@@ -1,15 +1,9 @@
-use std::path::Path;
+mod common;
 
+use common::real_spec;
 use pretty_assertions::assert_eq;
-use serde_json::Value;
 use xtask::common::doc::sanitize_doc_line;
 use xtask::models::build_models_ast;
-
-fn real_spec() -> Value {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../open-api/immich-openapi-specs.json");
-    let raw = std::fs::read_to_string(path).expect("the OpenAPI spec must be readable");
-    serde_json::from_str(&raw).expect("the OpenAPI spec must be valid JSON")
-}
 
 /// Text of the "Type" cell of a struct's doc table, without the link target: `` [`Vec<Foo>`](crate::Foo) `` -> `Vec<Foo>`.
 fn doc_type(file: &syn::File, struct_name: &str, field: &str) -> String {
@@ -50,8 +44,8 @@ fn doc_table_shows_the_real_field_type_without_option_layers() {
         ("SearchFilter", "album_ids", "IdsFilter"),
         ("PersonUpdateDTO", "birth_date", "NaiveDate"),
         ("AssetResponseDTO", "live_photo_video_id", "String"),
-        ("MetadataSearchDTO", "page", "NonZeroU64"),
-        ("MetadataSearchDTO", "album_ids", "Vec<AlbumId>"),
+        ("DownloadInfoDTO", "archive_size", "NonZeroU64"),
+        ("CreateAlbumDTO", "asset_ids", "Vec<AssetId>"),
     ] {
         assert_eq!(doc_type(&file, struct_name, field), expected, "{struct_name}.{field}");
     }

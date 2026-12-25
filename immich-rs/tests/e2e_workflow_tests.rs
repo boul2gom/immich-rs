@@ -22,7 +22,7 @@ use immich_models::memories::{MemoryCreateDTO, MemoryDataDTO, MemoryType};
 use immich_models::partners::PartnerCreateDTO;
 use immich_models::people::PersonCreateDTO;
 use immich_models::plugins::WorkflowTrigger;
-use immich_models::search::{MetadataSearchDTO, RandomSearchDTO};
+use immich_models::search::{MetadataSearchDTO, NumberFilterNullable, RandomSearchDTO, SearchFilter};
 use immich_models::shared_links::{SharedLinkCreateDTO, SharedLinkEditDTO, SharedLinkType};
 use immich_models::tags::TagCreateDTO;
 use immich_models::users::admin::UserAdminCreateDTO;
@@ -202,9 +202,10 @@ async fn rating_of(client: &ImmichClient, asset_id: AssetId) -> Result<Option<i6
 }
 
 async fn is_found_as_unrated(client: &ImmichClient, asset_id: AssetId) -> Result<bool> {
+    let unrated = SearchFilter::new().rating(NumberFilterNullable::new().eq_null());
     let found = client
         .search()
-        .search_assets(MetadataSearchDTO::new().rating_null())
+        .search_assets(MetadataSearchDTO::new().filter(unrated))
         .await
         .context("search unrated assets")?;
     Ok(found.assets.items.iter().any(|asset| asset.id == asset_id))

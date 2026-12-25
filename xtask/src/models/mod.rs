@@ -151,7 +151,7 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     transform_fix_default_impls(&mut file);
     transform_add_constructors_and_setters(&mut file);
     transform_redact_debug(&mut file, &rename_map);
-    transform_add_integer_enum_constants(&mut file, &integer_enum_constants(spec), &rename_map);
+    transform_add_integer_enum_constants(&mut file, &integer_enum_constants(spec, &usage), &rename_map);
 
     let mut tracker = crate::common::assign::RuleTracker::new();
     let mut type_to_module: HashMap<String, String> = HashMap::new();

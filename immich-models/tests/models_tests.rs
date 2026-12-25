@@ -3,7 +3,7 @@ use std::str::FromStr;
 
 use immich_models::activities::{ReactionLevel, ReactionType};
 use immich_models::albums::{AlbumUserRole, AssetOrder, BulkIdErrorReason, CreateAlbumDTO};
-use immich_models::assets::{AssetEditActionItemParameters, ExifResponseDTO};
+use immich_models::assets::{AssetEditActionItemParameters, ExifResponseDTO, UpdateAssetDTO};
 use immich_models::authentication::LoginCredentialDTO;
 use immich_models::id::{
     ActivityId, AlbumId, ApiKeyId, AssetFileId, AssetId, ClusterGroupId, DuplicateId, FaceId, LibraryId, MemoryId,
@@ -11,7 +11,7 @@ use immich_models::id::{
 };
 use immich_models::libraries::{CreateLibraryDTO, LibraryResponseDTO, UpdateLibraryDTO};
 use immich_models::queues::QueueJobResponseDTO;
-use immich_models::search::{MetadataSearchDTO, NumberFilterNullable};
+use immich_models::search::{MetadataSearchDTO, NumberFilterNullable, SearchFilter};
 use immich_models::server::ServerFeatureLevel;
 use immich_models::shared_links::SharedLinkEditDTO;
 use immich_models::sync::SyncUserMetadataV1;
@@ -259,12 +259,12 @@ fn absent_and_null_survive_a_round_trip() {
 
 #[test]
 fn unrated_filter_is_expressible() {
-    let filter = NumberFilterNullable::new().eq_null();
-    assert_eq!(serde_json::to_value(filter).unwrap(), json!({"eq": null}));
-    let search = MetadataSearchDTO::new().rating_null().tag_ids_null();
-    let value = serde_json::to_value(search).unwrap();
-    assert!(value["rating"].is_null() && value.get("rating").is_some());
-    assert!(value["tagIds"].is_null() && value.get("tagIds").is_some());
+    let filter = SearchFilter::new().rating(NumberFilterNullable::new().eq_null());
+    let search = serde_json::to_value(MetadataSearchDTO::new().filter(filter)).unwrap();
+    assert_eq!(search["filter"], json!({"rating": {"eq": null}}));
+
+    let clear = serde_json::to_value(UpdateAssetDTO::new().rating_null()).unwrap();
+    assert_eq!(clear, json!({"rating": null}));
 }
 
 #[test]

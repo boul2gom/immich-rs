@@ -15,7 +15,7 @@ const SECRET_PROPERTIES: [&str; 12] = [
 ];
 
 /// `(schema, property)` pairs holding a secret under a name that is harmless in other schemas.
-const SECRET_SCHEMA_PROPERTIES: [(&str, &str); 10] = [
+const SECRET_SCHEMA_PROPERTIES: [(&str, &str); 9] = [
     ("SharedLinkResponseDto", "key"),
     ("OAuthCallbackDto", "url"),
     ("OAuthCallbackDto", "state"),
@@ -24,13 +24,15 @@ const SECRET_SCHEMA_PROPERTIES: [(&str, &str); 10] = [
     ("SharedLinkCreateDto", "slug"),
     ("SharedLinkEditDto", "slug"),
     ("SharedLinkResponseDto", "slug"),
-    // Free-form objects: the first may hold the licence key, the second the temporary password of a new account.
-    ("SyncUserMetadataV1", "value"),
+    // Free-form object that may hold the temporary password of a new account.
     ("QueueJobResponseDto", "data"),
 ];
 
 /// Whether a property holds a secret that `Debug` must not print. Both names are the `OpenAPI` ones.
 #[must_use]
 pub fn is_secret_field(schema: &str, property: &str) -> bool {
-    SECRET_PROPERTIES.contains(&property) || SECRET_SCHEMA_PROPERTIES.contains(&(schema, property))
+    SECRET_PROPERTIES.contains(&property)
+        || SECRET_SCHEMA_PROPERTIES.contains(&(schema, property))
+        // Free-form object that may hold the licence key, in every version of the sync schema.
+        || (property == "value" && schema.starts_with("SyncUserMetadataV"))
 }

@@ -1,6 +1,8 @@
-use std::collections::BTreeSet;
-use std::path::Path;
+mod common;
 
+use std::collections::BTreeSet;
+
+use common::real_spec;
 use pretty_assertions::assert_eq;
 use quote::ToTokens;
 use serde_json::{Value, json};
@@ -8,12 +10,6 @@ use xtask::common::naming::rename_type;
 use xtask::models::ast::{extract_option_inner, get_wire_field_name};
 use xtask::models::build_models_ast;
 use xtask::models::usage::SchemaUsage;
-
-fn real_spec() -> Value {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../open-api/immich-openapi-specs.json");
-    let raw = std::fs::read_to_string(path).expect("the OpenAPI spec must be readable");
-    serde_json::from_str(&raw).expect("the OpenAPI spec must be valid JSON")
-}
 
 fn sample_spec(edit_properties: &Value) -> Value {
     let content = |schema: &str| {
@@ -179,6 +175,92 @@ fn optional_non_nullable_arrays_of_update_schemas_are_option_vec() {
     );
 }
 
+/// Lists the properties below `node` that the null and empty-list rules do not reach: these rules only read
+/// the top-level `properties` of a schema. References are not followed, each schema is checked on its own.
+fn collect_unreached_properties(node: &Value, path: &str, is_update: bool, unreached: &mut Vec<String>) {
+    let is_top_level = !path.contains('/');
+    match node {
+        Value::Object(map) => {
+            for (key, child) in map {
+                let path = format!("{path}/{key}");
+                let Some(properties) = child.as_object().filter(|_| key == "properties") else {
+                    collect_unreached_properties(child, &path, is_update, unreached);
+                    continue;
+                };
+                let required = map.get("required").and_then(Value::as_array);
+                for (name, schema) in properties {
+                    let path = format!("{path}/{name}");
+                    let is_required = required.is_some_and(|names| names.contains(&json!(name)));
+                    let is_optional_list = is_update && schema["type"] == "array" && !is_required;
+                    if !is_top_level && (schema["nullable"] == true || is_optional_list) {
+                        unreached.push(path.clone());
+                    }
+                    collect_unreached_properties(schema, &path, is_update, unreached);
+                }
+            }
+        }
+        Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                collect_unreached_properties(item, &format!("{path}/{index}"), is_update, unreached);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn unreached_request_properties(spec: &Value) -> Vec<String> {
+    let usage = SchemaUsage::from_spec(spec);
+    let mut unreached = Vec::new();
+    for (name, schema) in spec["components"]["schemas"].as_object().expect("schemas") {
+        if usage.is_request(name) {
+            collect_unreached_properties(schema, name, usage.is_update(name), &mut unreached);
+        }
+    }
+    unreached
+}
+
+#[test]
+fn request_properties_of_the_spec_are_all_reached_by_the_null_and_empty_list_rules() {
+    let unreached = unreached_request_properties(&real_spec());
+    assert!(
+        unreached.is_empty(),
+        "the generator would silently drop `null` or an empty list for these properties, because it only reads the \
+         top-level `properties` of a request schema (xtask/src/models/ast.rs, transform_tri_state_fields and \
+         transform_optional_update_lists): {unreached:#?}"
+    );
+}
+
+#[test]
+fn unreached_properties_are_reported_in_all_of_parts_and_inline_objects() {
+    let list = json!({ "type": "array", "items": { "type": "string" } });
+    let nested = json!({
+        "type": "object",
+        "required": ["ids"],
+        "properties": { "color": { "type": "string", "nullable": true }, "ids": list, "tags": list }
+    });
+    let mut spec = sample_spec(&json!({
+        "owner": { "type": "string" },
+        "title": { "type": "string", "nullable": true },
+        "names": list,
+        "style": nested
+    }));
+    let schemas = &mut spec["components"]["schemas"];
+    schemas["ComposedDto"] = json!({ "allOf": [{ "$ref": "#/components/schemas/EditDto" }, nested] });
+    schemas["ItemDto"]["properties"]["style"] = nested;
+    let body =
+        json!({ "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ComposedDto" } } } });
+    spec["paths"]["/composed"] = json!({ "post": { "requestBody": body, "responses": {} } });
+
+    assert_eq!(
+        unreached_request_properties(&spec),
+        [
+            "ComposedDto/allOf/1/properties/color",
+            "EditDto/properties/style/properties/color",
+            "EditDto/properties/style/properties/tags",
+        ]
+    );
+}
+
 #[test]
 fn update_array_becomes_option_vec_and_nullable_array_stays_tri_state() {
     let file = build_models_ast(&sample_spec(&json!({
@@ -191,6 +273,14 @@ fn update_array_becomes_option_vec_and_nullable_array_stays_tri_state() {
     assert_eq!(field_type(&file, "EditDTO", "owner"), "Vec<String>");
     assert_eq!(field_type(&file, "EditDTO", "tags"), "Option<Vec<String>>");
     assert_eq!(field_type(&file, "EditDTO", "ids"), "Option<Option<Vec<String>>>");
+    let rendered = prettyplease::unparse(&file);
+    let (_, null_setter) = rendered
+        .split_once("pub fn ids_null(mut self) -> Self {")
+        .expect("a null setter");
+    assert!(
+        null_setter.trim_start().starts_with("self.ids = Some(None);"),
+        "{rendered}"
+    );
 }
 
 #[test]

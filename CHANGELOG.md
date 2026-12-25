@@ -11,11 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Sending an explicit `null`**: every optional and nullable field of a request DTO has an `x_null()` method. Immich does not treat an absent field and a `null` field the same way, so this makes it possible to remove the password of a shared link, or to search for unrated photos.
 
   ```rust
-  use immich_rs::models::search::MetadataSearchDTO;
+  use immich_rs::models::search::{MetadataSearchDTO, NumberFilterNullable, SearchFilter};
   use immich_rs::models::shared_links::SharedLinkEditDTO;
 
   let edit = SharedLinkEditDTO::new().password_null().expires_at_null();
-  let unrated = MetadataSearchDTO::new().rating_null();
+  let filter = SearchFilter::new().rating(NumberFilterNullable::new().eq_null());
+  let unrated = MetadataSearchDTO::new().filter(filter);
   ```
 
 - **Named integer enum values**: `HlsVideoResolution::VALUE_1080`, `ServerFeatureLevel::PASSKEYS`, and so on.

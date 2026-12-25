@@ -1,6 +1,8 @@
-use std::collections::{BTreeMap, HashMap};
-use std::path::Path;
+mod common;
 
+use std::collections::{BTreeMap, HashMap};
+
+use common::real_spec;
 use pretty_assertions::assert_eq;
 use quote::ToTokens;
 use serde_json::{Value, json};
@@ -19,14 +21,8 @@ const SECRET_WORDS: [&str; 7] = [
     "codeverifier",
 ];
 
-/// Objects and enumerations describing how to log in, not a secret.
+/// Properties named like a secret that do not hold one, such as the objects describing how to log in.
 const VISIBLE_PROPERTIES: [&str; 2] = ["passwordLogin", "tokenEndpointAuthMethod"];
-
-fn real_spec() -> Value {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../open-api/immich-openapi-specs.json");
-    let raw = std::fs::read_to_string(path).expect("the OpenAPI spec must be readable");
-    serde_json::from_str(&raw).expect("the OpenAPI spec must be valid JSON")
-}
 
 fn spec_with_schemas(schemas: &Value) -> Value {
     json!({
@@ -122,8 +118,9 @@ fn secret_looking_fields_of_the_spec_are_redacted() {
     for (field, redacted) in fields {
         assert!(
             redacted,
-            "new secret-looking field {field}: add it to xtask/src/common/secrets.rs \
-             (if it is listed already, transform_redact_debug does not support its type)"
+            "new secret-looking field {field}: if it holds a secret, add it to xtask/src/common/secrets.rs \
+             (if it is listed already, transform_redact_debug does not support its type); \
+             if it does not (a date, a count), add its name to VISIBLE_PROPERTIES in this file"
         );
     }
 }
@@ -199,6 +196,18 @@ fn generic_property_names_are_redacted_only_in_the_listed_schemas() {
         let (_, redacted) = &generated[&format!("{}.{property}", rename_type(schema))];
         assert_eq!(*redacted, secret, "generated Debug of {schema}.{property}");
     }
+}
+
+#[test]
+fn metadata_value_is_redacted_in_every_user_metadata_version_only() {
+    let metadata = json!({ "type": "object", "required": ["value"], "properties": {
+        "value": { "type": "object", "additionalProperties": {} }
+    } });
+    let spec = spec_with_schemas(&json!({ "SyncUserMetadataV2": metadata, "SyncAssetMetadataV1": metadata }));
+    let generated = generated_fields(&build_models_ast(&spec).expect("build_models_ast must succeed"));
+
+    assert!(generated["SyncUserMetadataV2.value"].1);
+    assert!(!generated["SyncAssetMetadataV1.value"].1);
 }
 
 #[test]

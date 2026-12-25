@@ -1,5 +1,9 @@
+mod common;
+
+use common::real_spec;
 use pretty_assertions::assert_eq;
 use serde_json::json;
+use xtask::client::detect_pagination::PaginationKind;
 use xtask::client::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation, extract_endpoints};
 use xtask::common::id_mapping::resolve_endpoint_param_id;
 
@@ -222,6 +226,34 @@ fn extract_endpoints_detects_multipart_and_form_urlencoded_content_types() {
             rust_type: "OAuthLogoutDTO".to_string(),
             kind: BodyKind::FormUrlEncoded,
         })
+    );
+}
+
+#[test]
+fn memories_search_is_the_only_page_paginator_with_a_size_parameter() {
+    let sized: Vec<String> = extract_endpoints(&real_spec())
+        .unwrap()
+        .into_iter()
+        .filter(|endpoint| {
+            endpoint.paginator.as_ref().is_some_and(|paginator| {
+                matches!(
+                    paginator.kind,
+                    PaginationKind::DirectPage {
+                        size_param: Some(_),
+                        ..
+                    }
+                )
+            })
+        })
+        .map(|endpoint| endpoint.operation_id)
+        .collect();
+
+    assert_eq!(
+        sized,
+        ["searchMemories"],
+        "without a size, the page paginator stops after the first page (xtask/src/client/paginator.rs), because \
+         `searchMemories` then returns everything. Check in the Immich server what a new endpoint returns without a \
+         size before adding it here: with a default size, its paginator would lose every page but the first"
     );
 }
 

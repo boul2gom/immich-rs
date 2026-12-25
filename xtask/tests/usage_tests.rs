@@ -119,7 +119,7 @@ fn schema_usage_follows_recursive_references_without_looping() {
 fn relax_lenient_integers_strips_every_constraint_from_lenient_schemas_only() {
     let bounded = json!({
         "type": "integer", "minimum": 0, "maximum": 9, "exclusiveMinimum": true, "exclusiveMaximum": true,
-        "enum": [1, 2], "nullable": true
+        "enum": [1, 2], "format": "uint8", "nullable": true
     });
     let number = json!({ "type": "number", "minimum": 0, "maximum": 1 });
     let mut spec = sample_spec();
@@ -157,9 +157,51 @@ fn generated_integers_are_lenient_unless_schema_is_request_only() {
 }
 
 #[test]
-fn integer_enum_constants_use_varnames_or_values_and_skip_strict_schemas() {
+fn integer_format_narrows_request_only_schemas_and_never_responses() {
+    let mut spec = sample_spec();
+    let sized = json!({ "type": "object", "required": ["width", "level"], "properties": {
+        "width": { "type": "integer", "format": "int32" },
+        "level": { "type": "integer", "format": "uint8" }
+    } });
+    for name in ["Out", "In"] {
+        spec["components"]["schemas"][name] = sized.clone();
+    }
+    let file = build_models_ast(&spec).expect("build_models_ast must succeed");
+    let types = |name: &str| ["width", "level"].map(|field| field_type(&file, name, field));
+
+    assert_eq!(types("Out"), ["i64", "i64"]);
+    assert_eq!(types("In"), ["i32", "u8"]);
+}
+
+#[test]
+fn integer_enum_constants_are_valid_identifiers_for_negative_values_and_leading_digits() {
+    let mut spec = sample_spec();
+    spec["components"]["schemas"] = json!({
+        "RatingDto": { "type": "integer", "enum": [-1, 1] },
+        "QualityDto": { "type": "integer", "enum": [480, -1], "x-enum-varnames": ["480p", "Original"] }
+    });
+
     assert_eq!(
-        integer_enum_constants(&sample_spec()),
+        integer_enum_constants(&spec, &SchemaUsage::from_spec(&spec)),
+        HashMap::from([
+            (
+                "RatingDto".to_string(),
+                vec![("VALUE_MINUS_1".to_string(), -1), ("VALUE_1".to_string(), 1)]
+            ),
+            (
+                "QualityDto".to_string(),
+                vec![("VALUE_480P".to_string(), 480), ("ORIGINAL".to_string(), -1)]
+            ),
+        ])
+    );
+}
+
+#[test]
+fn integer_enum_constants_use_varnames_or_values_and_skip_strict_schemas() {
+    let spec = sample_spec();
+
+    assert_eq!(
+        integer_enum_constants(&spec, &SchemaUsage::from_spec(&spec)),
         HashMap::from([
             (
                 "ResolutionDto".to_string(),

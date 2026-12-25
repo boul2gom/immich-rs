@@ -76,8 +76,8 @@ fn reachable_schemas<'a>(spec: &'a Value, mut pending: Vec<&'a Value>) -> HashSe
     reachable
 }
 
-/// Removes bounds and enumerated values from every integer the server may return, inline sub-schemas included,
-/// so that one unexpected number does not fail the whole response.
+/// Removes bounds, enumerated values and `format` (which narrows the type to `i32`, `u8`...) from every integer
+/// the server may return, inline sub-schemas included, so that one unexpected number does not fail the whole response.
 pub fn relax_lenient_integers(schemas: &mut Value, usage: &SchemaUsage) {
     for (name, schema) in schemas.as_object_mut().into_iter().flatten() {
         if !usage.is_strict(name) {
@@ -90,7 +90,14 @@ fn relax_integers(node: &mut Value) {
     match node {
         Value::Object(map) => {
             if map.get("type").and_then(Value::as_str) == Some("integer") {
-                for constraint in ["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "enum"] {
+                for constraint in [
+                    "minimum",
+                    "maximum",
+                    "exclusiveMinimum",
+                    "exclusiveMaximum",
+                    "enum",
+                    "format",
+                ] {
                     map.remove(constraint);
                 }
             }
@@ -103,8 +110,7 @@ fn relax_integers(node: &mut Value) {
 
 /// Lists the `(constant name, value)` pairs of each integer enumeration that [`relax_lenient_integers`] opens up.
 #[must_use]
-pub fn integer_enum_constants(spec: &Value) -> HashMap<String, Vec<(String, i64)>> {
-    let usage = SchemaUsage::from_spec(spec);
+pub fn integer_enum_constants(spec: &Value, usage: &SchemaUsage) -> HashMap<String, Vec<(String, i64)>> {
     let schemas = spec.pointer("/components/schemas").and_then(Value::as_object);
 
     schemas
@@ -118,13 +124,26 @@ pub fn integer_enum_constants(spec: &Value) -> HashMap<String, Vec<(String, i64)
                 .enumerate()
                 .filter_map(|(index, value)| {
                     let value = value.as_i64()?;
-                    let constant = schema["x-enum-varnames"][index]
-                        .as_str()
-                        .map_or_else(|| format!("VALUE_{value}"), ToShoutySnakeCase::to_shouty_snake_case);
-                    Some((constant, value))
+                    Some((
+                        integer_constant_name(schema["x-enum-varnames"][index].as_str(), value),
+                        value,
+                    ))
                 })
                 .collect();
             Some((name.clone(), constants))
         })
         .collect()
+}
+
+/// `VALUE_` keeps a name starting with a digit a valid Rust identifier.
+fn integer_constant_name(varname: Option<&str>, value: i64) -> String {
+    let name = varname.map_or_else(
+        || value.to_string().replace('-', "MINUS_"),
+        ToShoutySnakeCase::to_shouty_snake_case,
+    );
+    if varname.is_none() || name.starts_with(|c: char| c.is_ascii_digit()) {
+        format!("VALUE_{name}")
+    } else {
+        name
+    }
 }
