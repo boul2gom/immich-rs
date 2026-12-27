@@ -1,2 +1,6 @@
 [alias]
 xtask = "run --package xtask --"
+
+[registry]
+# Same waiting period as in renovate.json, for the versions that go into Cargo.lock.
+global-min-publish-age = "1 day"

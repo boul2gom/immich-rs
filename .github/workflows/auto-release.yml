@@ -30,6 +30,10 @@ on:
           - immich-models
         default: 'all'
 
+env:
+  # Overrides .cargo/config.toml: immich-rs is published seconds after the immich-models version it needs.
+  CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE: allow
+
 jobs:
   maintenance:
     name: 🌿 Run on the maintenance branches
