@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Rust 1.89 is enough**: both crates now declare it as their minimum supported version (MSRV). `immich-rs` needed Rust 1.98 before.
+
+## [2.1.0] - 2026-12-27
+
+### Changed
 - **Secrets are wrapped in `Redact`**: passwords, tokens and other secrets of the models print as `[REDACTED]`, and are read with `.expose()`.
 
 ## [2.0.1] - 2026-12-27

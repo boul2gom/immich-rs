@@ -13,6 +13,7 @@ tag-message = "chore: release v{{version}}"
 [workspace.package]
 version = "2.1.0"
 edition = "2024"
+rust-version = "1.89"
 authors = ["boul2gom <contact@boul2gom.fr>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/boul2gom/immich-rs"

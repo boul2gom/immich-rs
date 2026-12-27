@@ -76,6 +76,8 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 ```
 
+Requires **Rust 1.89** or newer (minimum supported Rust version, MSRV).
+
 ---
 
 ## 🚀 Quickstart
