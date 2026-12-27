@@ -347,7 +347,7 @@ fn builder_debug_output_redacts_client_identity_private_key() {
         .client_identity_pem(TEST_CLIENT_CERT_PEM, TEST_CLIENT_KEY_PEM);
 
     let debug_str = format!("{builder:?}");
-    assert!(debug_str.contains("Pem(<redacted>)"));
+    assert!(debug_str.contains("Pem([REDACTED])"));
     assert!(!debug_str.contains("BEGIN PRIVATE KEY"));
     assert!(!debug_str.contains("secret-api-key"));
 }

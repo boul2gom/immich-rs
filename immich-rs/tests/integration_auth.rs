@@ -43,7 +43,7 @@ fn debug_output_redacts_credentials() -> Result<()> {
         .api_key("super-secret-api-key");
     let builder_debug = format!("{builder:?}");
     assert!(!builder_debug.contains("super-secret-api-key"));
-    assert!(builder_debug.contains("<redacted>"));
+    assert!(builder_debug.contains("[REDACTED]"));
 
     let client = builder.build()?;
     let client_debug = format!("{client:?}");

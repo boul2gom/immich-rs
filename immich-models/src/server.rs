@@ -6,33 +6,25 @@
 
 pub use crate::authentication::UserLicense;
 pub use crate::id::UserId;
+pub use crate::redact::Redact;
 
 /// `LicenseKeyDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `activation_key` | [`String`](::std::string::String) | ✓ | Activation key |
-/// | `license_key` | [`String`](::std::string::String) | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
+/// | `activation_key` | [`Redact<String>`](crate::redact::Redact) | ✓ | Activation key |
+/// | `license_key` | [`Redact<String>`](crate::redact::Redact) | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
 ///
 /// See: <https://api.immich.app/models/LicenseKeyDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LicenseKeyDTO {
     /// Activation key (required)
     #[serde(rename = "activationKey")]
-    pub activation_key: String,
+    pub activation_key: Redact<String>,
     /// License key (format: /^IM(SV|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV|CL)(-[\dA-Za-z]{4}){8}$`) (required)
     #[serde(rename = "licenseKey")]
-    pub license_key: String,
-}
-
-impl ::std::fmt::Debug for LicenseKeyDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("LicenseKeyDTO")
-            .field("activation_key", &"[REDACTED]")
-            .field("license_key", &"[REDACTED]")
-            .finish()
-    }
+    pub license_key: Redact<String>,
 }
 
 impl LicenseKeyDTO {
@@ -41,20 +33,20 @@ impl LicenseKeyDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(activation_key: impl Into<String>, license_key: impl Into<String>) -> Self {
         Self {
-            activation_key: activation_key.into(),
-            license_key: license_key.into(),
+            activation_key: Redact::new(activation_key.into()),
+            license_key: Redact::new(license_key.into()),
         }
     }
     /// Sets `activation_key`.
     #[must_use]
     pub fn activation_key(mut self, value: impl Into<String>) -> Self {
-        self.activation_key = value.into();
+        self.activation_key = Redact::new(value.into());
         self
     }
     /// Sets `license_key`.
     #[must_use]
     pub fn license_key(mut self, value: impl Into<String>) -> Self {
-        self.license_key = value.into();
+        self.license_key = Redact::new(value.into());
         self
     }
 }

@@ -9,6 +9,7 @@ pub mod admin;
 pub use crate::activities::UserAvatarColor;
 pub use crate::albums::AssetOrder;
 pub use crate::id::UserId;
+pub use crate::redact::Redact;
 pub use crate::timeline::CalendarHeatmapResponseSeriesItem;
 
 /// `AlbumsResponse`
@@ -2186,10 +2187,10 @@ impl UserPreferencesUpdateDTO {
 /// | `avatar_color` | [`UserAvatarColor`] |  |  |
 /// | `email` | [`String`](::std::string::String) |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `name` | [`String`](::std::string::String) |  | User name |
-/// | `password` | [`String`](::std::string::String) |  | User password (deprecated, use change password endpoint) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password (deprecated, use change password endpoint) |
 ///
 /// See: <https://api.immich.app/models/UserUpdateMeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserUpdateMeDTO {
     #[serde(
@@ -2207,18 +2208,7 @@ pub struct UserUpdateMeDTO {
     pub name: Option<String>,
     /// User password (deprecated, use change password endpoint)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
-}
-
-impl ::std::fmt::Debug for UserUpdateMeDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("UserUpdateMeDTO")
-            .field("avatar_color", &self.avatar_color)
-            .field("email", &self.email)
-            .field("name", &self.name)
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .finish()
-    }
+    pub password: Option<Redact<String>>,
 }
 
 impl UserUpdateMeDTO {
@@ -2278,13 +2268,13 @@ impl UserUpdateMeDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
 }

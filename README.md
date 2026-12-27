@@ -121,7 +121,7 @@
 - **High-Throughput Ingestion**: Parallel bulk uploads with concurrent bounded SHA-1 checksum calculation and upstream deduplication check.
 - **Enterprise-Grade Network Layer**: Idempotence-aware retry policies (500 retried only on idempotent methods), RFC 9110 `Retry-After` parsing, and token-bucket rate limiting.
 - **Real-Time Event Streaming**: Asynchronous event streams over Socket.IO delivering asset uploads, deletions, facial updates, and custom plugin events.
-- **Masked Credentials**: API keys, bearer tokens, and secrets are redacted in `Debug` output, in transport errors, and in the SDK's own tracing spans. One exception to know with `socketio`: at `TRACE` level, the underlying WebSocket library logs the request headers, API key included.
+- **Masked Credentials**: API keys, bearer tokens, and secrets are redacted in `Debug` output, in transport errors, and in the SDK's own tracing spans; read a secret of a model with `.expose()`. One exception to know with `socketio`: at `TRACE` level, the underlying WebSocket library logs the request headers, API key included.
 - **Universal Multi-Platform**: First-class support for native Tokio platforms as well as browser environments via `wasm32-unknown-unknown`.
 
 ---

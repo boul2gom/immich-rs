@@ -38,8 +38,8 @@ impl Auth {
 impl std::fmt::Debug for Auth {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::ApiKey(_) => f.write_str("ApiKey(<redacted>)"),
-            Self::Bearer(_) => f.write_str("Bearer(<redacted>)"),
+            Self::ApiKey(_) => f.write_str("ApiKey([REDACTED])"),
+            Self::Bearer(_) => f.write_str("Bearer([REDACTED])"),
             Self::None => f.write_str("None"),
         }
     }

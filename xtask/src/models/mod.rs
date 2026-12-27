@@ -12,7 +12,7 @@ use ast::{
     ImportCollector, transform_add_constructors_and_setters, transform_add_derives,
     transform_add_integer_enum_constants, transform_add_skip_serializing_if, transform_binary_types,
     transform_clean_std_paths, transform_fix_default_impls, transform_fix_from_str, transform_forward_compatible_enums,
-    transform_inject_docs, transform_optional_update_lists, transform_redact_debug, transform_rename_types,
+    transform_inject_docs, transform_optional_update_lists, transform_redact_secrets, transform_rename_types,
     transform_tri_state_fields, transform_typed_ids,
 };
 use io::write_modules;
@@ -147,10 +147,10 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     transform_add_skip_serializing_if(&mut file, &schema_docs, &rename_map);
     transform_tri_state_fields(&mut file, &schema_docs, &rename_map, &usage);
     transform_optional_update_lists(&mut file, &schema_docs, &rename_map, &usage);
+    transform_redact_secrets(&mut file, &rename_map);
     transform_fix_from_str(&mut file);
     transform_fix_default_impls(&mut file);
     transform_add_constructors_and_setters(&mut file);
-    transform_redact_debug(&mut file, &rename_map);
     transform_add_integer_enum_constants(&mut file, &integer_enum_constants(spec, &usage), &rename_map);
 
     let mut tracker = crate::common::assign::RuleTracker::new();
@@ -158,6 +158,7 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     for (id_name, _) in crate::common::id_mapping::ALL_TYPED_IDS {
         type_to_module.insert((*id_name).to_string(), "id".to_string());
     }
+    type_to_module.insert("Redact".to_string(), "redact".to_string());
     for item in &file.items {
         if let Some(ident) = crate::common::assign::item_ident(item) {
             let m = crate::common::assign::assign_module(item, &schema_tag_map, &rename_map, &mut tracker);

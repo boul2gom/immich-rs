@@ -6,6 +6,7 @@
 
 pub use crate::activities::UserAvatarColor;
 pub use crate::id::{ClusterGroupId, UserId};
+pub use crate::redact::Redact;
 pub use crate::server::LicenseResponseDTO;
 
 /// `AuthStatusResponseDTO`
@@ -108,11 +109,11 @@ impl AuthStatusResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `invalidate_sessions` | `bool` |  | Invalidate all other sessions |
-/// | `new_password` | [`String`](::std::string::String) | ✓ | New password (min 8 characters) |
-/// | `password` | [`String`](::std::string::String) | ✓ | Current password |
+/// | `new_password` | [`Redact<String>`](crate::redact::Redact) | ✓ | New password (min 8 characters) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | Current password |
 ///
 /// See: <https://api.immich.app/models/ChangePasswordDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ChangePasswordDTO {
     /// Invalidate all other sessions
@@ -120,19 +121,9 @@ pub struct ChangePasswordDTO {
     pub invalidate_sessions: bool,
     /// New password (min 8 characters) (required)
     #[serde(rename = "newPassword")]
-    pub new_password: String,
+    pub new_password: Redact<String>,
     /// Current password (required)
-    pub password: String,
-}
-
-impl ::std::fmt::Debug for ChangePasswordDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("ChangePasswordDTO")
-            .field("invalidate_sessions", &self.invalidate_sessions)
-            .field("new_password", &"[REDACTED]")
-            .field("password", &"[REDACTED]")
-            .finish()
-    }
+    pub password: Redact<String>,
 }
 
 impl ChangePasswordDTO {
@@ -142,8 +133,8 @@ impl ChangePasswordDTO {
     pub fn new(new_password: impl Into<String>, password: impl Into<String>) -> Self {
         Self {
             invalidate_sessions: <bool>::default(),
-            new_password: new_password.into(),
-            password: password.into(),
+            new_password: Redact::new(new_password.into()),
+            password: Redact::new(password.into()),
         }
     }
     /// Sets `invalidate_sessions`.
@@ -155,13 +146,13 @@ impl ChangePasswordDTO {
     /// Sets `new_password`.
     #[must_use]
     pub fn new_password(mut self, value: impl Into<String>) -> Self {
-        self.new_password = value.into();
+        self.new_password = Redact::new(value.into());
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Redact::new(value.into());
         self
     }
 }
@@ -177,25 +168,16 @@ impl From<LicenseResponseDTO> for UserLicense {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `password` | [`String`](::std::string::String) | ✓ | User password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | User password |
 ///
 /// See: <https://api.immich.app/models/LoginCredentialDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LoginCredentialDTO {
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
     pub email: String,
     /// User password (required)
-    pub password: String,
-}
-
-impl ::std::fmt::Debug for LoginCredentialDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("LoginCredentialDTO")
-            .field("email", &self.email)
-            .field("password", &"[REDACTED]")
-            .finish()
-    }
+    pub password: Redact<String>,
 }
 
 impl LoginCredentialDTO {
@@ -205,7 +187,7 @@ impl LoginCredentialDTO {
     pub fn new(email: impl Into<String>, password: impl Into<String>) -> Self {
         Self {
             email: email.into(),
-            password: password.into(),
+            password: Redact::new(password.into()),
         }
     }
     /// Sets `email`.
@@ -217,7 +199,7 @@ impl LoginCredentialDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Redact::new(value.into());
         self
     }
 }
@@ -226,7 +208,7 @@ impl LoginCredentialDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `access_token` | [`String`](::std::string::String) | ✓ | Access token |
+/// | `access_token` | [`Redact<String>`](crate::redact::Redact) | ✓ | Access token |
 /// | `is_admin` | `bool` | ✓ | Is admin user |
 /// | `is_onboarded` | `bool` | ✓ | Is onboarded |
 /// | `name` | [`String`](::std::string::String) | ✓ | User name |
@@ -236,12 +218,12 @@ impl LoginCredentialDTO {
 /// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/LoginResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct LoginResponseDTO {
     /// Access token (required)
     #[serde(rename = "accessToken")]
-    pub access_token: String,
+    pub access_token: Redact<String>,
     /// Is admin user (required)
     #[serde(rename = "isAdmin")]
     pub is_admin: bool,
@@ -264,21 +246,6 @@ pub struct LoginResponseDTO {
     pub user_id: UserId,
 }
 
-impl ::std::fmt::Debug for LoginResponseDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("LoginResponseDTO")
-            .field("access_token", &"[REDACTED]")
-            .field("is_admin", &self.is_admin)
-            .field("is_onboarded", &self.is_onboarded)
-            .field("name", &self.name)
-            .field("profile_image_path", &self.profile_image_path)
-            .field("should_change_password", &self.should_change_password)
-            .field("user_email", &self.user_email)
-            .field("user_id", &self.user_id)
-            .finish()
-    }
-}
-
 impl LoginResponseDTO {
     /// Creates a new [`LoginResponseDTO`].
     #[must_use]
@@ -294,7 +261,7 @@ impl LoginResponseDTO {
         user_id: impl Into<UserId>,
     ) -> Self {
         Self {
-            access_token: access_token.into(),
+            access_token: Redact::new(access_token.into()),
             is_admin,
             is_onboarded,
             name: name.into(),
@@ -307,7 +274,7 @@ impl LoginResponseDTO {
     /// Sets `access_token`.
     #[must_use]
     pub fn access_token(mut self, value: impl Into<String>) -> Self {
-        self.access_token = value.into();
+        self.access_token = Redact::new(value.into());
         self
     }
     /// Sets `is_admin`.
@@ -400,22 +367,14 @@ impl LogoutResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `url` | [`String`](::std::string::String) | ✓ | `OAuth` authorization URL |
+/// | `url` | [`Redact<String>`](crate::redact::Redact) | ✓ | `OAuth` authorization URL |
 ///
 /// See: <https://api.immich.app/models/OAuthAuthorizeResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthAuthorizeResponseDTO {
     /// `OAuth` authorization URL (required)
-    pub url: String,
-}
-
-impl ::std::fmt::Debug for OAuthAuthorizeResponseDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("OAuthAuthorizeResponseDTO")
-            .field("url", &"[REDACTED]")
-            .finish()
-    }
+    pub url: Redact<String>,
 }
 
 impl OAuthAuthorizeResponseDTO {
@@ -423,12 +382,14 @@ impl OAuthAuthorizeResponseDTO {
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(url: impl Into<String>) -> Self {
-        Self { url: url.into() }
+        Self {
+            url: Redact::new(url.into()),
+        }
     }
     /// Sets `url`.
     #[must_use]
     pub fn url(mut self, value: impl Into<String>) -> Self {
-        self.url = value.into();
+        self.url = Redact::new(value.into());
         self
     }
 }
@@ -437,22 +398,14 @@ impl OAuthAuthorizeResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `logout_token` | [`String`](::std::string::String) | ✓ | `OAuth` logout token |
+/// | `logout_token` | [`Redact<String>`](crate::redact::Redact) | ✓ | `OAuth` logout token |
 ///
 /// See: <https://api.immich.app/models/OAuthBackchannelLogoutDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthBackchannelLogoutDTO {
     /// `OAuth` logout token (required)
-    pub logout_token: String,
-}
-
-impl ::std::fmt::Debug for OAuthBackchannelLogoutDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("OAuthBackchannelLogoutDTO")
-            .field("logout_token", &"[REDACTED]")
-            .finish()
-    }
+    pub logout_token: Redact<String>,
 }
 
 impl OAuthBackchannelLogoutDTO {
@@ -461,13 +414,13 @@ impl OAuthBackchannelLogoutDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(logout_token: impl Into<String>) -> Self {
         Self {
-            logout_token: logout_token.into(),
+            logout_token: Redact::new(logout_token.into()),
         }
     }
     /// Sets `logout_token`.
     #[must_use]
     pub fn logout_token(mut self, value: impl Into<String>) -> Self {
-        self.logout_token = value.into();
+        self.logout_token = Redact::new(value.into());
         self
     }
 }
@@ -476,12 +429,12 @@ impl OAuthBackchannelLogoutDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `code_verifier` | [`String`](::std::string::String) |  | `OAuth` code verifier (PKCE) |
-/// | `state` | [`String`](::std::string::String) |  | `OAuth` state parameter |
-/// | `url` | [`String`](::std::string::String) | ✓ | `OAuth` callback URL |
+/// | `code_verifier` | [`Redact<String>`](crate::redact::Redact) |  | `OAuth` code verifier (PKCE) |
+/// | `state` | [`Redact<String>`](crate::redact::Redact) |  | `OAuth` state parameter |
+/// | `url` | [`Redact<String>`](crate::redact::Redact) | ✓ | `OAuth` callback URL |
 ///
 /// See: <https://api.immich.app/models/OAuthCallbackDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthCallbackDTO {
     /// `OAuth` code verifier (PKCE)
@@ -490,22 +443,12 @@ pub struct OAuthCallbackDTO {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub code_verifier: Option<String>,
+    pub code_verifier: Option<Redact<String>>,
     /// `OAuth` state parameter
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    pub state: Option<Redact<String>>,
     /// `OAuth` callback URL (required)
-    pub url: String,
-}
-
-impl ::std::fmt::Debug for OAuthCallbackDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("OAuthCallbackDTO")
-            .field("code_verifier", &self.code_verifier.as_ref().map(|_| "[REDACTED]"))
-            .field("state", &self.state.as_ref().map(|_| "[REDACTED]"))
-            .field("url", &"[REDACTED]")
-            .finish()
-    }
+    pub url: Redact<String>,
 }
 
 impl OAuthCallbackDTO {
@@ -516,37 +459,37 @@ impl OAuthCallbackDTO {
         Self {
             code_verifier: None,
             state: None,
-            url: url.into(),
+            url: Redact::new(url.into()),
         }
     }
     /// Sets `code_verifier`.
     #[must_use]
     pub fn code_verifier(mut self, value: impl Into<String>) -> Self {
-        self.code_verifier = Some(value.into());
+        self.code_verifier = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `code_verifier`.
     #[must_use]
     pub fn set_code_verifier(mut self, value: Option<String>) -> Self {
-        self.code_verifier = value;
+        self.code_verifier = value.map(Redact::new);
         self
     }
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `state`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Redact::new);
         self
     }
     /// Sets `url`.
     #[must_use]
     pub fn url(mut self, value: impl Into<String>) -> Self {
-        self.url = value.into();
+        self.url = Redact::new(value.into());
         self
     }
 }
@@ -557,10 +500,10 @@ impl OAuthCallbackDTO {
 /// |-------|------|:--------:|-------------|
 /// | `code_challenge` | [`String`](::std::string::String) |  | `OAuth` code challenge (PKCE) |
 /// | `redirect_uri` | [`String`](::std::string::String) | ✓ | `OAuth` redirect URI |
-/// | `state` | [`String`](::std::string::String) |  | `OAuth` state parameter |
+/// | `state` | [`Redact<String>`](crate::redact::Redact) |  | `OAuth` state parameter |
 ///
 /// See: <https://api.immich.app/models/OAuthConfigDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct OAuthConfigDTO {
     /// `OAuth` code challenge (PKCE)
@@ -575,17 +518,7 @@ pub struct OAuthConfigDTO {
     pub redirect_uri: String,
     /// `OAuth` state parameter
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
-}
-
-impl ::std::fmt::Debug for OAuthConfigDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("OAuthConfigDTO")
-            .field("code_challenge", &self.code_challenge)
-            .field("redirect_uri", &self.redirect_uri)
-            .field("state", &self.state.as_ref().map(|_| "[REDACTED]"))
-            .finish()
-    }
+    pub state: Option<Redact<String>>,
 }
 
 impl OAuthConfigDTO {
@@ -620,13 +553,13 @@ impl OAuthConfigDTO {
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `state`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Redact::new);
         self
     }
 }
@@ -635,33 +568,23 @@ impl OAuthConfigDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `new_pin_code` | [`String`](::std::string::String) | ✓ | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
-/// | `password` | [`String`](::std::string::String) |  | User password (required if PIN code is not provided) |
-/// | `pin_code` | [`String`](::std::string::String) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `new_pin_code` | [`Redact<String>`](crate::redact::Redact) | ✓ | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password (required if PIN code is not provided) |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeChangeDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PinCodeChangeDTO {
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`) (required)
     #[serde(rename = "newPinCode")]
-    pub new_pin_code: String,
+    pub new_pin_code: Redact<String>,
     /// User password (required if PIN code is not provided)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
-}
-
-impl ::std::fmt::Debug for PinCodeChangeDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("PinCodeChangeDTO")
-            .field("new_pin_code", &"[REDACTED]")
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .field("pin_code", &self.pin_code.as_ref().map(|_| "[REDACTED]"))
-            .finish()
-    }
+    pub pin_code: Option<Redact<String>>,
 }
 
 impl PinCodeChangeDTO {
@@ -670,7 +593,7 @@ impl PinCodeChangeDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(new_pin_code: impl Into<String>) -> Self {
         Self {
-            new_pin_code: new_pin_code.into(),
+            new_pin_code: Redact::new(new_pin_code.into()),
             password: None,
             pin_code: None,
         }
@@ -678,31 +601,31 @@ impl PinCodeChangeDTO {
     /// Sets `new_pin_code`.
     #[must_use]
     pub fn new_pin_code(mut self, value: impl Into<String>) -> Self {
-        self.new_pin_code = value.into();
+        self.new_pin_code = Redact::new(value.into());
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Redact::new);
         self
     }
 }
@@ -711,28 +634,19 @@ impl PinCodeChangeDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `password` | [`String`](::std::string::String) |  | User password (required if PIN code is not provided) |
-/// | `pin_code` | [`String`](::std::string::String) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password (required if PIN code is not provided) |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeResetDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PinCodeResetDTO {
     /// User password (required if PIN code is not provided)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
-}
-
-impl ::std::fmt::Debug for PinCodeResetDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("PinCodeResetDTO")
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .field("pin_code", &self.pin_code.as_ref().map(|_| "[REDACTED]"))
-            .finish()
-    }
+    pub pin_code: Option<Redact<String>>,
 }
 
 impl PinCodeResetDTO {
@@ -748,25 +662,25 @@ impl PinCodeResetDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Redact::new);
         self
     }
 }
@@ -775,23 +689,15 @@ impl PinCodeResetDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `pin_code` | [`String`](::std::string::String) | ✓ | PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) | ✓ | PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/PinCodeSetupDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PinCodeSetupDTO {
     /// PIN code (4-6 digits) (pattern: `^\d{6}$`) (required)
     #[serde(rename = "pinCode")]
-    pub pin_code: String,
-}
-
-impl ::std::fmt::Debug for PinCodeSetupDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("PinCodeSetupDTO")
-            .field("pin_code", &"[REDACTED]")
-            .finish()
-    }
+    pub pin_code: Redact<String>,
 }
 
 impl PinCodeSetupDTO {
@@ -800,13 +706,13 @@ impl PinCodeSetupDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(pin_code: impl Into<String>) -> Self {
         Self {
-            pin_code: pin_code.into(),
+            pin_code: Redact::new(pin_code.into()),
         }
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = value.into();
+        self.pin_code = Redact::new(value.into());
         self
     }
 }
@@ -815,28 +721,19 @@ impl PinCodeSetupDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `password` | [`String`](::std::string::String) |  | User password (required if PIN code is not provided) |
-/// | `pin_code` | [`String`](::std::string::String) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password (required if PIN code is not provided) |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) |  | New PIN code (4-6 digits) (pattern: `^\d{6}$`) |
 ///
 /// See: <https://api.immich.app/models/SessionUnlockDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SessionUnlockDTO {
     /// User password (required if PIN code is not provided)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// New PIN code (4-6 digits) (pattern: `^\d{6}$`)
     #[serde(rename = "pinCode", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
-}
-
-impl ::std::fmt::Debug for SessionUnlockDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SessionUnlockDTO")
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .field("pin_code", &self.pin_code.as_ref().map(|_| "[REDACTED]"))
-            .finish()
-    }
+    pub pin_code: Option<Redact<String>>,
 }
 
 impl SessionUnlockDTO {
@@ -852,25 +749,25 @@ impl SessionUnlockDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Redact::new);
         self
     }
 }
@@ -881,10 +778,10 @@ impl SessionUnlockDTO {
 /// |-------|------|:--------:|-------------|
 /// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `name` | [`String`](::std::string::String) | ✓ | User name |
-/// | `password` | [`String`](::std::string::String) | ✓ | User password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | User password |
 ///
 /// See: <https://api.immich.app/models/SignUpDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SignUpDTO {
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
@@ -892,17 +789,7 @@ pub struct SignUpDTO {
     /// User name (required)
     pub name: String,
     /// User password (required)
-    pub password: String,
-}
-
-impl ::std::fmt::Debug for SignUpDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SignUpDTO")
-            .field("email", &self.email)
-            .field("name", &self.name)
-            .field("password", &"[REDACTED]")
-            .finish()
-    }
+    pub password: Redact<String>,
 }
 
 impl SignUpDTO {
@@ -913,7 +800,7 @@ impl SignUpDTO {
         Self {
             email: email.into(),
             name: name.into(),
-            password: password.into(),
+            password: Redact::new(password.into()),
         }
     }
     /// Sets `email`.
@@ -931,7 +818,7 @@ impl SignUpDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Redact::new(value.into());
         self
     }
 }
@@ -1199,11 +1086,11 @@ impl UserAdminResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `activated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Activation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `activation_key` | [`String`](::std::string::String) | ✓ | Activation key |
-/// | `license_key` | [`String`](::std::string::String) | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
+/// | `activation_key` | [`Redact<String>`](crate::redact::Redact) | ✓ | Activation key |
+/// | `license_key` | [`Redact<String>`](crate::redact::Redact) | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
 ///
 /// See: <https://api.immich.app/models/UserLicense>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserLicense {
     /// Activation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
@@ -1211,20 +1098,10 @@ pub struct UserLicense {
     pub activated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Activation key (required)
     #[serde(rename = "activationKey")]
-    pub activation_key: String,
+    pub activation_key: Redact<String>,
     /// License key (format: /^IM(SV|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV|CL)(-[\dA-Za-z]{4}){8}$`) (required)
     #[serde(rename = "licenseKey")]
-    pub license_key: String,
-}
-
-impl ::std::fmt::Debug for UserLicense {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("UserLicense")
-            .field("activated_at", &self.activated_at)
-            .field("activation_key", &"[REDACTED]")
-            .field("license_key", &"[REDACTED]")
-            .finish()
-    }
+    pub license_key: Redact<String>,
 }
 
 impl UserLicense {
@@ -1238,8 +1115,8 @@ impl UserLicense {
     ) -> Self {
         Self {
             activated_at,
-            activation_key: activation_key.into(),
-            license_key: license_key.into(),
+            activation_key: Redact::new(activation_key.into()),
+            license_key: Redact::new(license_key.into()),
         }
     }
     /// Sets `activated_at`.
@@ -1251,13 +1128,13 @@ impl UserLicense {
     /// Sets `activation_key`.
     #[must_use]
     pub fn activation_key(mut self, value: impl Into<String>) -> Self {
-        self.activation_key = value.into();
+        self.activation_key = Redact::new(value.into());
         self
     }
     /// Sets `license_key`.
     #[must_use]
     pub fn license_key(mut self, value: impl Into<String>) -> Self {
-        self.license_key = value.into();
+        self.license_key = Redact::new(value.into());
         self
     }
 }

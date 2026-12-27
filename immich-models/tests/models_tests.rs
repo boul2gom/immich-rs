@@ -298,18 +298,18 @@ fn debug_never_prints_secrets() {
     assert!(edit(SharedLinkEditDTO::new()).contains("password: None"));
     assert!(edit(SharedLinkEditDTO::new().password_null()).contains("password: Some(None)"));
     let set = edit(SharedLinkEditDTO::new().password("hunter2"));
-    assert!(set.contains(r#"password: Some(Some("[REDACTED]"))"#) && !set.contains("hunter2"));
+    assert!(set.contains("password: Some(Some([REDACTED]))") && !set.contains("hunter2"));
 }
 
 #[test]
 fn redacted_debug_keeps_the_derived_layout() {
     assert_eq!(
         format!("{:#?}", LoginCredentialDTO::new("me@example.com", "hunter2")),
-        "LoginCredentialDTO {\n    email: \"me@example.com\",\n    password: \"[REDACTED]\",\n}"
+        "LoginCredentialDTO {\n    email: \"me@example.com\",\n    password: [REDACTED],\n}"
     );
     let update = |dto: UserUpdateMeDTO| format!("{dto:?}");
     assert!(update(UserUpdateMeDTO::new()).contains("password: None"));
-    assert!(update(UserUpdateMeDTO::new().password("hunter2")).contains(r#"password: Some("[REDACTED]")"#));
+    assert!(update(UserUpdateMeDTO::new().password("hunter2")).contains("password: Some([REDACTED])"));
 }
 
 #[test]
@@ -322,7 +322,7 @@ fn debug_never_prints_the_licence_key_of_synced_user_metadata() {
     .expect("user metadata must deserialize");
     let printed = format!("{metadata:?}");
     assert!(
-        printed.contains(r#"value: "[REDACTED]""#) && !printed.contains("hunter2"),
+        printed.contains("value: [REDACTED]") && !printed.contains("hunter2"),
         "{printed}"
     );
 }
@@ -337,7 +337,7 @@ fn debug_never_prints_the_password_of_a_queued_job() {
     .expect("job must deserialize");
     let printed = format!("{job:?}");
     assert!(
-        printed.contains(r#"data: "[REDACTED]""#) && !printed.contains("hunter2"),
+        printed.contains("data: [REDACTED]") && !printed.contains("hunter2"),
         "{printed}"
     );
 }

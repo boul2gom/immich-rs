@@ -7,6 +7,7 @@
 pub mod notifications;
 
 pub use crate::common::{CqMode, TranscodeHwAccel};
+pub use crate::redact::Redact;
 
 /// `AdminConfigBackupsDTO`
 ///
@@ -2066,7 +2067,7 @@ impl AdminConfigNotificationsDTO {
 /// | `auto_register` | `bool` | ✓ | Auto register |
 /// | `button_text` | [`String`](::std::string::String) | ✓ | Button text |
 /// | `client_id` | [`String`](::std::string::String) | ✓ | Client ID |
-/// | `client_secret` | [`String`](::std::string::String) | ✓ | Client secret |
+/// | `client_secret` | [`Redact<String>`](crate::redact::Redact) | ✓ | Client secret |
 /// | `default_storage_quota` | `i64` | ✓ | Default storage quota |
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `end_session_endpoint` | [`String`](::std::string::String) | ✓ | End session endpoint |
@@ -2084,7 +2085,7 @@ impl AdminConfigNotificationsDTO {
 /// | `token_endpoint_auth_method` | [`OAuthTokenEndpointAuthMethod`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigOAuthDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigOAuthDTO {
     /// Account management URL
@@ -2111,7 +2112,7 @@ pub struct AdminConfigOAuthDTO {
     pub client_id: String,
     /// Client secret (required)
     #[serde(rename = "clientSecret")]
-    pub client_secret: String,
+    pub client_secret: Redact<String>,
     /// Default storage quota (required)
     #[serde(rename = "defaultStorageQuota")]
     pub default_storage_quota: Option<i64>,
@@ -2155,35 +2156,6 @@ pub struct AdminConfigOAuthDTO {
     pub token_endpoint_auth_method: OAuthTokenEndpointAuthMethod,
 }
 
-impl ::std::fmt::Debug for AdminConfigOAuthDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("AdminConfigOAuthDTO")
-            .field("account_management_url", &self.account_management_url)
-            .field("allow_insecure_requests", &self.allow_insecure_requests)
-            .field("auto_launch", &self.auto_launch)
-            .field("auto_register", &self.auto_register)
-            .field("button_text", &self.button_text)
-            .field("client_id", &self.client_id)
-            .field("client_secret", &"[REDACTED]")
-            .field("default_storage_quota", &self.default_storage_quota)
-            .field("enabled", &self.enabled)
-            .field("end_session_endpoint", &self.end_session_endpoint)
-            .field("issuer_url", &self.issuer_url)
-            .field("mobile_override_enabled", &self.mobile_override_enabled)
-            .field("mobile_redirect_uri", &self.mobile_redirect_uri)
-            .field("profile_signing_algorithm", &self.profile_signing_algorithm)
-            .field("prompt", &self.prompt)
-            .field("role_claim", &self.role_claim)
-            .field("scope", &self.scope)
-            .field("signing_algorithm", &self.signing_algorithm)
-            .field("storage_label_claim", &self.storage_label_claim)
-            .field("storage_quota_claim", &self.storage_quota_claim)
-            .field("timeout", &self.timeout)
-            .field("token_endpoint_auth_method", &self.token_endpoint_auth_method)
-            .finish()
-    }
-}
-
 impl AdminConfigOAuthDTO {
     /// Creates a new [`AdminConfigOAuthDTO`].
     #[must_use]
@@ -2217,7 +2189,7 @@ impl AdminConfigOAuthDTO {
             auto_register,
             button_text: button_text.into(),
             client_id: client_id.into(),
-            client_secret: client_secret.into(),
+            client_secret: Redact::new(client_secret.into()),
             default_storage_quota: None,
             enabled,
             end_session_endpoint: end_session_endpoint.into(),
@@ -2274,7 +2246,7 @@ impl AdminConfigOAuthDTO {
     /// Sets `client_secret`.
     #[must_use]
     pub fn client_secret(mut self, value: impl Into<String>) -> Self {
-        self.client_secret = value.into();
+        self.client_secret = Redact::new(value.into());
         self
     }
     /// Sets `default_storage_quota`.
@@ -2699,13 +2671,13 @@ impl AdminConfigSmtpDTO {
 /// |-------|------|:--------:|-------------|
 /// | `host` | [`String`](::std::string::String) | ✓ | SMTP server hostname |
 /// | `ignore_cert` | `bool` | ✓ | Whether to ignore SSL certificate errors |
-/// | `password` | [`String`](::std::string::String) | ✓ | SMTP password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | SMTP password |
 /// | `port` | `i64` | ✓ | SMTP server port |
 /// | `secure` | `bool` | ✓ | Whether to use secure connection (TLS/SSL) |
 /// | `username` | [`String`](::std::string::String) | ✓ | SMTP username |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpTransportDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigSmtpTransportDTO {
     /// SMTP server hostname (required)
@@ -2714,26 +2686,13 @@ pub struct AdminConfigSmtpTransportDTO {
     #[serde(rename = "ignoreCert")]
     pub ignore_cert: bool,
     /// SMTP password (required)
-    pub password: String,
+    pub password: Redact<String>,
     /// SMTP server port (required)
     pub port: i64,
     /// Whether to use secure connection (TLS/SSL) (required)
     pub secure: bool,
     /// SMTP username (required)
     pub username: String,
-}
-
-impl ::std::fmt::Debug for AdminConfigSmtpTransportDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("AdminConfigSmtpTransportDTO")
-            .field("host", &self.host)
-            .field("ignore_cert", &self.ignore_cert)
-            .field("password", &"[REDACTED]")
-            .field("port", &self.port)
-            .field("secure", &self.secure)
-            .field("username", &self.username)
-            .finish()
-    }
 }
 
 impl AdminConfigSmtpTransportDTO {
@@ -2751,7 +2710,7 @@ impl AdminConfigSmtpTransportDTO {
         Self {
             host: host.into(),
             ignore_cert,
-            password: password.into(),
+            password: Redact::new(password.into()),
             port,
             secure,
             username: username.into(),
@@ -2772,7 +2731,7 @@ impl AdminConfigSmtpTransportDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Redact::new(value.into());
         self
     }
     /// Sets `port`.
