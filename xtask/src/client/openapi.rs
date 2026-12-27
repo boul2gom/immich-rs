@@ -1,5 +1,7 @@
-use anyhow::{Context, Result};
-use serde_json::Value;
+use anyhow::{Context, Result, bail};
+use serde_json::{Map, Value};
+
+use crate::common::spec::{base_type, is_nullable, without_null};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParamDef {
@@ -23,12 +25,41 @@ pub enum BodyKind {
     Json,
     FormUrlEncoded,
     Multipart,
+    /// Raw bytes, sent with this content type.
+    Binary {
+        content_type: &'static str,
+    },
 }
+
+/// Content types a request body can have, by order of preference.
+const BODY_KINDS: [(&str, BodyKind); 6] = [
+    ("application/json", BodyKind::Json),
+    ("application/x-www-form-urlencoded", BodyKind::FormUrlEncoded),
+    ("multipart/form-data", BodyKind::Multipart),
+    binary_body("application/octet-stream"),
+    binary_body("application/partial-upload"),
+    binary_body("application/xml"),
+];
+
+const fn binary_body(content_type: &'static str) -> (&'static str, BodyKind) {
+    (content_type, BodyKind::Binary { content_type })
+}
+
+/// Methods a path can declare, all available as constants of `reqwest::Method`.
+const HTTP_METHODS: [&str; 7] = ["get", "post", "put", "patch", "delete", "options", "head"];
+
+/// Type of the responses whose information is in `Upload-*` headers.
+pub(crate) const UPLOAD_RESPONSE: &str = "crate::UploadResponse";
+
+/// `Upload-*` headers that `UploadResponse` reads, in lower case.
+const UPLOAD_HEADERS: [&str; 4] = ["upload-complete", "upload-length", "upload-limit", "upload-offset"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BodyDef {
     pub rust_type: String,
     pub kind: BodyKind,
+    /// The JSON body schema has a `cursor` property.
+    pub has_cursor: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,6 +77,17 @@ pub struct EndpointDef {
     pub paginator: Option<crate::client::detect_pagination::PaginatorDef>,
     pub is_raw_response: bool,
     pub deprecated: bool,
+    /// Immich version that deprecated the endpoint, as `SemVer` without the `v`.
+    pub deprecated_since: Option<String>,
+}
+
+/// Reads the deprecation version from `x-immich-history`, completing short versions: `v3.3` gives `3.3.0`.
+fn deprecated_since(op: &Value) -> Option<String> {
+    let history = op.get("x-immich-history")?.as_array()?;
+    let entry = history.iter().find(|entry| entry["state"] == "Deprecated")?;
+    let version = entry["version"].as_str()?.trim_start_matches('v');
+    let missing = 2_usize.saturating_sub(version.matches('.').count());
+    Some(format!("{version}{}", ".0".repeat(missing)))
 }
 
 fn parse_param(p: &Value) -> Result<Option<ParamDef>> {
@@ -83,6 +125,62 @@ fn parse_param(p: &Value) -> Result<Option<ParamDef>> {
     }))
 }
 
+/// Whether a JSON body schema, `$ref` resolved, has a `cursor` property.
+fn body_has_cursor(spec: &Value, schema: &Value) -> Result<bool> {
+    let schema = match schema.get("$ref").and_then(Value::as_str) {
+        Some(reference) => {
+            let pointer = reference
+                .strip_prefix('#')
+                .with_context(|| format!("unsupported schema reference `{reference}`"))?;
+            spec.pointer(pointer)
+                .with_context(|| format!("unknown schema reference `{reference}`"))?
+        }
+        None => schema,
+    };
+    Ok(schema
+        .get("properties")
+        .is_some_and(|props| props.get("cursor").is_some()))
+}
+
+/// Whether a success response declares an `Upload-*` header. What `UploadResponse` cannot hold is an error.
+fn is_upload_response(responses: &Map<String, Value>) -> Result<bool> {
+    let success: Vec<&Value> = responses
+        .iter()
+        .filter(|(code, _)| code.starts_with('2'))
+        .map(|(_, response)| response)
+        .collect();
+    let upload_headers: Vec<String> = success
+        .iter()
+        .filter_map(|response| response["headers"].as_object())
+        .flat_map(Map::keys)
+        .map(|name| name.to_ascii_lowercase())
+        .filter(|name| name.starts_with("upload-"))
+        .collect();
+    if upload_headers.is_empty() {
+        return Ok(false);
+    }
+
+    if let Some(unknown) = upload_headers
+        .iter()
+        .find(|name| !UPLOAD_HEADERS.contains(&name.as_str()))
+    {
+        bail!("response header `{unknown}` is not supported");
+    }
+    for (content_type, media) in success
+        .iter()
+        .filter_map(|response| response["content"].as_object())
+        .flatten()
+    {
+        let schema = &media["schema"];
+        let is_asset =
+            !is_nullable(schema) && resolve_rust_type(schema) == ("AssetMediaResponseDTO".to_string(), false);
+        if content_type != "application/json" || !is_asset {
+            bail!("an upload response with a `{content_type}` body of schema {schema} is not supported");
+        }
+    }
+    Ok(true)
+}
+
 #[doc(hidden)]
 #[allow(clippy::too_many_lines)]
 pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
@@ -106,6 +204,9 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
         for (method, op) in methods_obj {
             if method == "parameters" {
                 continue;
+            }
+            if !HTTP_METHODS.contains(&method.as_str()) {
+                bail!("{path}: HTTP method `{method}` is not supported");
             }
 
             let operation_id = op["operationId"]
@@ -139,31 +240,37 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
 
             // Body
             let mut body = None;
-            if let Some(request_body) = op.get("requestBody")
-                && let Some(content) = request_body.get("content").and_then(|c| c.as_object())
-            {
-                if let Some(json) = content.get("application/json") {
-                    let schema = &json["schema"];
-                    let (rust_type, _) = resolve_rust_type(schema);
-                    body = Some(BodyDef {
-                        rust_type,
-                        kind: BodyKind::Json,
-                    });
-                } else if let Some(form_url) = content.get("application/x-www-form-urlencoded") {
-                    let schema = &form_url["schema"];
-                    let (rust_type, _) = resolve_rust_type(schema);
-                    body = Some(BodyDef {
-                        rust_type,
-                        kind: BodyKind::FormUrlEncoded,
-                    });
-                } else if let Some(multipart) = content.get("multipart/form-data") {
-                    let schema = &multipart["schema"];
-                    let (rust_type, _) = resolve_rust_type(schema);
-                    body = Some(BodyDef {
-                        rust_type,
-                        kind: BodyKind::Multipart,
-                    });
+            if let Some(request_body) = op.get("requestBody") {
+                let content = request_body["content"]
+                    .as_object()
+                    .with_context(|| format!("{method} {path}: the request body has no content"))?;
+                if content.values().any(|media| is_nullable(&media["schema"])) {
+                    bail!("{method} {path}: a nullable request body is not supported");
                 }
+                let is_known = |name: &String| BODY_KINDS.iter().any(|(known, _)| known == name);
+                if let Some(unknown) = content.keys().find(|name| !is_known(name)) {
+                    bail!("{method} {path}: request content type `{unknown}` is not supported");
+                }
+                let (content_type, kind) = BODY_KINDS
+                    .into_iter()
+                    .find(|(name, _)| content.contains_key(*name))
+                    .with_context(|| format!("{method} {path}: the request body has no content type"))?;
+                let rust_type = match kind {
+                    BodyKind::Json | BodyKind::FormUrlEncoded | BodyKind::Multipart => {
+                        resolve_rust_type(&content[content_type]["schema"]).0
+                    }
+                    BodyKind::Binary { .. } => "bytes::Bytes".to_string(),
+                };
+                let has_cursor = match kind {
+                    BodyKind::Json => body_has_cursor(spec, &content[content_type]["schema"])
+                        .with_context(|| format!("{method} {path}: cannot resolve the request body schema"))?,
+                    BodyKind::FormUrlEncoded | BodyKind::Multipart | BodyKind::Binary { .. } => false,
+                };
+                body = Some(BodyDef {
+                    rust_type,
+                    kind,
+                    has_cursor,
+                });
             }
 
             // Responses docs
@@ -188,10 +295,17 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                     .get("200")
                     .or_else(|| responses.get("201"))
                     .or_else(|| responses.get("202"));
-                if let Some(resp) = success {
+                if is_upload_response(responses)
+                    .with_context(|| format!("{method} {path}: cannot read the upload response"))?
+                {
+                    response_type = Some(UPLOAD_RESPONSE.to_string());
+                } else if let Some(resp) = success {
                     if let Some(content) = resp.get("content").and_then(|c| c.as_object()) {
                         if let Some(json) = content.get("application/json") {
                             let schema = &json["schema"];
+                            if is_nullable(schema) {
+                                bail!("{method} {path}: a nullable response is not supported");
+                            }
                             let (rt, is_arr) = resolve_rust_type(schema);
                             if is_arr {
                                 response_type = Some(format!("Vec<{rt}>"));
@@ -228,6 +342,7 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                     .get("deprecated")
                     .and_then(serde_json::Value::as_bool)
                     .unwrap_or(false),
+                deprecated_since: deprecated_since(op),
             });
         }
     }
@@ -238,13 +353,14 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
 #[must_use]
 #[doc(hidden)]
 pub fn resolve_rust_type(schema: &Value) -> (String, bool) {
+    let schema = without_null(schema);
     if let Some(ref_str) = schema.get("$ref").and_then(|v| v.as_str()) {
         let name = ref_str.split('/').next_back().unwrap_or(ref_str);
         let rust_name = crate::common::naming::rename_type(name);
         return (rust_name, false);
     }
 
-    let type_str = schema.get("type").and_then(|v| v.as_str()).unwrap_or("object");
+    let type_str = base_type(schema).unwrap_or("object");
     match type_str {
         "string" => {
             if schema.get("format").and_then(|v| v.as_str()) == Some("binary") {

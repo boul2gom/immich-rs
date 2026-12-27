@@ -1,33 +1,40 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `sessions`.
 
 pub use crate::id::SessionId;
+pub use crate::redact::Redact;
 
 /// `SessionCreateDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `device_os` | [`String`] |  | Device OS |
-/// | `device_type` | [`String`] |  | Device type |
-/// | `duration` | `i64` |  | Session duration in seconds |
+/// | `device_os` | [`String`](::std::string::String) |  | Device OS |
+/// | `device_type` | [`String`](::std::string::String) |  | Device type |
+/// | `duration` | `NonZeroU64` |  | Session duration in seconds |
 ///
 /// See: <https://api.immich.app/models/SessionCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SessionCreateDTO {
     /// Device OS
-    #[serde(rename = "deviceOS", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub device_os: Option<String>,
+    #[serde(
+        rename = "deviceOS",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub device_os: Option<Option<String>>,
     /// Device type
     #[serde(
         rename = "deviceType",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub device_type: Option<String>,
+    pub device_type: Option<Option<String>>,
     /// Session duration in seconds
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub duration: Option<::std::num::NonZeroU64>,
@@ -47,25 +54,37 @@ impl SessionCreateDTO {
     /// Sets `device_os`.
     #[must_use]
     pub fn device_os(mut self, value: impl Into<String>) -> Self {
-        self.device_os = Some(value.into());
+        self.device_os = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `device_os`.
+    /// Sets `device_os`, or leaves it out of the request when `None`. Use [`device_os_null`](Self::device_os_null) to send `null`.
     #[must_use]
     pub fn set_device_os(mut self, value: Option<String>) -> Self {
-        self.device_os = value;
+        self.device_os = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `device_os`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn device_os_null(mut self) -> Self {
+        self.device_os = Some(None);
         self
     }
     /// Sets `device_type`.
     #[must_use]
     pub fn device_type(mut self, value: impl Into<String>) -> Self {
-        self.device_type = Some(value.into());
+        self.device_type = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `device_type`.
+    /// Sets `device_type`, or leaves it out of the request when `None`. Use [`device_type_null`](Self::device_type_null) to send `null`.
     #[must_use]
     pub fn set_device_type(mut self, value: Option<String>) -> Self {
-        self.device_type = value;
+        self.device_type = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `device_type`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn device_type_null(mut self) -> Self {
+        self.device_type = Some(None);
         self
     }
     /// Sets `duration`.
@@ -86,16 +105,16 @@ impl SessionCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `app_version` | [`String`] | ✓ | App version |
-/// | `created_at` | [`String`] | ✓ | Creation date |
+/// | `app_version` | [`String`](::std::string::String) | ✓ | App version |
+/// | `created_at` | [`String`](::std::string::String) | ✓ | Creation date |
 /// | `current` | `bool` | ✓ | Is current session |
-/// | `device_os` | [`String`] | ✓ | Device OS |
-/// | `device_type` | [`String`] | ✓ | Device type |
-/// | `expires_at` | [`String`] |  | Expiration date |
-/// | `id` | [`SessionId`](crate::id::SessionId) | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `device_os` | [`String`](::std::string::String) | ✓ | Device OS |
+/// | `device_type` | [`String`](::std::string::String) | ✓ | Device type |
+/// | `expires_at` | [`String`](::std::string::String) |  | Expiration date |
+/// | `id` | [`SessionId`] | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_pending_sync_reset` | `bool` | ✓ | Is pending sync reset |
-/// | `token` | [`String`] | ✓ | Session token |
-/// | `updated_at` | [`String`] | ✓ | Last update date |
+/// | `token` | [`Redact<String>`](crate::redact::Redact) | ✓ | Session token |
+/// | `updated_at` | [`String`](::std::string::String) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/SessionCreateResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -111,10 +130,10 @@ pub struct SessionCreateResponseDTO {
     pub current: bool,
     /// Device OS (required)
     #[serde(rename = "deviceOS")]
-    pub device_os: String,
+    pub device_os: Option<String>,
     /// Device type (required)
     #[serde(rename = "deviceType")]
-    pub device_type: String,
+    pub device_type: Option<String>,
     /// Expiration date
     #[serde(
         rename = "expiresAt",
@@ -128,7 +147,7 @@ pub struct SessionCreateResponseDTO {
     #[serde(rename = "isPendingSyncReset")]
     pub is_pending_sync_reset: bool,
     /// Session token (required)
-    pub token: String,
+    pub token: Redact<String>,
     /// Last update date (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
@@ -141,8 +160,6 @@ impl SessionCreateResponseDTO {
     pub fn new(
         created_at: impl Into<String>,
         current: bool,
-        device_os: impl Into<String>,
-        device_type: impl Into<String>,
         id: impl Into<SessionId>,
         is_pending_sync_reset: bool,
         token: impl Into<String>,
@@ -152,12 +169,12 @@ impl SessionCreateResponseDTO {
             app_version: None,
             created_at: created_at.into(),
             current,
-            device_os: device_os.into(),
-            device_type: device_type.into(),
+            device_os: None,
+            device_type: None,
             expires_at: None,
             id: id.into(),
             is_pending_sync_reset,
-            token: token.into(),
+            token: Redact::new(token.into()),
             updated_at: updated_at.into(),
         }
     }
@@ -188,13 +205,25 @@ impl SessionCreateResponseDTO {
     /// Sets `device_os`.
     #[must_use]
     pub fn device_os(mut self, value: impl Into<String>) -> Self {
-        self.device_os = value.into();
+        self.device_os = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_os`.
+    #[must_use]
+    pub fn set_device_os(mut self, value: Option<String>) -> Self {
+        self.device_os = value;
         self
     }
     /// Sets `device_type`.
     #[must_use]
     pub fn device_type(mut self, value: impl Into<String>) -> Self {
-        self.device_type = value.into();
+        self.device_type = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_type`.
+    #[must_use]
+    pub fn set_device_type(mut self, value: Option<String>) -> Self {
+        self.device_type = value;
         self
     }
     /// Sets `expires_at`.
@@ -224,7 +253,7 @@ impl SessionCreateResponseDTO {
     /// Sets `token`.
     #[must_use]
     pub fn token(mut self, value: impl Into<String>) -> Self {
-        self.token = value.into();
+        self.token = Redact::new(value.into());
         self
     }
     /// Sets `updated_at`.
@@ -239,15 +268,15 @@ impl SessionCreateResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `app_version` | [`String`] | ✓ | App version |
-/// | `created_at` | [`String`] | ✓ | Creation date |
+/// | `app_version` | [`String`](::std::string::String) | ✓ | App version |
+/// | `created_at` | [`String`](::std::string::String) | ✓ | Creation date |
 /// | `current` | `bool` | ✓ | Is current session |
-/// | `device_os` | [`String`] | ✓ | Device OS |
-/// | `device_type` | [`String`] | ✓ | Device type |
-/// | `expires_at` | [`String`] |  | Expiration date |
-/// | `id` | [`SessionId`](crate::id::SessionId) | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `device_os` | [`String`](::std::string::String) | ✓ | Device OS |
+/// | `device_type` | [`String`](::std::string::String) | ✓ | Device type |
+/// | `expires_at` | [`String`](::std::string::String) |  | Expiration date |
+/// | `id` | [`SessionId`] | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_pending_sync_reset` | `bool` | ✓ | Is pending sync reset |
-/// | `updated_at` | [`String`] | ✓ | Last update date |
+/// | `updated_at` | [`String`](::std::string::String) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/SessionResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -263,10 +292,10 @@ pub struct SessionResponseDTO {
     pub current: bool,
     /// Device OS (required)
     #[serde(rename = "deviceOS")]
-    pub device_os: String,
+    pub device_os: Option<String>,
     /// Device type (required)
     #[serde(rename = "deviceType")]
-    pub device_type: String,
+    pub device_type: Option<String>,
     /// Expiration date
     #[serde(
         rename = "expiresAt",
@@ -291,8 +320,6 @@ impl SessionResponseDTO {
     pub fn new(
         created_at: impl Into<String>,
         current: bool,
-        device_os: impl Into<String>,
-        device_type: impl Into<String>,
         id: impl Into<SessionId>,
         is_pending_sync_reset: bool,
         updated_at: impl Into<String>,
@@ -301,8 +328,8 @@ impl SessionResponseDTO {
             app_version: None,
             created_at: created_at.into(),
             current,
-            device_os: device_os.into(),
-            device_type: device_type.into(),
+            device_os: None,
+            device_type: None,
             expires_at: None,
             id: id.into(),
             is_pending_sync_reset,
@@ -336,13 +363,25 @@ impl SessionResponseDTO {
     /// Sets `device_os`.
     #[must_use]
     pub fn device_os(mut self, value: impl Into<String>) -> Self {
-        self.device_os = value.into();
+        self.device_os = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_os`.
+    #[must_use]
+    pub fn set_device_os(mut self, value: Option<String>) -> Self {
+        self.device_os = value;
         self
     }
     /// Sets `device_type`.
     #[must_use]
     pub fn device_type(mut self, value: impl Into<String>) -> Self {
-        self.device_type = value.into();
+        self.device_type = Some(value.into());
+        self
+    }
+    /// Sets or clears `device_type`.
+    #[must_use]
+    pub fn set_device_type(mut self, value: Option<String>) -> Self {
+        self.device_type = value;
         self
     }
     /// Sets `expires_at`.

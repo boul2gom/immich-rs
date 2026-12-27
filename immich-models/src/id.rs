@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! Strongly typed entity identifiers for Immich.
 //!
@@ -190,6 +190,7 @@ define_id!(
     PartnerId,
     "A strongly typed identifier for an Immich partner sharing relationship."
 );
+define_id!(PasskeyId, "A strongly typed identifier for an Immich passkey.");
 define_id!(PersonId, "A strongly typed identifier for an Immich person.");
 define_id!(PluginId, "A strongly typed identifier for an Immich plugin.");
 define_id!(
@@ -199,6 +200,7 @@ define_id!(
 define_id!(SharedLinkId, "A strongly typed identifier for an Immich shared link.");
 define_id!(StackId, "A strongly typed identifier for an Immich asset stack.");
 define_id!(TagId, "A strongly typed identifier for an Immich tag.");
+define_id!(UploadId, "A strongly typed identifier for an Immich resumable upload.");
 define_id!(UserId, "A strongly typed identifier for an Immich user.");
 define_id!(
     WorkflowId,

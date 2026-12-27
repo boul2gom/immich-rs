@@ -9,6 +9,7 @@ use super::tls::{ClientIdentity, RootCertInput};
 use super::{BoxService, ClientState, ImmichClient};
 use crate::core::RetryPolicy;
 use crate::error::{Error, Result};
+use crate::utils::{mark_sensitive, without_userinfo};
 
 type LayerFn = Box<dyn FnOnce(BoxService) -> BoxService + Send + 'static>;
 
@@ -60,8 +61,13 @@ impl Default for ImmichClientBuilder {
 
 impl std::fmt::Debug for ImmichClientBuilder {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // An unusable URL is not printed at all: `me:secret@host` parses as the scheme `me` and an opaque path.
+        let base_url = self.base_url.as_deref().map(|raw| match Url::parse(raw.trim()) {
+            Ok(url) if !url.cannot_be_a_base() => without_userinfo(&url).to_string(),
+            _ => "<invalid URL>".to_string(),
+        });
         let mut dbg = f.debug_struct("ImmichClientBuilder");
-        dbg.field("base_url", &self.base_url)
+        dbg.field("base_url", &base_url)
             .field("auth", &self.auth)
             .field("accept_invalid_certs", &self.accept_invalid_certs);
         #[cfg(not(target_arch = "wasm32"))]
@@ -206,8 +212,8 @@ impl ImmichClientBuilder {
     /// - Under the `native-tls` feature (without `rustls`), the private key must be an unencrypted `PKCS#8` PEM key
     ///   (`-----BEGIN PRIVATE KEY-----`).
     ///
-    /// Note: Real-time Socket.IO event streams (`subscribe_events`) use a separate WebSocket transport that
-    /// does not currently inherit custom TLS identities.
+    /// Note: real-time event streams (`subscribe_events`) use this identity too, but always need an unencrypted
+    /// `PKCS#8` key.
     ///
     /// # Examples
     ///
@@ -385,7 +391,8 @@ impl ImmichClientBuilder {
     }
 
     /// Sets default HTTP headers sent with every request (e.g., Cloudflare Access or proxy headers).
-    pub fn default_headers(mut self, headers: reqwest::header::HeaderMap) -> Self {
+    pub fn default_headers(mut self, mut headers: reqwest::header::HeaderMap) -> Self {
+        mark_sensitive(&mut headers);
         self.default_headers = Some(headers);
         self
     }
@@ -450,9 +457,9 @@ impl ImmichClientBuilder {
         }
         let parsed_url = Url::parse(&base_url)?;
         if parsed_url.cannot_be_a_base() {
-            return Err(Error::Validation(format!(
-                "base_url cannot be a base URL: {parsed_url}"
-            )));
+            return Err(Error::Validation(
+                "base_url cannot be a base URL, expected e.g. `https://photos.example.com/api`".into(),
+            ));
         }
 
         let auth = self.auth.map_err(Error::Validation)?;
@@ -460,6 +467,13 @@ impl ImmichClientBuilder {
         let client_identity = self.client_identity.map_err(Error::Validation)?;
         #[cfg(not(target_arch = "wasm32"))]
         let root_certificates = self.root_certificates.map_err(Error::Validation)?;
+
+        // Built here because the HTTP client consumes the identity below, and the private key is not kept.
+        #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+        let socket_tls =
+            super::socket_tls::build_connector(client_identity.as_ref(), &root_certificates, self.accept_invalid_certs);
+        #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+        let default_headers = self.default_headers.clone().unwrap_or_default();
 
         let user_agent =
             self.user_agent
@@ -544,6 +558,10 @@ impl ImmichClientBuilder {
                 base_url: parsed_url,
                 auth: std::sync::Arc::new(arc_swap::ArcSwap::from_pointee(auth)),
                 retry_policy,
+                #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+                default_headers,
+                #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+                socket_tls,
             }),
         })
     }

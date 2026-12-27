@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `search`.
 
@@ -330,7 +330,7 @@ impl<'a> std::future::IntoFuture for SearchAssetStatisticsBuilder<'a> {
 }
 
 /// Fluent request builder for [`Search::search_assets`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct SearchAssetsBuilder<'a> {
     client: &'a crate::ImmichClient,
@@ -338,6 +338,18 @@ pub struct SearchAssetsBuilder<'a> {
     key: Option<String>,
     slug: Option<String>,
     body: MetadataSearchDTO,
+}
+
+impl std::fmt::Debug for SearchAssetsBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchAssetsBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("body", &self.body)
+            .finish()
+    }
 }
 
 impl<'a> SearchAssetsBuilder<'a> {
@@ -1230,11 +1242,13 @@ impl<'a> SearchSmartPaginator<'a> {
             let mut builder = self.builder;
             async_stream::try_stream! {
                 loop { let res = builder.clone().send(). await ?; let assets = res
-                .assets; let is_empty = assets.items.is_empty(); let next_page = assets
+                .assets; let is_empty = assets.items.is_empty(); let next_cursor = assets
+                .next_cursor.filter(| c | ! c.is_empty()); let next_page = assets
                 .next_page.as_deref().and_then(| p | p.parse:: < u64 > ().ok())
-                .and_then(std::num::NonZeroU64::new); yield assets.items; match next_page
-                { Some(page) if ! is_empty => builder.body.page = Some(page), _ => break,
-                } }
+                .and_then(std::num::NonZeroU64::new); yield assets.items; if is_empty {
+                break; } else if let Some(cursor) = next_cursor { builder.body.cursor =
+                Some(cursor); builder.body.page = None; } else if let Some(page) =
+                next_page { builder.body.page = Some(page); } else { break; } }
             }
         };
         crate::client::PaginationStream::new(stream)
@@ -1449,7 +1463,7 @@ impl<'a> Search<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.0", note = "Deprecated since Immich v3.2.0.")]
     pub fn search_large_assets(&self) -> SearchLargeAssetsBuilder<'a> {
         SearchLargeAssetsBuilder {
             client: self.client,

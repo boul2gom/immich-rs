@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `server`.
 
@@ -857,7 +857,7 @@ impl<'a> Server<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.0", note = "Deprecated since Immich v3.2.0.")]
     pub fn get_server_config(&self) -> GetServerConfigBuilder<'a> {
         GetServerConfigBuilder {
             client: self.client,
@@ -878,7 +878,7 @@ impl<'a> Server<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.0", note = "Deprecated since Immich v3.2.0.")]
     pub fn get_server_features(&self) -> GetServerFeaturesBuilder<'a> {
         GetServerFeaturesBuilder {
             client: self.client,

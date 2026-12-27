@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `albums`.
 
@@ -39,26 +39,70 @@ impl AddUsersDTO {
     }
 }
 
+/// `AlbumContributionResponseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `asset_count` | `i64` | ✓ | Number of assets the user added to the album |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+///
+/// See: <https://api.immich.app/models/AlbumContributionResponseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct AlbumContributionResponseDTO {
+    /// Number of assets the user added to the album (required)
+    #[serde(rename = "assetCount")]
+    pub asset_count: i64,
+    /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
+    #[serde(rename = "userId")]
+    pub user_id: UserId,
+}
+
+impl AlbumContributionResponseDTO {
+    /// Creates a new [`AlbumContributionResponseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(asset_count: i64, user_id: impl Into<UserId>) -> Self {
+        Self {
+            asset_count,
+            user_id: user_id.into(),
+        }
+    }
+    /// Sets `asset_count`.
+    #[must_use]
+    pub fn asset_count(mut self, value: i64) -> Self {
+        self.asset_count = value;
+        self
+    }
+    /// Sets `user_id`.
+    #[must_use]
+    pub fn user_id(mut self, value: impl Into<UserId>) -> Self {
+        self.user_id = value.into();
+        self
+    }
+}
+
 /// `AlbumResponseDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_name` | [`String`] | ✓ | Album name |
-/// | `album_thumbnail_asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `album_name` | [`String`](::std::string::String) | ✓ | Album name |
+/// | `album_thumbnail_asset_id` | [`AssetId`] | ✓ | Thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `album_users` | [`Vec<AlbumUserResponseDTO>`](crate::albums::AlbumUserResponseDTO) | ✓ | First entry is always the album owner. Second entry is the auth user, if it differs from the owner. The rest are ordered alphabetically. |
 /// | `asset_count` | `i64` | ✓ | Number of assets |
-/// | `contributor_counts` | [`Vec<ContributorCountResponseDTO>`](crate::albums::ContributorCountResponseDTO) |  |  |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date |
-/// | `description` | [`String`] | ✓ | Album description |
-/// | `end_date` | [`DateTime`](::chrono::DateTime) |  | UTC representation of (local) end date (latest asset) |
+/// | `contributor_counts` | [`Vec<ContributorCountResponseDTO>`](crate::albums::ContributorCountResponseDTO) |  | Only returned when retrieving a single album. Use the album contributions endpoint instead. |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date |
+/// | `description` | [`String`](::std::string::String) | ✓ | Album description |
+/// | `end_date` | [`DateTime<Utc>`](::chrono::DateTime) |  | UTC representation of (local) end date (latest asset) |
 /// | `has_shared_link` | `bool` | ✓ | Has shared link |
-/// | `id` | [`AlbumId`](crate::id::AlbumId) | ✓ | Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`AlbumId`] | ✓ | Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_activity_enabled` | `bool` | ✓ | Activity feed enabled |
-/// | `last_modified_asset_timestamp` | [`DateTime`](::chrono::DateTime) |  | Last modified asset timestamp |
+/// | `is_pinned` | `bool` | ✓ | Is album pinned |
+/// | `last_modified_asset_timestamp` | [`DateTime<Utc>`](::chrono::DateTime) |  | Last modified asset timestamp |
 /// | `order` | [`AssetOrder`] |  |  |
 /// | `shared` | `bool` | ✓ | Is shared album |
-/// | `start_date` | [`DateTime`](::chrono::DateTime) |  | UTC representation of (local) start date (earliest asset) |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date |
+/// | `start_date` | [`DateTime<Utc>`](::chrono::DateTime) |  | UTC representation of (local) start date (earliest asset) |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/AlbumResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -76,6 +120,7 @@ pub struct AlbumResponseDTO {
     /// Number of assets (required)
     #[serde(rename = "assetCount")]
     pub asset_count: i64,
+    /// Only returned when retrieving a single album. Use the album contributions endpoint instead.
     #[serde(
         rename = "contributorCounts",
         default,
@@ -86,7 +131,7 @@ pub struct AlbumResponseDTO {
     #[serde(rename = "createdAt")]
     pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Album description (required)
-    pub description: String,
+    pub description: Option<String>,
     /// UTC representation of (local) end date (latest asset)
     #[serde(rename = "endDate", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub end_date: Option<::chrono::DateTime<::chrono::offset::Utc>>,
@@ -98,6 +143,9 @@ pub struct AlbumResponseDTO {
     /// Activity feed enabled (required)
     #[serde(rename = "isActivityEnabled")]
     pub is_activity_enabled: bool,
+    /// Is album pinned (required)
+    #[serde(rename = "isPinned")]
+    pub is_pinned: bool,
     /// Last modified asset timestamp
     #[serde(
         rename = "lastModifiedAssetTimestamp",
@@ -130,10 +178,10 @@ impl AlbumResponseDTO {
         album_users: impl IntoIterator<Item = AlbumUserResponseDTO>,
         asset_count: i64,
         created_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        description: impl Into<String>,
         has_shared_link: bool,
         id: impl Into<AlbumId>,
         is_activity_enabled: bool,
+        is_pinned: bool,
         shared: bool,
         updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     ) -> Self {
@@ -144,11 +192,12 @@ impl AlbumResponseDTO {
             asset_count,
             contributor_counts: Vec::new(),
             created_at,
-            description: description.into(),
+            description: None,
             end_date: None,
             has_shared_link,
             id: id.into(),
             is_activity_enabled,
+            is_pinned,
             last_modified_asset_timestamp: None,
             order: None,
             shared,
@@ -201,7 +250,13 @@ impl AlbumResponseDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = value.into();
+        self.description = Some(value.into());
+        self
+    }
+    /// Sets or clears `description`.
+    #[must_use]
+    pub fn set_description(mut self, value: Option<String>) -> Self {
+        self.description = value;
         self
     }
     /// Sets `end_date`.
@@ -232,6 +287,12 @@ impl AlbumResponseDTO {
     #[must_use]
     pub fn is_activity_enabled(mut self, value: bool) -> Self {
         self.is_activity_enabled = value;
+        self
+    }
+    /// Sets `is_pinned`.
+    #[must_use]
+    pub fn is_pinned(mut self, value: bool) -> Self {
+        self.is_pinned = value;
         self
     }
     /// Sets `last_modified_asset_timestamp`.
@@ -344,7 +405,7 @@ impl AlbumStatisticsResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `role` | [`AlbumUserRole`] |  | Album user role |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AlbumUserAddDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -387,7 +448,7 @@ impl AlbumUserAddDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `role` | [`AlbumUserRole`] | ✓ |  |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AlbumUserCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -873,7 +934,7 @@ impl<'de> ::serde::Deserialize<'de> for BulkIdErrorReason {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `error` | [`BulkIdErrorReason`] |  |  |
-/// | `error_message` | [`String`] |  |  |
+/// | `error_message` | [`String`](::std::string::String) |  |  |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `success` | `bool` | ✓ | Whether operation succeeded |
 ///
@@ -981,7 +1042,7 @@ impl BulkIdsDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `asset_count` | `i64` | ✓ | Number of assets contributed |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/ContributorCountResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1023,10 +1084,10 @@ impl ContributorCountResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_name` | [`String`] | ✓ | Album name |
+/// | `album_name` | [`String`](::std::string::String) | ✓ | Album name |
 /// | `album_users` | [`Vec<AlbumUserCreateDTO>`](crate::albums::AlbumUserCreateDTO) |  | Album users |
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) |  | Initial asset IDs |
-/// | `description` | [`String`] |  | Album description |
+/// | `description` | [`String`](::std::string::String) |  | Album description |
 ///
 /// See: <https://api.immich.app/models/CreateAlbumDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1042,8 +1103,12 @@ pub struct CreateAlbumDTO {
     #[serde(rename = "assetIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub asset_ids: Vec<AssetId>,
     /// Album description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
 }
 
 impl CreateAlbumDTO {
@@ -1079,13 +1144,19 @@ impl CreateAlbumDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
 }
@@ -1094,12 +1165,12 @@ impl CreateAlbumDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `city` | [`String`] | ✓ | City name |
-/// | `country` | [`String`] | ✓ | Country name |
-/// | `id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `city` | [`String`](::std::string::String) | ✓ | City name |
+/// | `country` | [`String`](::std::string::String) | ✓ | Country name |
+/// | `id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `lat` | `f64` | ✓ | Latitude |
 /// | `lon` | `f64` | ✓ | Longitude |
-/// | `state` | [`String`] | ✓ | State/Province name |
+/// | `state` | [`String`](::std::string::String) | ✓ | State/Province name |
 ///
 /// See: <https://api.immich.app/models/MapMarkerResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -1193,10 +1264,11 @@ impl MapMarkerResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_name` | [`String`] |  | Album name |
-/// | `album_thumbnail_asset_id` | [`AssetId`](crate::id::AssetId) |  | Album thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `description` | [`String`] |  | Album description |
+/// | `album_name` | [`String`](::std::string::String) |  | Album name |
+/// | `album_thumbnail_asset_id` | [`AssetId`] |  | Album thumbnail asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `description` | [`String`](::std::string::String) |  | Album description |
 /// | `is_activity_enabled` | `bool` |  | Enable activity feed |
+/// | `is_pinned` | `bool` |  | Is album pinned |
 /// | `order` | [`AssetOrder`] |  |  |
 ///
 /// See: <https://api.immich.app/models/UpdateAlbumDto>
@@ -1218,8 +1290,12 @@ pub struct UpdateAlbumDTO {
     )]
     pub album_thumbnail_asset_id: Option<AssetId>,
     /// Album description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Enable activity feed
     #[serde(
         rename = "isActivityEnabled",
@@ -1227,6 +1303,9 @@ pub struct UpdateAlbumDTO {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub is_activity_enabled: Option<bool>,
+    /// Is album pinned
+    #[serde(rename = "isPinned", default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub is_pinned: Option<bool>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub order: Option<AssetOrder>,
 }
@@ -1241,6 +1320,7 @@ impl UpdateAlbumDTO {
             album_thumbnail_asset_id: None,
             description: None,
             is_activity_enabled: None,
+            is_pinned: None,
             order: None,
         }
     }
@@ -1271,13 +1351,19 @@ impl UpdateAlbumDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `is_activity_enabled`.
@@ -1290,6 +1376,18 @@ impl UpdateAlbumDTO {
     #[must_use]
     pub fn set_is_activity_enabled(mut self, value: Option<bool>) -> Self {
         self.is_activity_enabled = value;
+        self
+    }
+    /// Sets `is_pinned`.
+    #[must_use]
+    pub fn is_pinned(mut self, value: bool) -> Self {
+        self.is_pinned = Some(value);
+        self
+    }
+    /// Sets or clears `is_pinned`.
+    #[must_use]
+    pub fn set_is_pinned(mut self, value: Option<bool>) -> Self {
+        self.is_pinned = value;
         self
     }
     /// Sets `order`.

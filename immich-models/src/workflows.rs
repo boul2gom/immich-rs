@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `workflows`.
 
@@ -11,10 +11,10 @@ pub use crate::plugins::{WorkflowTrigger, WorkflowType};
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] |  | Workflow description |
+/// | `description` | [`String`](::std::string::String) |  | Workflow description |
 /// | `enabled` | `bool` |  | Workflow enabled |
 /// | `logging` | `bool` |  | Workflow logs run results |
-/// | `name` | [`String`] |  | Workflow name |
+/// | `name` | [`String`](::std::string::String) |  | Workflow name |
 /// | `steps` | [`Vec<WorkflowStepDTO>`](crate::workflows::WorkflowStepDTO) |  |  |
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
 ///
@@ -23,8 +23,12 @@ pub use crate::plugins::{WorkflowTrigger, WorkflowType};
 #[non_exhaustive]
 pub struct WorkflowCreateDTO {
     /// Workflow description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Workflow enabled
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
@@ -32,8 +36,12 @@ pub struct WorkflowCreateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub logging: Option<bool>,
     /// Workflow name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub steps: Vec<WorkflowStepDTO>,
     /// Workflow trigger type (required)
@@ -57,13 +65,19 @@ impl WorkflowCreateDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `enabled`.
@@ -93,13 +107,19 @@ impl WorkflowCreateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `steps`.
@@ -120,9 +140,9 @@ impl WorkflowCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `at` | [`DateTime`](::chrono::DateTime) | ✓ | Workflow run date/time (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Workflow run date/time (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | Workflow log entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `last_step` | `object` |  | Last step ran, if the workflow ended early |
+/// | `last_step` | [`WorkflowLogEntryLastStep`] |  | Last step ran, if the workflow ended early |
 /// | `result` | [`WorkflowResult`] | ✓ |  |
 /// | `trigger_data_id` | [`Uuid`](::uuid::Uuid) |  | Workflow trigger data ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
 ///
@@ -130,7 +150,7 @@ impl WorkflowCreateDTO {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct WorkflowLogEntryDTO {
-    /// Workflow run date/time (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Workflow run date/time (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     pub at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Workflow log entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: ::uuid::Uuid,
@@ -210,7 +230,7 @@ impl WorkflowLogEntryDTO {
 #[non_exhaustive]
 pub struct WorkflowLogEntryLastStep {
     /// Index of the step in the workflow
-    pub index: ::std::num::NonZeroU64,
+    pub index: i64,
     /// Method of the step
     pub method: String,
 }
@@ -219,7 +239,7 @@ impl WorkflowLogEntryLastStep {
     /// Creates a new [`WorkflowLogEntryLastStep`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(index: ::std::num::NonZeroU64, method: impl Into<String>) -> Self {
+    pub fn new(index: i64, method: impl Into<String>) -> Self {
         Self {
             index,
             method: method.into(),
@@ -227,7 +247,7 @@ impl WorkflowLogEntryLastStep {
     }
     /// Sets `index`.
     #[must_use]
-    pub fn index(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn index(mut self, value: i64) -> Self {
         self.index = value;
         self
     }
@@ -243,15 +263,15 @@ impl WorkflowLogEntryLastStep {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `created_at` | [`String`] | ✓ | Creation date |
-/// | `description` | [`String`] | ✓ | Workflow description |
+/// | `created_at` | [`String`](::std::string::String) | ✓ | Creation date |
+/// | `description` | [`String`](::std::string::String) | ✓ | Workflow description |
 /// | `enabled` | `bool` | ✓ | Workflow enabled |
-/// | `id` | [`WorkflowId`](crate::id::WorkflowId) | ✓ | Workflow ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`WorkflowId`] | ✓ | Workflow ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `logging` | `bool` | ✓ | Workflow logs run results |
-/// | `name` | [`String`] | ✓ | Workflow name |
+/// | `name` | [`String`](::std::string::String) | ✓ | Workflow name |
 /// | `steps` | [`Vec<WorkflowStepDTO>`](crate::workflows::WorkflowStepDTO) | ✓ | Workflow steps |
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
-/// | `updated_at` | [`String`] | ✓ | Update date |
+/// | `updated_at` | [`String`](::std::string::String) | ✓ | Update date |
 ///
 /// See: <https://api.immich.app/models/WorkflowResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -480,8 +500,8 @@ impl<'de> ::serde::Deserialize<'de> for WorkflowResult {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] | ✓ | Workflow description |
-/// | `name` | [`String`] | ✓ | Workflow name |
+/// | `description` | [`String`](::std::string::String) | ✓ | Workflow description |
+/// | `name` | [`String`](::std::string::String) | ✓ | Workflow name |
 /// | `steps` | [`Vec<WorkflowShareStepDTO>`](crate::workflows::WorkflowShareStepDTO) | ✓ | Workflow steps |
 /// | `trigger` | [`WorkflowTrigger`] | ✓ | Workflow trigger type |
 ///
@@ -553,9 +573,9 @@ impl WorkflowShareResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `config` | `object` | ✓ | Step configuration |
+/// | `config` | `Map<String, Value>` | ✓ | Step configuration |
 /// | `enabled` | `bool` |  | Step is enabled |
-/// | `method` | [`String`] | ✓ | Step plugin method |
+/// | `method` | [`String`](::std::string::String) | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/WorkflowShareStepDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -617,9 +637,9 @@ impl WorkflowShareStepDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `config` | `object` | ✓ | Step configuration |
+/// | `config` | `Map<String, Value>` | ✓ | Step configuration |
 /// | `enabled` | `bool` |  | Step is enabled |
-/// | `method` | [`String`] | ✓ | Step plugin method |
+/// | `method` | [`String`](::std::string::String) | ✓ | Step plugin method |
 ///
 /// See: <https://api.immich.app/models/WorkflowStepDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -722,10 +742,10 @@ impl WorkflowTriggerResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `description` | [`String`] |  | Workflow description |
+/// | `description` | [`String`](::std::string::String) |  | Workflow description |
 /// | `enabled` | `bool` |  | Workflow enabled |
 /// | `logging` | `bool` |  | Workflow logs run results |
-/// | `name` | [`String`] |  | Workflow name |
+/// | `name` | [`String`](::std::string::String) |  | Workflow name |
 /// | `steps` | [`Vec<WorkflowStepDTO>`](crate::workflows::WorkflowStepDTO) |  |  |
 /// | `trigger` | [`WorkflowTrigger`] |  | Workflow trigger type |
 ///
@@ -734,8 +754,12 @@ impl WorkflowTriggerResponseDTO {
 #[non_exhaustive]
 pub struct WorkflowUpdateDTO {
     /// Workflow description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Workflow enabled
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub enabled: Option<bool>,
@@ -743,10 +767,14 @@ pub struct WorkflowUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub logging: Option<bool>,
     /// Workflow name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub steps: Vec<WorkflowStepDTO>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steps: Option<Vec<WorkflowStepDTO>>,
     /// Workflow trigger type
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub trigger: Option<WorkflowTrigger>,
@@ -762,20 +790,26 @@ impl WorkflowUpdateDTO {
             enabled: None,
             logging: None,
             name: None,
-            steps: Vec::new(),
+            steps: None,
             trigger: None,
         }
     }
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `enabled`.
@@ -805,19 +839,31 @@ impl WorkflowUpdateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `steps`.
     #[must_use]
     pub fn steps(mut self, value: impl IntoIterator<Item = WorkflowStepDTO>) -> Self {
-        self.steps = value.into_iter().collect();
+        self.steps = Some(value.into_iter().collect());
+        self
+    }
+    /// Sets or clears `steps`.
+    #[must_use]
+    pub fn set_steps(mut self, value: Option<Vec<WorkflowStepDTO>>) -> Self {
+        self.steps = value;
         self
     }
     /// Sets `trigger`.

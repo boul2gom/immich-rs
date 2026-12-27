@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `people`.
 
@@ -1044,10 +1044,15 @@ impl UpdatePersonBuilder<'_> {
     ///
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<PersonResponseDTO, crate::Error> {
-        tracing::trace!(module = "people", method = "PUT", path = "/people/{id}", "HTTP request");
+        tracing::trace!(
+            module = "people",
+            method = "PATCH",
+            path = "/people/{id}",
+            "HTTP request"
+        );
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("people"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),
@@ -1422,7 +1427,7 @@ impl<'a> People<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "3.2.1", note = "Deprecated since Immich v3.2.1.")]
     pub fn merge_person_legacy(
         &self,
         id: impl Into<PersonId>,

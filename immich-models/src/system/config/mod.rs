@@ -1,27 +1,113 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `config`.
 
 pub mod notifications;
 
 pub use crate::common::{CqMode, TranscodeHwAccel};
+pub use crate::redact::Redact;
+
+/// `AdminConfigAppriseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `config_id` | [`Redact<String>`](crate::redact::Redact) | ✓ | Apprise configuration ID the username and password belong to |
+/// | `enabled` | `bool` | ✓ | Whether Apprise notifications are enabled |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | Apprise API password |
+/// | `timeout` | `i64` | ✓ | Request timeout in seconds |
+/// | `url` | [`String`](::std::string::String) | ✓ | Apprise API server URL |
+/// | `username` | [`String`](::std::string::String) | ✓ | Apprise API username |
+///
+/// See: <https://api.immich.app/models/AdminConfigAppriseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct AdminConfigAppriseDTO {
+    /// Apprise configuration ID the username and password belong to (required)
+    #[serde(rename = "configId")]
+    pub config_id: Redact<String>,
+    /// Whether Apprise notifications are enabled (required)
+    pub enabled: bool,
+    /// Apprise API password (required)
+    pub password: Redact<String>,
+    /// Request timeout in seconds (required)
+    pub timeout: i64,
+    /// Apprise API server URL (required)
+    pub url: String,
+    /// Apprise API username (required)
+    pub username: String,
+}
+
+impl AdminConfigAppriseDTO {
+    /// Creates a new [`AdminConfigAppriseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(
+        config_id: impl Into<String>,
+        enabled: bool,
+        password: impl Into<String>,
+        timeout: i64,
+        url: impl Into<String>,
+        username: impl Into<String>,
+    ) -> Self {
+        Self {
+            config_id: Redact::new(config_id.into()),
+            enabled,
+            password: Redact::new(password.into()),
+            timeout,
+            url: url.into(),
+            username: username.into(),
+        }
+    }
+    /// Sets `config_id`.
+    #[must_use]
+    pub fn config_id(mut self, value: impl Into<String>) -> Self {
+        self.config_id = Redact::new(value.into());
+        self
+    }
+    /// Sets `enabled`.
+    #[must_use]
+    pub fn enabled(mut self, value: bool) -> Self {
+        self.enabled = value;
+        self
+    }
+    /// Sets `password`.
+    #[must_use]
+    pub fn password(mut self, value: impl Into<String>) -> Self {
+        self.password = Redact::new(value.into());
+        self
+    }
+    /// Sets `timeout`.
+    #[must_use]
+    pub fn timeout(mut self, value: i64) -> Self {
+        self.timeout = value;
+        self
+    }
+    /// Sets `url`.
+    #[must_use]
+    pub fn url(mut self, value: impl Into<String>) -> Self {
+        self.url = value.into();
+        self
+    }
+    /// Sets `username`.
+    #[must_use]
+    pub fn username(mut self, value: impl Into<String>) -> Self {
+        self.username = value.into();
+        self
+    }
+}
 
 /// `AdminConfigBackupsDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `beta` | `bool` |  | Whether the backups feature is enabled |
 /// | `database` | [`AdminConfigDatabaseBackupDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigBackupsDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigBackupsDTO {
-    /// Whether the backups feature is enabled
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub beta: Option<bool>,
     /// (required)
     pub database: AdminConfigDatabaseBackupDTO,
 }
@@ -31,19 +117,7 @@ impl AdminConfigBackupsDTO {
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(database: AdminConfigDatabaseBackupDTO) -> Self {
-        Self { beta: None, database }
-    }
-    /// Sets `beta`.
-    #[must_use]
-    pub fn beta(mut self, value: bool) -> Self {
-        self.beta = Some(value);
-        self
-    }
-    /// Sets or clears `beta`.
-    #[must_use]
-    pub fn set_beta(mut self, value: Option<bool>) -> Self {
-        self.beta = value;
-        self
+        Self { database }
     }
     /// Sets `database`.
     #[must_use]
@@ -58,7 +132,7 @@ impl AdminConfigBackupsDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `enabled` | `bool` | ✓ | Whether the task is enabled |
-/// | `model_name` | [`String`] | ✓ | Name of the model to use |
+/// | `model_name` | [`String`](::std::string::String) | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigClipDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -99,7 +173,7 @@ impl AdminConfigClipDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression |
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `keep_last_amount` | `i64` | ✓ | Keep last amount |
 ///
@@ -114,14 +188,14 @@ pub struct AdminConfigDatabaseBackupDTO {
     pub enabled: bool,
     /// Keep last amount (required)
     #[serde(rename = "keepLastAmount")]
-    pub keep_last_amount: ::std::num::NonZeroU64,
+    pub keep_last_amount: i64,
 }
 
 impl AdminConfigDatabaseBackupDTO {
     /// Creates a new [`AdminConfigDatabaseBackupDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(cron_expression: impl Into<String>, enabled: bool, keep_last_amount: ::std::num::NonZeroU64) -> Self {
+    pub fn new(cron_expression: impl Into<String>, enabled: bool, keep_last_amount: i64) -> Self {
         Self {
             cron_expression: cron_expression.into(),
             enabled,
@@ -142,7 +216,7 @@ impl AdminConfigDatabaseBackupDTO {
     }
     /// Sets `keep_last_amount`.
     #[must_use]
-    pub fn keep_last_amount(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn keep_last_amount(mut self, value: i64) -> Self {
         self.keep_last_amount = value;
         self
     }
@@ -174,6 +248,7 @@ impl AdminConfigDatabaseBackupDTO {
 /// | `templates` | [`AdminConfigTemplatesDTO`] | ✓ |  |
 /// | `theme` | [`AdminConfigThemeDTO`] | ✓ |  |
 /// | `trash` | [`AdminConfigTrashDTO`] | ✓ |  |
+/// | `upload` | [`AdminConfigUploadDTO`] | ✓ |  |
 /// | `user` | [`AdminConfigUserDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigDto>
@@ -232,6 +307,8 @@ pub struct AdminConfigDTO {
     /// (required)
     pub trash: AdminConfigTrashDTO,
     /// (required)
+    pub upload: AdminConfigUploadDTO,
+    /// (required)
     pub user: AdminConfigUserDTO,
 }
 
@@ -262,6 +339,7 @@ impl AdminConfigDTO {
         templates: AdminConfigTemplatesDTO,
         theme: AdminConfigThemeDTO,
         trash: AdminConfigTrashDTO,
+        upload: AdminConfigUploadDTO,
         user: AdminConfigUserDTO,
     ) -> Self {
         Self {
@@ -287,6 +365,7 @@ impl AdminConfigDTO {
             templates,
             theme,
             trash,
+            upload,
             user,
         }
     }
@@ -422,6 +501,12 @@ impl AdminConfigDTO {
         self.trash = value;
         self
     }
+    /// Sets `upload`.
+    #[must_use]
+    pub fn upload(mut self, value: AdminConfigUploadDTO) -> Self {
+        self.upload = value;
+        self
+    }
     /// Sets `user`.
     #[must_use]
     pub fn user(mut self, value: AdminConfigUserDTO) -> Self {
@@ -473,22 +558,22 @@ impl AdminConfigDuplicateDetectionDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `accel` | `TranscodeHWAccel` | ✓ |  |
+/// | `accel` | [`TranscodeHwAccel`] | ✓ |  |
 /// | `accel_decode` | `bool` | ✓ | Accelerated decode |
 /// | `accepted_audio_codecs` | [`Vec<AudioCodec>`](crate::system::config::AudioCodec) | ✓ | Accepted audio codecs |
 /// | `accepted_containers` | [`Vec<VideoContainer>`](crate::system::config::VideoContainer) | ✓ | Accepted containers |
 /// | `accepted_video_codecs` | [`Vec<VideoCodec>`](crate::system::config::VideoCodec) | ✓ | Accepted video codecs |
 /// | `bframes` | `i64` | ✓ | B-frames |
-/// | `cq_mode` | `CQMode` | ✓ |  |
+/// | `cq_mode` | [`CqMode`] | ✓ |  |
 /// | `crf` | `i64` | ✓ | CRF |
 /// | `gop_size` | `i64` | ✓ | GOP size |
-/// | `max_bitrate` | [`String`] | ✓ | Max bitrate |
-/// | `preferred_hw_device` | [`String`] | ✓ | Preferred hardware device |
-/// | `preset` | [`String`] | ✓ | Preset |
+/// | `max_bitrate` | [`String`](::std::string::String) | ✓ | Max bitrate |
+/// | `preferred_hw_device` | [`String`](::std::string::String) | ✓ | Preferred hardware device |
+/// | `preset` | [`String`](::std::string::String) | ✓ | Preset |
 /// | `realtime` | [`AdminConfigFFmpegRealtimeDTO`] | ✓ |  |
 /// | `refs` | `i64` | ✓ | References |
 /// | `target_audio_codec` | [`AudioCodec`] | ✓ |  |
-/// | `target_resolution` | [`String`] | ✓ | Target resolution |
+/// | `target_resolution` | [`String`](::std::string::String) | ✓ | Target resolution |
 /// | `target_video_codec` | [`VideoCodec`] | ✓ |  |
 /// | `temporal_aq` | `bool` | ✓ | Temporal AQ |
 /// | `threads` | `i64` | ✓ | Threads |
@@ -839,7 +924,7 @@ impl AdminConfigFacesDTO {
 /// | `max_distance` | `f64` | ✓ | Maximum distance threshold for face recognition |
 /// | `min_faces` | `i64` | ✓ | Minimum number of faces required for recognition |
 /// | `min_score` | `f64` | ✓ | Minimum confidence score for face detection |
-/// | `model_name` | [`String`] | ✓ | Name of the model to use |
+/// | `model_name` | [`String`](::std::string::String) | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigFacialRecognitionDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -852,7 +937,7 @@ pub struct AdminConfigFacialRecognitionDTO {
     pub max_distance: f64,
     /// Minimum number of faces required for recognition (required)
     #[serde(rename = "minFaces")]
-    pub min_faces: ::std::num::NonZeroU64,
+    pub min_faces: i64,
     /// Minimum confidence score for face detection (required)
     #[serde(rename = "minScore")]
     pub min_score: f64,
@@ -868,7 +953,7 @@ impl AdminConfigFacialRecognitionDTO {
     pub fn new(
         enabled: bool,
         max_distance: f64,
-        min_faces: ::std::num::NonZeroU64,
+        min_faces: i64,
         min_score: f64,
         model_name: impl Into<String>,
     ) -> Self {
@@ -894,7 +979,7 @@ impl AdminConfigFacialRecognitionDTO {
     }
     /// Sets `min_faces`.
     #[must_use]
-    pub fn min_faces(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn min_faces(mut self, value: i64) -> Self {
         self.min_faces = value;
         self
     }
@@ -912,10 +997,131 @@ impl AdminConfigFacialRecognitionDTO {
     }
 }
 
+/// Resolution details of a configuration property
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `env_name` | [`String`](::std::string::String) | ✓ | Environment variable that overrides the property |
+/// | `is_editable` | `bool` | ✓ | Whether the value can be changed, which is false when the config file or an environment variable sets it |
+/// | `key` | [`String`](::std::string::String) | ✓ | Dotted path of the property, for example "ffmpeg.crf" |
+/// | `sources` | [`Vec<AdminConfigFieldSourceDTO>`](crate::system::config::AdminConfigFieldSourceDTO) | ✓ | Every source that defines the property, lowest priority first |
+/// | `value` | [`Redact<Value>`](crate::redact::Redact) | ✓ | Effective value |
+///
+/// See: <https://api.immich.app/models/AdminConfigFieldDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, PartialEq)]
+#[non_exhaustive]
+pub struct AdminConfigFieldDTO {
+    /// Environment variable that overrides the property (required)
+    #[serde(rename = "envName")]
+    pub env_name: String,
+    /// Whether the value can be changed, which is false when the config file or an environment variable sets it (required)
+    #[serde(rename = "isEditable")]
+    pub is_editable: bool,
+    /// Dotted path of the property, for example "ffmpeg.crf" (required)
+    pub key: String,
+    /// Every source that defines the property, lowest priority first (required)
+    pub sources: Vec<AdminConfigFieldSourceDTO>,
+    /// Effective value (required)
+    pub value: Redact<::serde_json::Value>,
+}
+
+impl AdminConfigFieldDTO {
+    /// Creates a new [`AdminConfigFieldDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(
+        env_name: impl Into<String>,
+        is_editable: bool,
+        key: impl Into<String>,
+        sources: impl IntoIterator<Item = AdminConfigFieldSourceDTO>,
+        value: ::serde_json::Value,
+    ) -> Self {
+        Self {
+            env_name: env_name.into(),
+            is_editable,
+            key: key.into(),
+            sources: sources.into_iter().collect(),
+            value: Redact::new(value),
+        }
+    }
+    /// Sets `env_name`.
+    #[must_use]
+    pub fn env_name(mut self, value: impl Into<String>) -> Self {
+        self.env_name = value.into();
+        self
+    }
+    /// Sets `is_editable`.
+    #[must_use]
+    pub fn is_editable(mut self, value: bool) -> Self {
+        self.is_editable = value;
+        self
+    }
+    /// Sets `key`.
+    #[must_use]
+    pub fn key(mut self, value: impl Into<String>) -> Self {
+        self.key = value.into();
+        self
+    }
+    /// Sets `sources`.
+    #[must_use]
+    pub fn sources(mut self, value: impl IntoIterator<Item = AdminConfigFieldSourceDTO>) -> Self {
+        self.sources = value.into_iter().collect();
+        self
+    }
+    /// Sets `value`.
+    #[must_use]
+    pub fn value(mut self, value: ::serde_json::Value) -> Self {
+        self.value = Redact::new(value);
+        self
+    }
+}
+
+/// Value of a configuration property from one source
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `source` | [`ConfigSource`] | ✓ |  |
+/// | `value` | [`Redact<Value>`](crate::redact::Redact) | ✓ | Value defined by this source |
+///
+/// See: <https://api.immich.app/models/AdminConfigFieldSourceDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, PartialEq)]
+#[non_exhaustive]
+pub struct AdminConfigFieldSourceDTO {
+    /// (required)
+    pub source: ConfigSource,
+    /// Value defined by this source (required)
+    pub value: Redact<::serde_json::Value>,
+}
+
+impl AdminConfigFieldSourceDTO {
+    /// Creates a new [`AdminConfigFieldSourceDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(source: ConfigSource, value: ::serde_json::Value) -> Self {
+        Self {
+            source,
+            value: Redact::new(value),
+        }
+    }
+    /// Sets `source`.
+    #[must_use]
+    pub fn source(mut self, value: ConfigSource) -> Self {
+        self.source = value;
+        self
+    }
+    /// Sets `value`.
+    #[must_use]
+    pub fn value(mut self, value: ::serde_json::Value) -> Self {
+        self.value = Redact::new(value);
+        self
+    }
+}
+
 /// `AdminConfigGeneratedFullsizeImageDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
+/// | `effort` | [`ImageEffort`] | ✓ |  |
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `format` | [`ImageFormat`] | ✓ |  |
 /// | `progressive` | `bool` |  | Progressive |
@@ -925,6 +1131,8 @@ impl AdminConfigFacialRecognitionDTO {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigGeneratedFullsizeImageDTO {
+    /// (required)
+    pub effort: ImageEffort,
     /// Enabled (required)
     pub enabled: bool,
     /// (required)
@@ -933,20 +1141,27 @@ pub struct AdminConfigGeneratedFullsizeImageDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub progressive: Option<bool>,
     /// Quality (required)
-    pub quality: ::std::num::NonZeroU64,
+    pub quality: i64,
 }
 
 impl AdminConfigGeneratedFullsizeImageDTO {
     /// Creates a new [`AdminConfigGeneratedFullsizeImageDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(enabled: bool, format: ImageFormat, quality: ::std::num::NonZeroU64) -> Self {
+    pub fn new(effort: ImageEffort, enabled: bool, format: ImageFormat, quality: i64) -> Self {
         Self {
+            effort,
             enabled,
             format,
             progressive: None,
             quality,
         }
+    }
+    /// Sets `effort`.
+    #[must_use]
+    pub fn effort(mut self, value: ImageEffort) -> Self {
+        self.effort = value;
+        self
     }
     /// Sets `enabled`.
     #[must_use]
@@ -974,7 +1189,7 @@ impl AdminConfigGeneratedFullsizeImageDTO {
     }
     /// Sets `quality`.
     #[must_use]
-    pub fn quality(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn quality(mut self, value: i64) -> Self {
         self.quality = value;
         self
     }
@@ -984,6 +1199,7 @@ impl AdminConfigGeneratedFullsizeImageDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
+/// | `effort` | [`ImageEffort`] | ✓ |  |
 /// | `format` | [`ImageFormat`] | ✓ |  |
 /// | `progressive` | `bool` |  | Progressive |
 /// | `quality` | `i64` | ✓ | Quality |
@@ -994,27 +1210,36 @@ impl AdminConfigGeneratedFullsizeImageDTO {
 #[non_exhaustive]
 pub struct AdminConfigGeneratedImageDTO {
     /// (required)
+    pub effort: ImageEffort,
+    /// (required)
     pub format: ImageFormat,
     /// Progressive
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub progressive: Option<bool>,
     /// Quality (required)
-    pub quality: ::std::num::NonZeroU64,
+    pub quality: i64,
     /// Size (required)
-    pub size: ::std::num::NonZeroU64,
+    pub size: i64,
 }
 
 impl AdminConfigGeneratedImageDTO {
     /// Creates a new [`AdminConfigGeneratedImageDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(format: ImageFormat, quality: ::std::num::NonZeroU64, size: ::std::num::NonZeroU64) -> Self {
+    pub fn new(effort: ImageEffort, format: ImageFormat, quality: i64, size: i64) -> Self {
         Self {
+            effort,
             format,
             progressive: None,
             quality,
             size,
         }
+    }
+    /// Sets `effort`.
+    #[must_use]
+    pub fn effort(mut self, value: ImageEffort) -> Self {
+        self.effort = value;
+        self
     }
     /// Sets `format`.
     #[must_use]
@@ -1036,13 +1261,13 @@ impl AdminConfigGeneratedImageDTO {
     }
     /// Sets `quality`.
     #[must_use]
-    pub fn quality(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn quality(mut self, value: i64) -> Self {
         self.quality = value;
         self
     }
     /// Sets `size`.
     #[must_use]
-    pub fn size(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn size(mut self, value: i64) -> Self {
         self.size = value;
         self
     }
@@ -1188,7 +1413,7 @@ impl AdminConfigIntegrityChecksDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression for when the integrity check should run |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression for when the integrity check should run |
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `percentage_limit` | `f64` | ✓ | Percentage limit of the integrity checksum job |
 /// | `time_limit` | `i64` | ✓ | How long the integrity checksum job may run for |
@@ -1252,7 +1477,7 @@ impl AdminConfigIntegrityChecksumJobDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression for when the integrity check should run |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression for when the integrity check should run |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigIntegrityJobDto>
@@ -1495,19 +1720,19 @@ impl AdminConfigJobDTO {
 #[non_exhaustive]
 pub struct AdminConfigJobSettingsDTO {
     /// Concurrency (required)
-    pub concurrency: ::std::num::NonZeroU64,
+    pub concurrency: i64,
 }
 
 impl AdminConfigJobSettingsDTO {
     /// Creates a new [`AdminConfigJobSettingsDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(concurrency: ::std::num::NonZeroU64) -> Self {
+    pub fn new(concurrency: i64) -> Self {
         Self { concurrency }
     }
     /// Sets `concurrency`.
     #[must_use]
-    pub fn concurrency(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn concurrency(mut self, value: i64) -> Self {
         self.concurrency = value;
         self
     }
@@ -1555,7 +1780,7 @@ impl AdminConfigLibraryDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `cron_expression` | [`String`] | ✓ | Cron expression |
+/// | `cron_expression` | [`String`](::std::string::String) | ✓ | Cron expression |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigLibraryScanDto>
@@ -1721,7 +1946,7 @@ impl AdminConfigMachineLearningAvailabilityChecksDTO {
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `facial_recognition` | [`AdminConfigFacialRecognitionDTO`] | ✓ |  |
 /// | `ocr` | [`AdminConfigOcrDTO`] | ✓ |  |
-/// | `urls` | [`Vec<String>`](::std::vec::Vec) | ✓ | ML service URLs |
+/// | `urls` | [`Vec<String>`](::std::string::String) | ✓ | ML service URLs |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMachineLearningDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -1817,9 +2042,9 @@ impl AdminConfigMachineLearningDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `dark_style` | [`String`] | ✓ | Dark map style URL |
+/// | `dark_style` | [`String`](::std::string::String) | ✓ | Dark map style URL |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `light_style` | [`String`] | ✓ | Light map style URL |
+/// | `light_style` | [`String`](::std::string::String) | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/AdminConfigMapDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1941,7 +2166,8 @@ impl AdminConfigNewVersionCheckDTO {
 /// | `database_cleanup` | `bool` | ✓ | Database cleanup |
 /// | `generate_memories` | `bool` | ✓ | Generate memories |
 /// | `missing_thumbnails` | `bool` | ✓ | Missing thumbnails |
-/// | `start_time` | [`String`] | ✓ | Start time (HH:MM) (pattern: `^(?:[01]\d\|2[0-3]):[0-5]\d$`) |
+/// | `remove_stale_uploads` | `bool` | ✓ | Remove stale uploads |
+/// | `start_time` | [`String`](::std::string::String) | ✓ | Start time (HH:MM) (pattern: `^(?:[01]\d\|2[0-3]):[0-5]\d$`) |
 /// | `sync_quota_usage` | `bool` | ✓ | Sync quota usage |
 ///
 /// See: <https://api.immich.app/models/AdminConfigNightlyTasksDto>
@@ -1960,6 +2186,9 @@ pub struct AdminConfigNightlyTasksDTO {
     /// Missing thumbnails (required)
     #[serde(rename = "missingThumbnails")]
     pub missing_thumbnails: bool,
+    /// Remove stale uploads (required)
+    #[serde(rename = "removeStaleUploads")]
+    pub remove_stale_uploads: bool,
     /// Start time (HH:MM) (pattern: `^(?:[01]\d|2[0-3]):[0-5]\d$`) (required)
     #[serde(rename = "startTime")]
     pub start_time: String,
@@ -1977,6 +2206,7 @@ impl AdminConfigNightlyTasksDTO {
         database_cleanup: bool,
         generate_memories: bool,
         missing_thumbnails: bool,
+        remove_stale_uploads: bool,
         start_time: impl Into<String>,
         sync_quota_usage: bool,
     ) -> Self {
@@ -1985,6 +2215,7 @@ impl AdminConfigNightlyTasksDTO {
             database_cleanup,
             generate_memories,
             missing_thumbnails,
+            remove_stale_uploads,
             start_time: start_time.into(),
             sync_quota_usage,
         }
@@ -2013,6 +2244,12 @@ impl AdminConfigNightlyTasksDTO {
         self.missing_thumbnails = value;
         self
     }
+    /// Sets `remove_stale_uploads`.
+    #[must_use]
+    pub fn remove_stale_uploads(mut self, value: bool) -> Self {
+        self.remove_stale_uploads = value;
+        self
+    }
     /// Sets `start_time`.
     #[must_use]
     pub fn start_time(mut self, value: impl Into<String>) -> Self {
@@ -2031,12 +2268,15 @@ impl AdminConfigNightlyTasksDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
+/// | `apprise` | [`AdminConfigAppriseDTO`] | ✓ |  |
 /// | `smtp` | [`AdminConfigSmtpDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigNotificationsDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AdminConfigNotificationsDTO {
+    /// (required)
+    pub apprise: AdminConfigAppriseDTO,
     /// (required)
     pub smtp: AdminConfigSmtpDTO,
 }
@@ -2045,8 +2285,14 @@ impl AdminConfigNotificationsDTO {
     /// Creates a new [`AdminConfigNotificationsDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(smtp: AdminConfigSmtpDTO) -> Self {
-        Self { smtp }
+    pub fn new(apprise: AdminConfigAppriseDTO, smtp: AdminConfigSmtpDTO) -> Self {
+        Self { apprise, smtp }
+    }
+    /// Sets `apprise`.
+    #[must_use]
+    pub fn apprise(mut self, value: AdminConfigAppriseDTO) -> Self {
+        self.apprise = value;
+        self
     }
     /// Sets `smtp`.
     #[must_use]
@@ -2060,26 +2306,26 @@ impl AdminConfigNotificationsDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `account_management_url` | [`String`] |  | Account management URL |
+/// | `account_management_url` | [`String`](::std::string::String) |  | Account management URL |
 /// | `allow_insecure_requests` | `bool` | ✓ | Allow insecure requests |
 /// | `auto_launch` | `bool` | ✓ | Auto launch |
 /// | `auto_register` | `bool` | ✓ | Auto register |
-/// | `button_text` | [`String`] | ✓ | Button text |
-/// | `client_id` | [`String`] | ✓ | Client ID |
-/// | `client_secret` | [`String`] | ✓ | Client secret |
+/// | `button_text` | [`String`](::std::string::String) | ✓ | Button text |
+/// | `client_id` | [`String`](::std::string::String) | ✓ | Client ID |
+/// | `client_secret` | [`Redact<String>`](crate::redact::Redact) | ✓ | Client secret |
 /// | `default_storage_quota` | `i64` | ✓ | Default storage quota |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `end_session_endpoint` | [`String`] | ✓ | End session endpoint |
-/// | `issuer_url` | [`String`] | ✓ | Issuer URL |
+/// | `end_session_endpoint` | [`String`](::std::string::String) | ✓ | End session endpoint |
+/// | `issuer_url` | [`String`](::std::string::String) | ✓ | Issuer URL |
 /// | `mobile_override_enabled` | `bool` | ✓ | Mobile override enabled |
-/// | `mobile_redirect_uri` | [`String`] | ✓ | Mobile redirect URI (set to empty string to disable) |
-/// | `profile_signing_algorithm` | [`String`] | ✓ | Profile signing algorithm |
-/// | `prompt` | [`String`] | ✓ | `OAuth` prompt parameter (e.g. `select_account`, login, consent) |
-/// | `role_claim` | [`String`] | ✓ | Role claim |
-/// | `scope` | [`String`] | ✓ | Scope |
-/// | `signing_algorithm` | [`String`] | ✓ | Signing algorithm |
-/// | `storage_label_claim` | [`String`] | ✓ | Storage label claim |
-/// | `storage_quota_claim` | [`String`] | ✓ | Storage quota claim |
+/// | `mobile_redirect_uri` | [`String`](::std::string::String) | ✓ | Mobile redirect URI (set to empty string to disable) |
+/// | `profile_signing_algorithm` | [`String`](::std::string::String) | ✓ | Profile signing algorithm |
+/// | `prompt` | [`String`](::std::string::String) | ✓ | `OAuth` prompt parameter (e.g. `select_account`, login, consent) |
+/// | `role_claim` | [`String`](::std::string::String) | ✓ | Role claim |
+/// | `scope` | [`String`](::std::string::String) | ✓ | Scope |
+/// | `signing_algorithm` | [`String`](::std::string::String) | ✓ | Signing algorithm |
+/// | `storage_label_claim` | [`String`](::std::string::String) | ✓ | Storage label claim |
+/// | `storage_quota_claim` | [`String`](::std::string::String) | ✓ | Storage quota claim |
 /// | `timeout` | `i64` | ✓ | Timeout |
 /// | `token_endpoint_auth_method` | [`OAuthTokenEndpointAuthMethod`] | ✓ |  |
 ///
@@ -2111,7 +2357,7 @@ pub struct AdminConfigOAuthDTO {
     pub client_id: String,
     /// Client secret (required)
     #[serde(rename = "clientSecret")]
-    pub client_secret: String,
+    pub client_secret: Redact<String>,
     /// Default storage quota (required)
     #[serde(rename = "defaultStorageQuota")]
     pub default_storage_quota: Option<i64>,
@@ -2149,7 +2395,7 @@ pub struct AdminConfigOAuthDTO {
     #[serde(rename = "storageQuotaClaim")]
     pub storage_quota_claim: String,
     /// Timeout (required)
-    pub timeout: ::std::num::NonZeroU64,
+    pub timeout: i64,
     /// (required)
     #[serde(rename = "tokenEndpointAuthMethod")]
     pub token_endpoint_auth_method: OAuthTokenEndpointAuthMethod,
@@ -2178,7 +2424,7 @@ impl AdminConfigOAuthDTO {
         signing_algorithm: impl Into<String>,
         storage_label_claim: impl Into<String>,
         storage_quota_claim: impl Into<String>,
-        timeout: ::std::num::NonZeroU64,
+        timeout: i64,
         token_endpoint_auth_method: OAuthTokenEndpointAuthMethod,
     ) -> Self {
         Self {
@@ -2188,7 +2434,7 @@ impl AdminConfigOAuthDTO {
             auto_register,
             button_text: button_text.into(),
             client_id: client_id.into(),
-            client_secret: client_secret.into(),
+            client_secret: Redact::new(client_secret.into()),
             default_storage_quota: None,
             enabled,
             end_session_endpoint: end_session_endpoint.into(),
@@ -2245,7 +2491,7 @@ impl AdminConfigOAuthDTO {
     /// Sets `client_secret`.
     #[must_use]
     pub fn client_secret(mut self, value: impl Into<String>) -> Self {
-        self.client_secret = value.into();
+        self.client_secret = Redact::new(value.into());
         self
     }
     /// Sets `default_storage_quota`.
@@ -2334,7 +2580,7 @@ impl AdminConfigOAuthDTO {
     }
     /// Sets `timeout`.
     #[must_use]
-    pub fn timeout(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn timeout(mut self, value: i64) -> Self {
         self.timeout = value;
         self
     }
@@ -2354,7 +2600,7 @@ impl AdminConfigOAuthDTO {
 /// | `max_resolution` | `i64` | ✓ | Maximum resolution for OCR processing |
 /// | `min_detection_score` | `f64` | ✓ | Minimum confidence score for text detection |
 /// | `min_recognition_score` | `f64` | ✓ | Minimum confidence score for text recognition |
-/// | `model_name` | [`String`] | ✓ | Name of the model to use |
+/// | `model_name` | [`String`](::std::string::String) | ✓ | Name of the model to use |
 ///
 /// See: <https://api.immich.app/models/AdminConfigOcrDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -2364,7 +2610,7 @@ pub struct AdminConfigOcrDTO {
     pub enabled: bool,
     /// Maximum resolution for OCR processing (required)
     #[serde(rename = "maxResolution")]
-    pub max_resolution: ::std::num::NonZeroU64,
+    pub max_resolution: i64,
     /// Minimum confidence score for text detection (required)
     #[serde(rename = "minDetectionScore")]
     pub min_detection_score: f64,
@@ -2382,7 +2628,7 @@ impl AdminConfigOcrDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(
         enabled: bool,
-        max_resolution: ::std::num::NonZeroU64,
+        max_resolution: i64,
         min_detection_score: f64,
         min_recognition_score: f64,
         model_name: impl Into<String>,
@@ -2403,7 +2649,7 @@ impl AdminConfigOcrDTO {
     }
     /// Sets `max_resolution`.
     #[must_use]
-    pub fn max_resolution(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn max_resolution(mut self, value: i64) -> Self {
         self.max_resolution = value;
         self
     }
@@ -2431,8 +2677,8 @@ impl AdminConfigOcrDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `additional_domains` | [`Vec<String>`](::std::vec::Vec) | ✓ | Additional domains |
-/// | `domain` | [`String`] | ✓ | Passkey domain |
+/// | `additional_domains` | [`Vec<String>`](::std::string::String) | ✓ | Additional domains |
+/// | `domain` | [`String`](::std::string::String) | ✓ | Passkey domain |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/AdminConfigPasskeyDto>
@@ -2547,8 +2793,8 @@ impl AdminConfigReverseGeocodingDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `external_domain` | [`String`] | ✓ | External domain |
-/// | `login_page_message` | [`String`] | ✓ | Login page message |
+/// | `external_domain` | [`String`](::std::string::String) | ✓ | External domain |
+/// | `login_page_message` | [`String`](::std::string::String) | ✓ | Login page message |
 /// | `public_users` | `bool` | ✓ | Public users |
 ///
 /// See: <https://api.immich.app/models/AdminConfigServerDto>
@@ -2602,8 +2848,8 @@ impl AdminConfigServerDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `enabled` | `bool` | ✓ | Whether SMTP email notifications are enabled |
-/// | `from` | [`String`] | ✓ | Email address to send from |
-/// | `reply_to` | [`String`] | ✓ | Email address for replies |
+/// | `from` | [`String`](::std::string::String) | ✓ | Email address to send from |
+/// | `reply_to` | [`String`](::std::string::String) | ✓ | Email address for replies |
 /// | `transport` | [`AdminConfigSmtpTransportDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpDto>
@@ -2668,12 +2914,12 @@ impl AdminConfigSmtpDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `host` | [`String`] | ✓ | SMTP server hostname |
+/// | `host` | [`String`](::std::string::String) | ✓ | SMTP server hostname |
 /// | `ignore_cert` | `bool` | ✓ | Whether to ignore SSL certificate errors |
-/// | `password` | [`String`] | ✓ | SMTP password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | SMTP password |
 /// | `port` | `i64` | ✓ | SMTP server port |
 /// | `secure` | `bool` | ✓ | Whether to use secure connection (TLS/SSL) |
-/// | `username` | [`String`] | ✓ | SMTP username |
+/// | `username` | [`String`](::std::string::String) | ✓ | SMTP username |
 ///
 /// See: <https://api.immich.app/models/AdminConfigSmtpTransportDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2685,9 +2931,9 @@ pub struct AdminConfigSmtpTransportDTO {
     #[serde(rename = "ignoreCert")]
     pub ignore_cert: bool,
     /// SMTP password (required)
-    pub password: String,
+    pub password: Redact<String>,
     /// SMTP server port (required)
-    pub port: u16,
+    pub port: i64,
     /// Whether to use secure connection (TLS/SSL) (required)
     pub secure: bool,
     /// SMTP username (required)
@@ -2702,14 +2948,14 @@ impl AdminConfigSmtpTransportDTO {
         host: impl Into<String>,
         ignore_cert: bool,
         password: impl Into<String>,
-        port: u16,
+        port: i64,
         secure: bool,
         username: impl Into<String>,
     ) -> Self {
         Self {
             host: host.into(),
             ignore_cert,
-            password: password.into(),
+            password: Redact::new(password.into()),
             port,
             secure,
             username: username.into(),
@@ -2730,12 +2976,12 @@ impl AdminConfigSmtpTransportDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Redact::new(value.into());
         self
     }
     /// Sets `port`.
     #[must_use]
-    pub fn port(mut self, value: u16) -> Self {
+    pub fn port(mut self, value: i64) -> Self {
         self.port = value;
         self
     }
@@ -2759,7 +3005,7 @@ impl AdminConfigSmtpTransportDTO {
 /// |-------|------|:--------:|-------------|
 /// | `enabled` | `bool` | ✓ | Enabled |
 /// | `hash_verification_enabled` | `bool` | ✓ | Hash verification enabled |
-/// | `template` | [`String`] | ✓ | Template |
+/// | `template` | [`String`](::std::string::String) | ✓ | Template |
 ///
 /// See: <https://api.immich.app/models/AdminConfigStorageTemplateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2809,9 +3055,9 @@ impl AdminConfigStorageTemplateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_invite_template` | [`String`] | ✓ | Album invite template |
-/// | `album_update_template` | [`String`] | ✓ | Album update template |
-/// | `welcome_template` | [`String`] | ✓ | Welcome template |
+/// | `album_invite_template` | [`String`](::std::string::String) | ✓ | Album invite template |
+/// | `album_update_template` | [`String`](::std::string::String) | ✓ | Album update template |
+/// | `welcome_template` | [`String`](::std::string::String) | ✓ | Welcome template |
 ///
 /// See: <https://api.immich.app/models/AdminConfigTemplateEmailsDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2896,7 +3142,7 @@ impl AdminConfigTemplatesDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `custom_css` | [`String`] | ✓ | Custom CSS for theming |
+/// | `custom_css` | [`String`](::std::string::String) | ✓ | Custom CSS for theming |
 ///
 /// See: <https://api.immich.app/models/AdminConfigThemeDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2962,6 +3208,100 @@ impl AdminConfigTrashDTO {
     }
 }
 
+/// `AdminConfigUploadDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `max_age` | `i64` | ✓ | Lifetime of an incomplete upload in seconds |
+/// | `max_append_size` | `i64` | ✓ | Maximum content size of a single upload request in bytes |
+/// | `max_size` | `i64` | ✓ | Maximum upload size in bytes |
+/// | `min_append_size` | `i64` | ✓ | Minimum content size of a single upload request in bytes |
+/// | `min_size` | `i64` | ✓ | Minimum size in bytes of an upload that is not sent in one request |
+///
+/// See: <https://api.immich.app/models/AdminConfigUploadDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct AdminConfigUploadDTO {
+    /// Lifetime of an incomplete upload in seconds (required)
+    #[serde(rename = "maxAge")]
+    pub max_age: i64,
+    /// Maximum content size of a single upload request in bytes (required)
+    #[serde(rename = "maxAppendSize")]
+    pub max_append_size: Option<i64>,
+    /// Maximum upload size in bytes (required)
+    #[serde(rename = "maxSize")]
+    pub max_size: Option<i64>,
+    /// Minimum content size of a single upload request in bytes (required)
+    #[serde(rename = "minAppendSize")]
+    pub min_append_size: Option<i64>,
+    /// Minimum size in bytes of an upload that is not sent in one request (required)
+    #[serde(rename = "minSize")]
+    pub min_size: i64,
+}
+
+impl AdminConfigUploadDTO {
+    /// Creates a new [`AdminConfigUploadDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(max_age: i64, min_size: i64) -> Self {
+        Self {
+            max_age,
+            max_append_size: None,
+            max_size: None,
+            min_append_size: None,
+            min_size,
+        }
+    }
+    /// Sets `max_age`.
+    #[must_use]
+    pub fn max_age(mut self, value: i64) -> Self {
+        self.max_age = value;
+        self
+    }
+    /// Sets `max_append_size`.
+    #[must_use]
+    pub fn max_append_size(mut self, value: i64) -> Self {
+        self.max_append_size = Some(value);
+        self
+    }
+    /// Sets or clears `max_append_size`.
+    #[must_use]
+    pub fn set_max_append_size(mut self, value: Option<i64>) -> Self {
+        self.max_append_size = value;
+        self
+    }
+    /// Sets `max_size`.
+    #[must_use]
+    pub fn max_size(mut self, value: i64) -> Self {
+        self.max_size = Some(value);
+        self
+    }
+    /// Sets or clears `max_size`.
+    #[must_use]
+    pub fn set_max_size(mut self, value: Option<i64>) -> Self {
+        self.max_size = value;
+        self
+    }
+    /// Sets `min_append_size`.
+    #[must_use]
+    pub fn min_append_size(mut self, value: i64) -> Self {
+        self.min_append_size = Some(value);
+        self
+    }
+    /// Sets or clears `min_append_size`.
+    #[must_use]
+    pub fn set_min_append_size(mut self, value: Option<i64>) -> Self {
+        self.min_append_size = value;
+        self
+    }
+    /// Sets `min_size`.
+    #[must_use]
+    pub fn min_size(mut self, value: i64) -> Self {
+        self.min_size = value;
+        self
+    }
+}
+
 /// `AdminConfigUserDTO`
 ///
 /// | Field | Type | Required | Description |
@@ -2974,19 +3314,19 @@ impl AdminConfigTrashDTO {
 pub struct AdminConfigUserDTO {
     /// Delete delay (required)
     #[serde(rename = "deleteDelay")]
-    pub delete_delay: ::std::num::NonZeroU64,
+    pub delete_delay: i64,
 }
 
 impl AdminConfigUserDTO {
     /// Creates a new [`AdminConfigUserDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(delete_delay: ::std::num::NonZeroU64) -> Self {
+    pub fn new(delete_delay: i64) -> Self {
         Self { delete_delay }
     }
     /// Sets `delete_delay`.
     #[must_use]
-    pub fn delete_delay(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn delete_delay(mut self, value: i64) -> Self {
         self.delete_delay = value;
         self
     }
@@ -3200,12 +3540,128 @@ impl<'de> ::serde::Deserialize<'de> for Colorspace {
     }
 }
 
+/// Where a configuration value comes from
+///
+/// See: <https://api.immich.app/models/ConfigSource>
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub enum ConfigSource {
+    Default,
+    Database,
+    File,
+    Env,
+    /// Unknown value returned by a newer version of the Immich server.
+    Unknown(String),
+}
+
+impl ConfigSource {
+    /// Returns the wire string representation of this enum value.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Default => "default",
+            Self::Database => "database",
+            Self::File => "file",
+            Self::Env => "env",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+}
+
+impl ::std::fmt::Display for ConfigSource {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for ConfigSource {
+    fn from(value: &str) -> Self {
+        match value {
+            "default" => Self::Default,
+            "database" => Self::Database,
+            "file" => Self::File,
+            "env" => Self::Env,
+            other => Self::Unknown(other.to_owned()),
+        }
+    }
+}
+
+impl From<String> for ConfigSource {
+    fn from(value: String) -> Self {
+        match value.as_str() {
+            "default" => Self::Default,
+            "database" => Self::Database,
+            "file" => Self::File,
+            "env" => Self::Env,
+            _ => Self::Unknown(value),
+        }
+    }
+}
+
+impl From<&String> for ConfigSource {
+    fn from(value: &String) -> Self {
+        Self::from(value.as_str())
+    }
+}
+
+impl ::std::str::FromStr for ConfigSource {
+    type Err = ::std::convert::Infallible;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self::from(value))
+    }
+}
+
+impl ::serde::Serialize for ConfigSource {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: ::serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> ::serde::Deserialize<'de> for ConfigSource {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        struct EnumVisitor;
+        impl ::serde::de::Visitor<'_> for EnumVisitor {
+            type Value = ConfigSource;
+            fn expecting(&self, formatter: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                formatter.write_str("a string")
+            }
+            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ConfigSource::from(value))
+            }
+            fn visit_string<E>(self, value: String) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ConfigSource::from(value))
+            }
+        }
+        deserializer.deserialize_str(EnumVisitor)
+    }
+}
+
 /// HLS video resolution
 ///
 /// See: <https://api.immich.app/models/HlsVideoResolution>
-#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct HlsVideoResolution(pub i64);
+
+impl HlsVideoResolution {
+    pub const VALUE_480: Self = Self(480);
+    pub const VALUE_720: Self = Self(720);
+    pub const VALUE_1080: Self = Self(1080);
+    pub const VALUE_1440: Self = Self(1440);
+    pub const VALUE_2160: Self = Self(2160);
+}
 
 impl ::std::ops::Deref for HlsVideoResolution {
     type Target = i64;
@@ -3220,14 +3676,9 @@ impl From<HlsVideoResolution> for i64 {
     }
 }
 
-impl TryFrom<i64> for HlsVideoResolution {
-    type Error = crate::common::error::ConversionError;
-    fn try_from(value: i64) -> Result<Self, crate::common::error::ConversionError> {
-        if [480_i64, 720_i64, 1080_i64, 1440_i64, 2160_i64].contains(&value) {
-            Ok(Self(value))
-        } else {
-            Err(format!("invalid value for {}: {}", "HlsVideoResolution", value).into())
-        }
+impl From<i64> for HlsVideoResolution {
+    fn from(value: i64) -> Self {
+        Self(value)
     }
 }
 
@@ -3238,22 +3689,117 @@ impl ::std::fmt::Display for HlsVideoResolution {
 }
 
 impl ::std::str::FromStr for HlsVideoResolution {
-    type Err = crate::common::error::ConversionError;
-    fn from_str(value: &str) -> Result<Self, crate::common::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
+    type Err = <i64 as ::std::str::FromStr>::Err;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self(value.parse()?))
     }
 }
 
-impl<'de> ::serde::Deserialize<'de> for HlsVideoResolution {
+/// Image effort
+///
+/// See: <https://api.immich.app/models/ImageEffort>
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub enum ImageEffort {
+    Low,
+    Medium,
+    High,
+    Max,
+    /// Unknown value returned by a newer version of the Immich server.
+    Unknown(String),
+}
+
+impl ImageEffort {
+    /// Returns the wire string representation of this enum value.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Low => "low",
+            Self::Medium => "medium",
+            Self::High => "high",
+            Self::Max => "max",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+}
+
+impl ::std::fmt::Display for ImageEffort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for ImageEffort {
+    fn from(value: &str) -> Self {
+        match value {
+            "low" => Self::Low,
+            "medium" => Self::Medium,
+            "high" => Self::High,
+            "max" => Self::Max,
+            other => Self::Unknown(other.to_owned()),
+        }
+    }
+}
+
+impl From<String> for ImageEffort {
+    fn from(value: String) -> Self {
+        match value.as_str() {
+            "low" => Self::Low,
+            "medium" => Self::Medium,
+            "high" => Self::High,
+            "max" => Self::Max,
+            _ => Self::Unknown(value),
+        }
+    }
+}
+
+impl From<&String> for ImageEffort {
+    fn from(value: &String) -> Self {
+        Self::from(value.as_str())
+    }
+}
+
+impl ::std::str::FromStr for ImageEffort {
+    type Err = ::std::convert::Infallible;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self::from(value))
+    }
+}
+
+impl ::serde::Serialize for ImageEffort {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: ::serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> ::serde::Deserialize<'de> for ImageEffort {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
     {
-        Self::try_from(<i64>::deserialize(deserializer)?)
-            .map_err(|e| <D::Error as ::serde::de::Error>::custom(e.to_string()))
+        struct EnumVisitor;
+        impl ::serde::de::Visitor<'_> for EnumVisitor {
+            type Value = ImageEffort;
+            fn expecting(&self, formatter: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                formatter.write_str("a string")
+            }
+            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ImageEffort::from(value))
+            }
+            fn visit_string<E>(self, value: String) -> Result<Self::Value, E>
+            where
+                E: ::serde::de::Error,
+            {
+                Ok(ImageEffort::from(value))
+            }
+        }
+        deserializer.deserialize_str(EnumVisitor)
     }
 }
 
@@ -3728,9 +4274,9 @@ impl PublicConfigFFmpegRealtimeDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `dark_style` | [`String`] | ✓ | Dark map style URL |
+/// | `dark_style` | [`String`](::std::string::String) | ✓ | Dark map style URL |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `light_style` | [`String`] | ✓ | Light map style URL |
+/// | `light_style` | [`String`](::std::string::String) | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/PublicConfigMapDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -3782,7 +4328,7 @@ impl PublicConfigMapDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `auto_launch` | `bool` | ✓ | Auto launch |
-/// | `button_text` | [`String`] | ✓ | Button text |
+/// | `button_text` | [`String`](::std::string::String) | ✓ | Button text |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/PublicConfigOAuthDto>
@@ -3892,7 +4438,7 @@ impl PublicConfigPasswordLoginDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `login_page_message` | [`String`] | ✓ | Login page message |
+/// | `login_page_message` | [`String`](::std::string::String) | ✓ | Login page message |
 ///
 /// See: <https://api.immich.app/models/PublicConfigServerDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -4017,6 +4563,226 @@ impl<'de> ::serde::Deserialize<'de> for ReleaseChannel {
             }
         }
         deserializer.deserialize_str(EnumVisitor)
+    }
+}
+
+/// `StorageTemplateOptionsResponseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `day_options` | [`Vec<String>`](::std::string::String) | ✓ | Available day format options for storage template |
+/// | `hour_options` | [`Vec<String>`](::std::string::String) | ✓ | Available hour format options for storage template |
+/// | `minute_options` | [`Vec<String>`](::std::string::String) | ✓ | Available minute format options for storage template |
+/// | `month_options` | [`Vec<String>`](::std::string::String) | ✓ | Available month format options for storage template |
+/// | `presets` | [`Vec<StorageTemplatePresetDTO>`](crate::system::config::StorageTemplatePresetDTO) | ✓ | Preset storage templates with an example path |
+/// | `second_options` | [`Vec<String>`](::std::string::String) | ✓ | Available second format options for storage template |
+/// | `week_options` | [`Vec<String>`](::std::string::String) | ✓ | Available week format options for storage template |
+/// | `year_options` | [`Vec<String>`](::std::string::String) | ✓ | Available year format options for storage template |
+///
+/// See: <https://api.immich.app/models/StorageTemplateOptionsResponseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct StorageTemplateOptionsResponseDTO {
+    /// Available day format options for storage template (required)
+    #[serde(rename = "dayOptions")]
+    pub day_options: Vec<String>,
+    /// Available hour format options for storage template (required)
+    #[serde(rename = "hourOptions")]
+    pub hour_options: Vec<String>,
+    /// Available minute format options for storage template (required)
+    #[serde(rename = "minuteOptions")]
+    pub minute_options: Vec<String>,
+    /// Available month format options for storage template (required)
+    #[serde(rename = "monthOptions")]
+    pub month_options: Vec<String>,
+    /// Preset storage templates with an example path (required)
+    pub presets: Vec<StorageTemplatePresetDTO>,
+    /// Available second format options for storage template (required)
+    #[serde(rename = "secondOptions")]
+    pub second_options: Vec<String>,
+    /// Available week format options for storage template (required)
+    #[serde(rename = "weekOptions")]
+    pub week_options: Vec<String>,
+    /// Available year format options for storage template (required)
+    #[serde(rename = "yearOptions")]
+    pub year_options: Vec<String>,
+}
+
+impl StorageTemplateOptionsResponseDTO {
+    /// Creates a new [`StorageTemplateOptionsResponseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(
+        day_options: impl IntoIterator<Item = impl Into<String>>,
+        hour_options: impl IntoIterator<Item = impl Into<String>>,
+        minute_options: impl IntoIterator<Item = impl Into<String>>,
+        month_options: impl IntoIterator<Item = impl Into<String>>,
+        presets: impl IntoIterator<Item = StorageTemplatePresetDTO>,
+        second_options: impl IntoIterator<Item = impl Into<String>>,
+        week_options: impl IntoIterator<Item = impl Into<String>>,
+        year_options: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        Self {
+            day_options: day_options.into_iter().map(Into::into).collect(),
+            hour_options: hour_options.into_iter().map(Into::into).collect(),
+            minute_options: minute_options.into_iter().map(Into::into).collect(),
+            month_options: month_options.into_iter().map(Into::into).collect(),
+            presets: presets.into_iter().collect(),
+            second_options: second_options.into_iter().map(Into::into).collect(),
+            week_options: week_options.into_iter().map(Into::into).collect(),
+            year_options: year_options.into_iter().map(Into::into).collect(),
+        }
+    }
+    /// Sets `day_options`.
+    #[must_use]
+    pub fn day_options(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.day_options = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `hour_options`.
+    #[must_use]
+    pub fn hour_options(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.hour_options = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `minute_options`.
+    #[must_use]
+    pub fn minute_options(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.minute_options = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `month_options`.
+    #[must_use]
+    pub fn month_options(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.month_options = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `presets`.
+    #[must_use]
+    pub fn presets(mut self, value: impl IntoIterator<Item = StorageTemplatePresetDTO>) -> Self {
+        self.presets = value.into_iter().collect();
+        self
+    }
+    /// Sets `second_options`.
+    #[must_use]
+    pub fn second_options(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.second_options = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `week_options`.
+    #[must_use]
+    pub fn week_options(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.week_options = value.into_iter().map(Into::into).collect();
+        self
+    }
+    /// Sets `year_options`.
+    #[must_use]
+    pub fn year_options(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.year_options = value.into_iter().map(Into::into).collect();
+        self
+    }
+}
+
+/// `StorageTemplatePresetDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `preview` | [`String`](::std::string::String) | ✓ | Example path rendered from the preset |
+/// | `template` | [`String`](::std::string::String) | ✓ | Preset storage template |
+///
+/// See: <https://api.immich.app/models/StorageTemplatePresetDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct StorageTemplatePresetDTO {
+    /// Example path rendered from the preset (required)
+    pub preview: String,
+    /// Preset storage template (required)
+    pub template: String,
+}
+
+impl StorageTemplatePresetDTO {
+    /// Creates a new [`StorageTemplatePresetDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(preview: impl Into<String>, template: impl Into<String>) -> Self {
+        Self {
+            preview: preview.into(),
+            template: template.into(),
+        }
+    }
+    /// Sets `preview`.
+    #[must_use]
+    pub fn preview(mut self, value: impl Into<String>) -> Self {
+        self.preview = value.into();
+        self
+    }
+    /// Sets `template`.
+    #[must_use]
+    pub fn template(mut self, value: impl Into<String>) -> Self {
+        self.template = value.into();
+        self
+    }
+}
+
+/// `StorageTemplatePreviewDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `template` | [`String`](::std::string::String) | ✓ | Storage template |
+///
+/// See: <https://api.immich.app/models/StorageTemplatePreviewDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct StorageTemplatePreviewDTO {
+    /// Storage template (required)
+    pub template: String,
+}
+
+impl StorageTemplatePreviewDTO {
+    /// Creates a new [`StorageTemplatePreviewDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(template: impl Into<String>) -> Self {
+        Self {
+            template: template.into(),
+        }
+    }
+    /// Sets `template`.
+    #[must_use]
+    pub fn template(mut self, value: impl Into<String>) -> Self {
+        self.template = value.into();
+        self
+    }
+}
+
+/// `StorageTemplatePreviewResponseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `preview` | [`String`](::std::string::String) | ✓ | Example path rendered from the template |
+///
+/// See: <https://api.immich.app/models/StorageTemplatePreviewResponseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct StorageTemplatePreviewResponseDTO {
+    /// Example path rendered from the template (required)
+    pub preview: String,
+}
+
+impl StorageTemplatePreviewResponseDTO {
+    /// Creates a new [`StorageTemplatePreviewResponseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(preview: impl Into<String>) -> Self {
+        Self {
+            preview: preview.into(),
+        }
+    }
+    /// Sets `preview`.
+    #[must_use]
+    pub fn preview(mut self, value: impl Into<String>) -> Self {
+        self.preview = value.into();
+        self
     }
 }
 
@@ -4237,6 +5003,35 @@ impl<'de> ::serde::Deserialize<'de> for TranscodePolicy {
             }
         }
         deserializer.deserialize_str(EnumVisitor)
+    }
+}
+
+/// `UserConfigAppriseDTO`
+///
+/// | Field | Type | Required | Description |
+/// |-------|------|:--------:|-------------|
+/// | `enabled` | `bool` | ✓ | Whether Apprise notifications are enabled |
+///
+/// See: <https://api.immich.app/models/UserConfigAppriseDto>
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
+pub struct UserConfigAppriseDTO {
+    /// Whether Apprise notifications are enabled (required)
+    pub enabled: bool,
+}
+
+impl UserConfigAppriseDTO {
+    /// Creates a new [`UserConfigAppriseDTO`].
+    #[must_use]
+    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
+    pub fn new(enabled: bool) -> Self {
+        Self { enabled }
+    }
+    /// Sets `enabled`.
+    #[must_use]
+    pub fn enabled(mut self, value: bool) -> Self {
+        self.enabled = value;
+        self
     }
 }
 
@@ -4555,14 +5350,14 @@ pub struct UserConfigFacialRecognitionDTO {
     pub enabled: bool,
     /// Minimum number of faces required for recognition (required)
     #[serde(rename = "minFaces")]
-    pub min_faces: ::std::num::NonZeroU64,
+    pub min_faces: i64,
 }
 
 impl UserConfigFacialRecognitionDTO {
     /// Creates a new [`UserConfigFacialRecognitionDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(enabled: bool, min_faces: ::std::num::NonZeroU64) -> Self {
+    pub fn new(enabled: bool, min_faces: i64) -> Self {
         Self { enabled, min_faces }
     }
     /// Sets `enabled`.
@@ -4573,7 +5368,7 @@ impl UserConfigFacialRecognitionDTO {
     }
     /// Sets `min_faces`.
     #[must_use]
-    pub fn min_faces(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn min_faces(mut self, value: i64) -> Self {
         self.min_faces = value;
         self
     }
@@ -4619,19 +5414,19 @@ impl UserConfigGeneratedFullsizeImageDTO {
 #[non_exhaustive]
 pub struct UserConfigGeneratedImageDTO {
     /// Size (required)
-    pub size: ::std::num::NonZeroU64,
+    pub size: i64,
 }
 
 impl UserConfigGeneratedImageDTO {
     /// Creates a new [`UserConfigGeneratedImageDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(size: ::std::num::NonZeroU64) -> Self {
+    pub fn new(size: i64) -> Self {
         Self { size }
     }
     /// Sets `size`.
     #[must_use]
-    pub fn size(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn size(mut self, value: i64) -> Self {
         self.size = value;
         self
     }
@@ -4775,9 +5570,9 @@ impl UserConfigMachineLearningDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `dark_style` | [`String`] | ✓ | Dark map style URL |
+/// | `dark_style` | [`String`](::std::string::String) | ✓ | Dark map style URL |
 /// | `enabled` | `bool` | ✓ | Enabled |
-/// | `light_style` | [`String`] | ✓ | Light map style URL |
+/// | `light_style` | [`String`](::std::string::String) | ✓ | Light map style URL |
 ///
 /// See: <https://api.immich.app/models/UserConfigMapDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -4828,12 +5623,15 @@ impl UserConfigMapDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
+/// | `apprise` | [`UserConfigAppriseDTO`] | ✓ |  |
 /// | `smtp` | [`UserConfigSmtpDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/UserConfigNotificationsDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserConfigNotificationsDTO {
+    /// (required)
+    pub apprise: UserConfigAppriseDTO,
     /// (required)
     pub smtp: UserConfigSmtpDTO,
 }
@@ -4842,8 +5640,14 @@ impl UserConfigNotificationsDTO {
     /// Creates a new [`UserConfigNotificationsDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(smtp: UserConfigSmtpDTO) -> Self {
-        Self { smtp }
+    pub fn new(apprise: UserConfigAppriseDTO, smtp: UserConfigSmtpDTO) -> Self {
+        Self { apprise, smtp }
+    }
+    /// Sets `apprise`.
+    #[must_use]
+    pub fn apprise(mut self, value: UserConfigAppriseDTO) -> Self {
+        self.apprise = value;
+        self
     }
     /// Sets `smtp`.
     #[must_use]
@@ -4857,9 +5661,9 @@ impl UserConfigNotificationsDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `account_management_url` | [`String`] |  | Account management URL |
+/// | `account_management_url` | [`String`](::std::string::String) |  | Account management URL |
 /// | `auto_launch` | `bool` | ✓ | Auto launch |
-/// | `button_text` | [`String`] | ✓ | Button text |
+/// | `button_text` | [`String`](::std::string::String) | ✓ | Button text |
 /// | `enabled` | `bool` | ✓ | Enabled |
 ///
 /// See: <https://api.immich.app/models/UserConfigOAuthDto>
@@ -5041,8 +5845,8 @@ impl UserConfigReverseGeocodingDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `external_domain` | [`String`] | ✓ | External domain |
-/// | `login_page_message` | [`String`] | ✓ | Login page message |
+/// | `external_domain` | [`String`](::std::string::String) | ✓ | External domain |
+/// | `login_page_message` | [`String`](::std::string::String) | ✓ | Login page message |
 /// | `public_users` | `bool` | ✓ | Public users |
 ///
 /// See: <https://api.immich.app/models/UserConfigServerDto>
@@ -5170,19 +5974,19 @@ impl UserConfigTrashDTO {
 pub struct UserConfigUserDTO {
     /// Delete delay (required)
     #[serde(rename = "deleteDelay")]
-    pub delete_delay: ::std::num::NonZeroU64,
+    pub delete_delay: i64,
 }
 
 impl UserConfigUserDTO {
     /// Creates a new [`UserConfigUserDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(delete_delay: ::std::num::NonZeroU64) -> Self {
+    pub fn new(delete_delay: i64) -> Self {
         Self { delete_delay }
     }
     /// Sets `delete_delay`.
     #[must_use]
-    pub fn delete_delay(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn delete_delay(mut self, value: i64) -> Self {
         self.delete_delay = value;
         self
     }

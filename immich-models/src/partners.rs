@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `partners`.
 
@@ -11,7 +11,7 @@ pub use crate::id::UserId;
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `shared_with_id` | [`UserId`](crate::id::UserId) | ✓ | User ID to share with (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `shared_with_id` | [`UserId`] | ✓ | User ID to share with (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/PartnerCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -144,12 +144,12 @@ impl<'de> ::serde::Deserialize<'de> for PartnerDirection {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] | ✓ |  |
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `in_timeline` | `bool` |  | Show in timeline |
-/// | `name` | [`String`] | ✓ | User name |
-/// | `profile_changed_at` | [`DateTime`](::chrono::DateTime) | ✓ | Profile change date |
-/// | `profile_image_path` | [`String`] | ✓ | Profile image path |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
+/// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Profile change date |
+/// | `profile_image_path` | [`String`](::std::string::String) | ✓ | Profile image path |
 ///
 /// See: <https://api.immich.app/models/PartnerResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -170,13 +170,13 @@ pub struct PartnerResponseDTO {
     )]
     pub in_timeline: Option<bool>,
     /// User name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// Profile change date (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Profile image path (required)
     #[serde(rename = "profileImagePath")]
-    pub profile_image_path: String,
+    pub profile_image_path: Option<String>,
 }
 
 impl PartnerResponseDTO {
@@ -187,18 +187,16 @@ impl PartnerResponseDTO {
         avatar_color: UserAvatarColor,
         email: impl Into<String>,
         id: impl Into<UserId>,
-        name: impl Into<String>,
         profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        profile_image_path: impl Into<String>,
     ) -> Self {
         Self {
             avatar_color,
             email: email.into(),
             id: id.into(),
             in_timeline: None,
-            name: name.into(),
+            name: None,
             profile_changed_at,
-            profile_image_path: profile_image_path.into(),
+            profile_image_path: None,
         }
     }
     /// Sets `avatar_color`.
@@ -234,7 +232,13 @@ impl PartnerResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `profile_changed_at`.
@@ -246,7 +250,13 @@ impl PartnerResponseDTO {
     /// Sets `profile_image_path`.
     #[must_use]
     pub fn profile_image_path(mut self, value: impl Into<String>) -> Self {
-        self.profile_image_path = value.into();
+        self.profile_image_path = Some(value.into());
+        self
+    }
+    /// Sets or clears `profile_image_path`.
+    #[must_use]
+    pub fn set_profile_image_path(mut self, value: Option<String>) -> Self {
+        self.profile_image_path = value;
         self
     }
 }

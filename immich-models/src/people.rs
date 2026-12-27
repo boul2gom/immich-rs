@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `people`.
 
@@ -43,9 +43,9 @@ impl AssetFaceUpdateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `person_id` | [`PersonId`](crate::id::PersonId) | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `user_id` | [`UserId`](crate::id::UserId) |  | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `person_id` | [`PersonId`] | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] |  | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AssetFaceUpdateItem>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -135,7 +135,7 @@ impl MergePersonDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `ids` | [`Vec<PersonId>`](crate::id::PersonId) | ✓ | IDs to process |
-/// | `user_id` | [`UserId`](crate::id::UserId) |  |  |
+/// | `user_id` | [`String`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/PeopleDeleteDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -284,25 +284,34 @@ impl PeopleUpdateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `birth_date` | [`String`] |  | Person date of birth |
-/// | `color` | [`String`] |  | Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
-/// | `feature_face_asset_id` | [`AssetId`](crate::id::AssetId) |  | Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `id` | [`PersonId`](crate::id::PersonId) | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `birth_date` | `NaiveDate` |  | Person date of birth (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))$`) |
+/// | `color` | [`String`](::std::string::String) |  | Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
+/// | `feature_face_asset_id` | [`AssetId`] |  | Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`PersonId`] | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_favorite` | `bool` |  | Mark as favorite |
 /// | `is_hidden` | `bool` |  | Person visibility (hidden) |
-/// | `name` | [`String`] |  | Person name |
-/// | `user_id` | [`UserId`](crate::id::UserId) |  | Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
+/// | `name` | [`String`](::std::string::String) |  | Person name |
+/// | `user_id` | [`UserId`] |  | Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
 ///
 /// See: <https://api.immich.app/models/PeopleUpdateItem>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PeopleUpdateItem {
-    /// Person date of birth
-    #[serde(rename = "birthDate", skip_serializing_if = "::std::option::Option::is_none")]
-    pub birth_date: Option<::chrono::naive::NaiveDate>,
+    /// Person date of birth (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$`)
+    #[serde(
+        rename = "birthDate",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub birth_date: Option<Option<::chrono::naive::NaiveDate>>,
     /// Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(
         rename = "featureFaceAssetId",
@@ -323,8 +332,12 @@ pub struct PeopleUpdateItem {
     #[serde(rename = "isHidden", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_hidden: Option<bool>,
     /// Person name
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
     /// Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$`)
     #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<UserId>,
@@ -349,25 +362,37 @@ impl PeopleUpdateItem {
     /// Sets `birth_date`.
     #[must_use]
     pub fn birth_date(mut self, value: ::chrono::naive::NaiveDate) -> Self {
-        self.birth_date = Some(value);
+        self.birth_date = Some(Some(value));
         self
     }
-    /// Sets or clears `birth_date`.
+    /// Sets `birth_date`, or leaves it out of the request when `None`. Use [`birth_date_null`](Self::birth_date_null) to send `null`.
     #[must_use]
     pub fn set_birth_date(mut self, value: Option<::chrono::naive::NaiveDate>) -> Self {
-        self.birth_date = value;
+        self.birth_date = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `birth_date`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn birth_date_null(mut self) -> Self {
+        self.birth_date = Some(None);
         self
     }
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `feature_face_asset_id`.
@@ -415,13 +440,19 @@ impl PeopleUpdateItem {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `user_id`.
@@ -452,8 +483,8 @@ impl PeopleUpdateItem {
 #[non_exhaustive]
 pub struct PeopleUsersUpsertDTO {
     /// Person IDs, required when type is omitted
-    #[serde(rename = "personIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub person_ids: Vec<PersonId>,
+    #[serde(rename = "personIds", default, skip_serializing_if = "Option::is_none")]
+    pub person_ids: Option<Vec<PersonId>>,
     /// Role that should be applied (required)
     pub role: PersonUserRole,
     /// User IDs that should be given access to the person (required)
@@ -469,7 +500,7 @@ impl PeopleUsersUpsertDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(role: PersonUserRole, shared_with_ids: impl IntoIterator<Item = impl Into<UserId>>) -> Self {
         Self {
-            person_ids: Vec::new(),
+            person_ids: None,
             role,
             shared_with_ids: shared_with_ids.into_iter().map(Into::into).collect(),
             type_: None,
@@ -478,7 +509,13 @@ impl PeopleUsersUpsertDTO {
     /// Sets `person_ids`.
     #[must_use]
     pub fn person_ids(mut self, value: impl IntoIterator<Item = impl Into<PersonId>>) -> Self {
-        self.person_ids = value.into_iter().map(Into::into).collect();
+        self.person_ids = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    /// Sets or clears `person_ids`.
+    #[must_use]
+    pub fn set_person_ids(mut self, value: Option<Vec<PersonId>>) -> Self {
+        self.person_ids = value;
         self
     }
     /// Sets `role`.
@@ -607,22 +644,31 @@ impl<'de> ::serde::Deserialize<'de> for PeopleUsersUpsertType {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `birth_date` | [`String`] |  | Person date of birth |
-/// | `color` | [`String`] |  | Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
+/// | `birth_date` | `NaiveDate` |  | Person date of birth (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))$`) |
+/// | `color` | [`String`](::std::string::String) |  | Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
 /// | `is_favorite` | `bool` |  | Mark as favorite |
 /// | `is_hidden` | `bool` |  | Person visibility (hidden) |
-/// | `name` | [`String`] |  | Person name |
+/// | `name` | [`String`](::std::string::String) |  | Person name |
 ///
 /// See: <https://api.immich.app/models/PersonCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonCreateDTO {
-    /// Person date of birth
-    #[serde(rename = "birthDate", skip_serializing_if = "::std::option::Option::is_none")]
-    pub birth_date: Option<::chrono::naive::NaiveDate>,
+    /// Person date of birth (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$`)
+    #[serde(
+        rename = "birthDate",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub birth_date: Option<Option<::chrono::naive::NaiveDate>>,
     /// Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Mark as favorite
     #[serde(
         rename = "isFavorite",
@@ -634,8 +680,12 @@ pub struct PersonCreateDTO {
     #[serde(rename = "isHidden", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_hidden: Option<bool>,
     /// Person name
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
 }
 
 impl PersonCreateDTO {
@@ -654,25 +704,37 @@ impl PersonCreateDTO {
     /// Sets `birth_date`.
     #[must_use]
     pub fn birth_date(mut self, value: ::chrono::naive::NaiveDate) -> Self {
-        self.birth_date = Some(value);
+        self.birth_date = Some(Some(value));
         self
     }
-    /// Sets or clears `birth_date`.
+    /// Sets `birth_date`, or leaves it out of the request when `None`. Use [`birth_date_null`](Self::birth_date_null) to send `null`.
     #[must_use]
     pub fn set_birth_date(mut self, value: Option<::chrono::naive::NaiveDate>) -> Self {
-        self.birth_date = value;
+        self.birth_date = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `birth_date`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn birth_date_null(mut self) -> Self {
+        self.birth_date = Some(None);
         self
     }
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `is_favorite`.
@@ -702,13 +764,19 @@ impl PersonCreateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
 }
@@ -717,7 +785,7 @@ impl PersonCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `user_id` | [`UserId`](crate::id::UserId) |  |  |
+/// | `user_id` | [`String`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/PersonDeleteDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -781,24 +849,33 @@ impl PersonStatisticsResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `birth_date` | [`String`] |  | Person date of birth |
-/// | `color` | [`String`] |  | Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
-/// | `feature_face_asset_id` | [`AssetId`](crate::id::AssetId) |  | Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `birth_date` | `NaiveDate` |  | Person date of birth (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))$`) |
+/// | `color` | [`String`](::std::string::String) |  | Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}\|[0-9A-Fa-f]{4}\|[0-9A-Fa-f]{6}\|[0-9A-Fa-f]{8})$`) |
+/// | `feature_face_asset_id` | [`AssetId`] |  | Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_favorite` | `bool` |  | Mark as favorite |
 /// | `is_hidden` | `bool` |  | Person visibility (hidden) |
-/// | `name` | [`String`] |  | Person name |
-/// | `user_id` | [`UserId`](crate::id::UserId) |  | Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
+/// | `name` | [`String`](::std::string::String) |  | Person name |
+/// | `user_id` | [`UserId`] |  | Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$`) |
 ///
 /// See: <https://api.immich.app/models/PersonUpdateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct PersonUpdateDTO {
-    /// Person date of birth
-    #[serde(rename = "birthDate", skip_serializing_if = "::std::option::Option::is_none")]
-    pub birth_date: Option<::chrono::naive::NaiveDate>,
+    /// Person date of birth (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$`)
+    #[serde(
+        rename = "birthDate",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub birth_date: Option<Option<::chrono::naive::NaiveDate>>,
     /// Person color (hex) (pattern: `^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$`)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub color: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub color: Option<Option<String>>,
     /// Asset ID used for feature face thumbnail (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
     #[serde(
         rename = "featureFaceAssetId",
@@ -817,8 +894,12 @@ pub struct PersonUpdateDTO {
     #[serde(rename = "isHidden", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_hidden: Option<bool>,
     /// Person name
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
     /// Restrict the update to the person record of this User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$`)
     #[serde(rename = "userId", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub user_id: Option<UserId>,
@@ -842,25 +923,37 @@ impl PersonUpdateDTO {
     /// Sets `birth_date`.
     #[must_use]
     pub fn birth_date(mut self, value: ::chrono::naive::NaiveDate) -> Self {
-        self.birth_date = Some(value);
+        self.birth_date = Some(Some(value));
         self
     }
-    /// Sets or clears `birth_date`.
+    /// Sets `birth_date`, or leaves it out of the request when `None`. Use [`birth_date_null`](Self::birth_date_null) to send `null`.
     #[must_use]
     pub fn set_birth_date(mut self, value: Option<::chrono::naive::NaiveDate>) -> Self {
-        self.birth_date = value;
+        self.birth_date = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `birth_date`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn birth_date_null(mut self) -> Self {
+        self.birth_date = Some(None);
         self
     }
     /// Sets `color`.
     #[must_use]
     pub fn color(mut self, value: impl Into<String>) -> Self {
-        self.color = Some(value.into());
+        self.color = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `color`.
+    /// Sets `color`, or leaves it out of the request when `None`. Use [`color_null`](Self::color_null) to send `null`.
     #[must_use]
     pub fn set_color(mut self, value: Option<String>) -> Self {
-        self.color = value;
+        self.color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.color = Some(None);
         self
     }
     /// Sets `feature_face_asset_id`.
@@ -902,13 +995,19 @@ impl PersonUpdateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `user_id`.

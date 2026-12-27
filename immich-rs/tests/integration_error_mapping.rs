@@ -51,10 +51,11 @@ async fn message_array_is_joined_and_correlation_id_is_exposed() -> Result<()> {
     mount_get(
         &server,
         "/tags",
-        ResponseTemplate::new(400).set_body_json(serde_json::json!({
-            "message": ["name must be a string", "color is invalid"],
-            "correlationId": "abc-123"
-        })),
+        ResponseTemplate::new(400)
+            .insert_header("X-Correlation-ID", "abc-123")
+            .set_body_json(serde_json::json!({
+                "message": ["name must be a string", "color is invalid"]
+            })),
     )
     .await;
 
@@ -64,6 +65,63 @@ async fn message_array_is_joined_and_correlation_id_is_exposed() -> Result<()> {
     assert_eq!(details.message, "name must be a string, color is invalid");
     assert_eq!(err.correlation_id(), Some("abc-123"));
     assert!(err.to_string().contains("[correlation_id: abc-123]"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn correlation_id_header_is_read_whatever_the_body() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    let error = ResponseTemplate::new(500).insert_header("X-Correlation-ID", "from-header");
+    mount_get(&server, "/empty", error.clone()).await;
+    mount_get(&server, "/text", error.clone().set_body_string("not json")).await;
+    mount_get(
+        &server,
+        "/both",
+        error.set_body_json(serde_json::json!({"message": "Oops", "correlationId": "from-body"})),
+    )
+    .await;
+
+    for route in ["empty", "text", "both"] {
+        let err = client.request(reqwest::Method::GET, route).send().await.unwrap_err();
+        assert_eq!(err.correlation_id(), Some("from-header"), "route {route}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn streamed_download_error_exposes_the_correlation_id_header() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    let id = uuid::Uuid::from_u128(1);
+    mount_get(
+        &server,
+        &format!("/assets/{id}/original"),
+        ResponseTemplate::new(404)
+            .insert_header("X-Correlation-ID", "abc-123")
+            .set_body_json(serde_json::json!({"message": "Asset not found"})),
+    )
+    .await;
+
+    let err = client.assets().download_asset(id).await.unwrap_err();
+    assert!(matches!(err, Error::Asset(_)), "got {err:?}");
+    assert_eq!(err.correlation_id(), Some("abc-123"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn correlation_id_falls_back_to_the_body_without_the_header() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    mount_get(
+        &server,
+        "/tags",
+        ResponseTemplate::new(400).set_body_json(serde_json::json!({
+            "message": "Bad request",
+            "correlationId": "abc-123"
+        })),
+    )
+    .await;
+
+    let err = client.tags().get_all_tags().await.unwrap_err();
+    assert_eq!(err.correlation_id(), Some("abc-123"));
     Ok(())
 }
 

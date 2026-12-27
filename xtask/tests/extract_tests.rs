@@ -1,6 +1,13 @@
+mod common;
+
+use common::real_spec;
 use pretty_assertions::assert_eq;
-use serde_json::json;
+use serde_json::{Value, json};
+use xtask::client::ast::emit_client_module;
+use xtask::client::detect_pagination::PaginationKind;
+use xtask::client::modules::split_endpoints;
 use xtask::client::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation, extract_endpoints};
+use xtask::common::id_mapping::{resolve_endpoint_param_id, resolve_struct_field_id};
 
 #[test]
 fn extract_endpoints_fuses_path_level_params_and_normalizes_dto_names() {
@@ -84,6 +91,7 @@ fn extract_endpoints_fuses_path_level_params_and_normalizes_dto_names() {
         paginator: None,
         is_raw_response: false,
         deprecated: false,
+        deprecated_since: None,
     };
 
     assert_eq!(endpoints[0], expected);
@@ -92,6 +100,7 @@ fn extract_endpoints_fuses_path_level_params_and_normalizes_dto_names() {
 #[test]
 fn extract_endpoints_detects_raw_streaming_json_body_and_deprecated_flag() {
     let spec = json!({
+        "components": { "schemas": { "SyncConfigDto": { "properties": {} } } },
         "paths": {
             "/sync/stream": {
                 "post": {
@@ -137,6 +146,7 @@ fn extract_endpoints_detects_raw_streaming_json_body_and_deprecated_flag() {
         Some(BodyDef {
             rust_type: "SyncConfigDTO".to_string(),
             kind: BodyKind::Json,
+            has_cursor: false,
         })
     );
 }
@@ -211,6 +221,7 @@ fn extract_endpoints_detects_multipart_and_form_urlencoded_content_types() {
         Some(BodyDef {
             rust_type: "AssetUploadDTO".to_string(),
             kind: BodyKind::Multipart,
+            has_cursor: false,
         })
     );
 
@@ -220,6 +231,327 @@ fn extract_endpoints_detects_multipart_and_form_urlencoded_content_types() {
         Some(BodyDef {
             rust_type: "OAuthLogoutDTO".to_string(),
             kind: BodyKind::FormUrlEncoded,
+            has_cursor: false,
         })
+    );
+}
+
+#[test]
+fn memories_search_is_the_only_page_paginator_with_a_size_parameter() {
+    let sized: Vec<String> = extract_endpoints(&real_spec())
+        .unwrap()
+        .into_iter()
+        .filter(|endpoint| {
+            endpoint.paginator.as_ref().is_some_and(|paginator| {
+                matches!(
+                    paginator.kind,
+                    PaginationKind::DirectPage {
+                        size_param: Some(_),
+                        ..
+                    }
+                )
+            })
+        })
+        .map(|endpoint| endpoint.operation_id)
+        .collect();
+
+    assert_eq!(
+        sized,
+        ["searchMemories"],
+        "without a size, the page paginator stops after the first page (xtask/src/client/paginator.rs), because \
+         `searchMemories` then returns everything. Check in the Immich server what a new endpoint returns without a \
+         size before adding it here: with a default size, its paginator would lose every page but the first"
+    );
+}
+
+#[test]
+fn face_endpoints_resolve_id_to_the_entity_the_server_expects() {
+    assert_eq!(
+        resolve_endpoint_param_id("getFaces", "assets/faces", "id"),
+        Some("AssetId")
+    );
+    assert_eq!(
+        resolve_endpoint_param_id("reassignFacesById", "assets/faces", "id"),
+        Some("PersonId")
+    );
+    assert_eq!(
+        resolve_endpoint_param_id("deleteFace", "assets/faces", "id"),
+        Some("FaceId")
+    );
+}
+
+#[test]
+fn passkeys_and_uploads_have_their_own_ids() {
+    assert_eq!(
+        resolve_endpoint_param_id("getPasskey", "authentication/passkeys", "id"),
+        Some("PasskeyId")
+    );
+    assert_eq!(resolve_struct_field_id("PasskeyResponseDTO", "id"), Some("PasskeyId"));
+    assert_eq!(
+        resolve_endpoint_param_id("resumeUpload", "assets/uploads", "id"),
+        Some("UploadId")
+    );
+}
+
+fn spec_with_operation(method: &str, operation: &Value) -> Value {
+    json!({ "paths": { "/things": { method: operation } } })
+}
+
+#[test]
+fn http_methods_are_sent_as_declared() {
+    for (method, constant) in [
+        ("get", "GET"),
+        ("post", "POST"),
+        ("put", "PUT"),
+        ("patch", "PATCH"),
+        ("delete", "DELETE"),
+        ("options", "OPTIONS"),
+        ("head", "HEAD"),
+    ] {
+        let operation = json!({ "operationId": "doThing", "responses": { "204": { "description": "" } } });
+        let endpoints = extract_endpoints(&spec_with_operation(method, &operation)).unwrap();
+        let code = emit_client_module("things", &endpoints, &[], &std::collections::HashMap::new()).to_string();
+        assert!(
+            code.contains(&format!("prepare_request (reqwest :: Method :: {constant} ,")),
+            "{method}: {code}"
+        );
+    }
+}
+
+#[test]
+fn unknown_http_method_is_an_error_naming_the_route() {
+    let operation = json!({ "operationId": "doThing", "responses": { "204": { "description": "" } } });
+    let error = extract_endpoints(&spec_with_operation("query", &operation))
+        .expect_err("an unknown method must be an error")
+        .to_string();
+    assert!(error.contains("query") && error.contains("/things"), "{error}");
+}
+
+#[test]
+fn binary_request_bodies_keep_their_content_type() {
+    for content_type in [
+        "application/octet-stream",
+        "application/partial-upload",
+        "application/xml",
+    ] {
+        let operation = json!({
+            "operationId": "sendThing",
+            "requestBody": { "content": { content_type: { "schema": { "type": "string", "format": "binary" } } } },
+            "responses": { "204": { "description": "" } }
+        });
+        let endpoints = extract_endpoints(&spec_with_operation("post", &operation)).unwrap();
+        assert_eq!(
+            endpoints[0].body,
+            Some(BodyDef {
+                rust_type: "bytes::Bytes".to_string(),
+                kind: BodyKind::Binary { content_type },
+                has_cursor: false,
+            })
+        );
+    }
+}
+
+fn spec_with_json_body(schema: &Value, components: &Value) -> Value {
+    json!({
+        "components": { "schemas": components },
+        "paths": { "/things": { "post": {
+            "operationId": "sendThing",
+            "requestBody": { "content": { "application/json": { "schema": schema } } },
+            "responses": { "204": { "description": "" } }
+        } } }
+    })
+}
+
+#[test]
+fn json_body_has_cursor_only_when_its_schema_has_a_cursor_property() {
+    let reference = json!({ "$ref": "#/components/schemas/ThingDto" });
+    for (properties, expected) in [
+        (
+            json!({ "cursor": { "type": "string" }, "page": { "type": "number" } }),
+            true,
+        ),
+        (json!({ "page": { "type": "number" } }), false),
+    ] {
+        let spec = spec_with_json_body(&reference, &json!({ "ThingDto": { "properties": properties } }));
+        let endpoints = extract_endpoints(&spec).unwrap();
+        assert_eq!(endpoints[0].body.as_ref().map(|body| body.has_cursor), Some(expected));
+    }
+}
+
+#[test]
+fn unresolved_json_body_schema_is_an_error_naming_the_route() {
+    let spec = spec_with_json_body(&json!({ "$ref": "#/components/schemas/Missing" }), &json!({}));
+    let error = extract_endpoints(&spec)
+        .expect_err("an unknown schema must be an error")
+        .to_string();
+    assert!(error.contains("post /things"), "{error}");
+}
+
+#[test]
+fn unknown_request_content_type_is_an_error_naming_the_route() {
+    for content in [
+        json!({ "text/csv": { "schema": { "type": "string" } } }),
+        json!({ "application/json": { "schema": { "type": "string" } }, "text/csv": {} }),
+        json!({}),
+    ] {
+        let operation = json!({
+            "operationId": "sendThing",
+            "requestBody": { "content": content },
+            "responses": { "204": { "description": "" } }
+        });
+        let error = extract_endpoints(&spec_with_operation("post", &operation))
+            .expect_err("an unknown content type must be an error")
+            .to_string();
+        assert!(error.contains("post /things"), "{content}: {error}");
+    }
+}
+
+#[test]
+fn html_responses_are_raw_like_binary_ones() {
+    let endpoints = extract_endpoints(&real_spec()).unwrap();
+    let preview = endpoints
+        .iter()
+        .find(|endpoint| endpoint.operation_id == "previewNotificationTemplateAdmin")
+        .expect("the template preview");
+    assert_eq!(
+        (preview.response_type.as_deref(), preview.is_raw_response),
+        (Some("crate::ByteStream"), true)
+    );
+}
+
+#[test]
+fn unknown_or_missing_tag_is_an_error_naming_the_route() {
+    for tags in [json!(["Gadgets"]), json!([])] {
+        let operation = json!({
+            "operationId": "doThing", "tags": tags, "responses": { "204": { "description": "" } }
+        });
+        let endpoints = extract_endpoints(&spec_with_operation("get", &operation)).unwrap();
+        let error = split_endpoints(endpoints)
+            .expect_err("a tag without a module must be an error")
+            .to_string();
+        assert!(error.contains("get /things"), "{tags}: {error}");
+    }
+}
+
+#[test]
+fn deprecated_endpoints_name_the_immich_version_as_semver() {
+    let since = |version: &str| {
+        let spec = json!({
+            "paths": { "/jobs": { "get": {
+                "operationId": "getJobs",
+                "tags": ["Jobs"],
+                "deprecated": true,
+                "x-immich-history": [
+                    { "version": "v1", "state": "Added" },
+                    { "version": version, "state": "Deprecated" }
+                ],
+                "responses": { "204": { "description": "" } }
+            } } }
+        });
+        extract_endpoints(&spec).unwrap().remove(0).deprecated_since
+    };
+
+    assert_eq!(since("v3.2.1").as_deref(), Some("3.2.1"));
+    assert_eq!(since("v3.3").as_deref(), Some("3.3.0"));
+    assert_eq!(since("v1").as_deref(), Some("1.0.0"));
+}
+
+#[test]
+fn newest_stable_tag_orders_numerically_and_skips_release_candidates() {
+    let refs = [
+        "refs/tags/v3.4.9",
+        "refs/tags/v3.4.10",
+        "refs/tags/v3.5.0-rc.1",
+        "refs/tags/v3.0.0",
+    ];
+    assert_eq!(xtask::newest_stable_tag(refs).as_deref(), Some("v3.4.10"));
+    assert_eq!(xtask::newest_stable_tag(["refs/tags/v5.0.0-rc.0"]), None);
+}
+
+fn upload_operation(responses: &Value) -> Value {
+    spec_with_operation("patch", &json!({ "operationId": "doThing", "responses": responses }))
+}
+
+#[test]
+fn success_response_with_an_upload_header_returns_an_upload_response() {
+    let headers = json!({ "Upload-Offset": { "schema": { "type": "integer" } } });
+    let asset = json!({ "application/json": { "schema": { "$ref": "#/components/schemas/AssetMediaResponseDto" } } });
+    for (responses, expected) in [
+        (json!({ "204": { "headers": headers } }), Some("crate::UploadResponse")),
+        (
+            json!({ "200": { "content": asset }, "201": { "headers": headers } }),
+            Some("crate::UploadResponse"),
+        ),
+        (
+            json!({ "104": { "headers": headers }, "204": {}, "409": { "headers": headers } }),
+            None,
+        ),
+        (json!({ "204": { "headers": { "Accept-Patch": {} } } }), None),
+    ] {
+        let endpoints = extract_endpoints(&upload_operation(&responses)).unwrap();
+        assert_eq!(endpoints[0].response_type.as_deref(), expected, "{responses}");
+    }
+}
+
+#[test]
+fn upload_response_the_sdk_cannot_read_is_an_error_naming_the_route() {
+    let headers = json!({ "Upload-Offset": {} });
+    let album = json!({ "application/json": { "schema": { "$ref": "#/components/schemas/AlbumResponseDto" } } });
+    for responses in [
+        json!({ "204": { "headers": { "Upload-Offset": {}, "Upload-Expires": {} } } }),
+        json!({ "200": { "headers": headers, "content": album } }),
+        json!({ "200": { "headers": headers, "content": { "text/plain": {} } } }),
+    ] {
+        let error = extract_endpoints(&upload_operation(&responses))
+            .expect_err("a response the SDK cannot read must be an error")
+            .to_string();
+        assert!(error.contains("patch /things"), "{responses}: {error}");
+    }
+}
+
+#[test]
+fn upload_routes_return_an_upload_response_or_nothing() {
+    let returned: std::collections::BTreeMap<String, Option<String>> = extract_endpoints(&real_spec())
+        .unwrap()
+        .into_iter()
+        .filter(|endpoint| endpoint.path.starts_with("/uploads"))
+        .map(|endpoint| (endpoint.operation_id, endpoint.response_type))
+        .collect();
+    let expected = [
+        ("startUpload", Some("crate::UploadResponse")),
+        ("resumeUpload", Some("crate::UploadResponse")),
+        ("getUploadStatus", Some("crate::UploadResponse")),
+        ("getUploadOptions", Some("crate::UploadResponse")),
+        ("cancelUpload", None),
+        ("uploadSidecar", None),
+    ];
+    assert_eq!(
+        returned,
+        expected
+            .map(|(name, ty)| (name.to_string(), ty.map(String::from)))
+            .into()
+    );
+}
+
+#[test]
+fn upload_docs_show_the_header_values_and_the_conflict_after_a_retry() {
+    let endpoints = extract_endpoints(&real_spec()).unwrap();
+    let code = emit_client_module("assets/uploads", &endpoints, &[], &std::collections::HashMap::new()).to_string();
+    let (resume, start) = code
+        .split_once("pub fn resume_upload")
+        .expect("resume_upload comes before start_upload");
+    for expected in [
+        "%c3%a9t%c3%a9",
+        "sha=:",
+        "alpha",
+        "upload_asset",
+        "live-photo-video-id=",
+        "409",
+    ] {
+        assert!(start.contains(expected), "{expected} is missing from `start_upload`");
+    }
+    assert!(
+        resume.contains("retried automatically"),
+        "the 409 after a retry is missing from `resume_upload`"
     );
 }

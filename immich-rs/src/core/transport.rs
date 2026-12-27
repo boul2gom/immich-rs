@@ -32,7 +32,7 @@ impl Service<reqwest::Request> for ReqwestTransport {
 
     fn call(&mut self, req: reqwest::Request) -> Self::Future {
         let client = self.client.clone();
-        Box::pin(async move { client.execute(req).await.map_err(Error::Transport) })
+        Box::pin(async move { client.execute(req).await.map_err(Error::from) })
     }
 }
 

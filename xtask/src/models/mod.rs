@@ -2,15 +2,18 @@ pub mod ast;
 mod io;
 mod modules;
 pub mod openapi;
+pub mod usage;
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use anyhow::{Context, Result};
 use ast::{
-    ImportCollector, transform_add_constructors_and_setters, transform_add_derives, transform_add_skip_serializing_if,
-    transform_binary_types, transform_clean_std_paths, transform_fix_default_impls, transform_fix_from_str,
-    transform_forward_compatible_enums, transform_inject_docs, transform_rename_types, transform_typed_ids,
+    ImportCollector, transform_add_constructors_and_setters, transform_add_derives,
+    transform_add_integer_enum_constants, transform_add_skip_serializing_if, transform_binary_types,
+    transform_clean_std_paths, transform_fix_default_impls, transform_fix_from_str, transform_forward_compatible_enums,
+    transform_inject_docs, transform_optional_update_lists, transform_redact_secrets, transform_rename_types,
+    transform_tri_state_fields, transform_typed_ids,
 };
 use io::write_modules;
 use modules::split_modules;
@@ -18,6 +21,7 @@ use openapi::{build_root_schema, build_schema_tag_map, extract_schema_docs, patc
 use proc_macro2::Span;
 use quote::{ToTokens, quote};
 use syn::visit_mut::VisitMut;
+use usage::{SchemaUsage, integer_enum_constants, relax_lenient_integers};
 
 /// In-memory mapping from generated `Rust` model identifier to its fully-qualified `immich_models::...` path.
 pub type ModelIndex = HashMap<String, String>;
@@ -105,8 +109,10 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     let schema_docs = extract_schema_docs(spec);
     let schema_tag_map = build_schema_tag_map(spec);
 
-    // Pre-process: OpenAPI 3.0 to JSON Schema translation
+    // Pre-process: OpenAPI 3.1 to JSON Schema translation
     let mut schemas_val = spec["components"]["schemas"].clone();
+    let usage = SchemaUsage::from_spec(spec);
+    relax_lenient_integers(&mut schemas_val, &usage);
     patch_openapi_v3_to_jsonschema(&mut schemas_val);
 
     // Build schemars RootSchema
@@ -139,15 +145,20 @@ fn prepare_models_ast(spec: &serde_json::Value) -> Result<PreparedModelsAst> {
     transform_forward_compatible_enums(&mut file);
     transform_add_derives(&mut file);
     transform_add_skip_serializing_if(&mut file, &schema_docs, &rename_map);
+    transform_tri_state_fields(&mut file, &schema_docs, &rename_map, &usage);
+    transform_optional_update_lists(&mut file, &schema_docs, &rename_map, &usage);
+    transform_redact_secrets(&mut file, &rename_map);
     transform_fix_from_str(&mut file);
     transform_fix_default_impls(&mut file);
     transform_add_constructors_and_setters(&mut file);
+    transform_add_integer_enum_constants(&mut file, &integer_enum_constants(spec, &usage), &rename_map);
 
     let mut tracker = crate::common::assign::RuleTracker::new();
     let mut type_to_module: HashMap<String, String> = HashMap::new();
     for (id_name, _) in crate::common::id_mapping::ALL_TYPED_IDS {
         type_to_module.insert((*id_name).to_string(), "id".to_string());
     }
+    type_to_module.insert("Redact".to_string(), "redact".to_string());
     for item in &file.items {
         if let Some(ident) = crate::common::assign::item_ident(item) {
             let m = crate::common::assign::assign_module(item, &schema_tag_map, &rename_map, &mut tracker);

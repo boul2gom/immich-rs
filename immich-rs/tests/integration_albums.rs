@@ -33,6 +33,7 @@ fn sample_album_json(id: &str, name: &str) -> serde_json::Value {
         "startDate": null,
         "endDate": null,
         "isActivityEnabled": true,
+        "isPinned": false,
         "order": "desc"
     })
 }

@@ -1,50 +1,67 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `admin`.
 
 pub use crate::activities::UserAvatarColor;
+pub use crate::redact::Redact;
 
 /// `UserAdminCreateDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] |  |  |
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `is_admin` | `bool` |  | Grant admin privileges |
-/// | `name` | [`String`] | ✓ | User name |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
 /// | `notify` | `bool` |  | Send notification email |
-/// | `password` | [`String`] | ✓ | User password |
-/// | `pin_code` | [`String`] |  | PIN code (pattern: `^\d{6}$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password (required unless `OAuth` is enabled) |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) |  | PIN code (pattern: `^\d{6}$`) |
 /// | `quota_size_in_bytes` | `i64` |  | Storage quota in bytes |
 /// | `should_change_password` | `bool` |  | Require password change on next login |
-/// | `storage_label` | [`String`] |  | Storage label |
+/// | `storage_label` | [`String`](::std::string::String) |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminCreateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminCreateDTO {
-    #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
-    pub avatar_color: Option<UserAvatarColor>,
+    #[serde(
+        rename = "avatarColor",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub avatar_color: Option<Option<UserAvatarColor>>,
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) (required)
     pub email: String,
     /// Grant admin privileges
     #[serde(rename = "isAdmin", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_admin: Option<bool>,
     /// User name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// Send notification email
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub notify: Option<bool>,
-    /// User password (required)
-    pub password: String,
+    /// User password (required unless `OAuth` is enabled)
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub password: Option<Redact<String>>,
     /// PIN code (pattern: `^\d{6}$`)
-    #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    #[serde(
+        rename = "pinCode",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub pin_code: Option<Option<Redact<String>>>,
     /// Storage quota in bytes
-    #[serde(rename = "quotaSizeInBytes", skip_serializing_if = "::std::option::Option::is_none")]
-    pub quota_size_in_bytes: Option<i64>,
+    #[serde(
+        rename = "quotaSizeInBytes",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub quota_size_in_bytes: Option<Option<i64>>,
     /// Require password change on next login
     #[serde(
         rename = "shouldChangePassword",
@@ -53,22 +70,27 @@ pub struct UserAdminCreateDTO {
     )]
     pub should_change_password: Option<bool>,
     /// Storage label
-    #[serde(rename = "storageLabel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub storage_label: Option<String>,
+    #[serde(
+        rename = "storageLabel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub storage_label: Option<Option<String>>,
 }
 
 impl UserAdminCreateDTO {
     /// Creates a new [`UserAdminCreateDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(email: impl Into<String>, name: impl Into<String>, password: impl Into<String>) -> Self {
+    pub fn new(email: impl Into<String>) -> Self {
         Self {
             avatar_color: None,
             email: email.into(),
             is_admin: None,
-            name: name.into(),
+            name: None,
             notify: None,
-            password: password.into(),
+            password: None,
             pin_code: None,
             quota_size_in_bytes: None,
             should_change_password: None,
@@ -78,13 +100,19 @@ impl UserAdminCreateDTO {
     /// Sets `avatar_color`.
     #[must_use]
     pub fn avatar_color(mut self, value: UserAvatarColor) -> Self {
-        self.avatar_color = Some(value);
+        self.avatar_color = Some(Some(value));
         self
     }
-    /// Sets or clears `avatar_color`.
+    /// Sets `avatar_color`, or leaves it out of the request when `None`. Use [`avatar_color_null`](Self::avatar_color_null) to send `null`.
     #[must_use]
     pub fn set_avatar_color(mut self, value: Option<UserAvatarColor>) -> Self {
-        self.avatar_color = value;
+        self.avatar_color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `avatar_color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn avatar_color_null(mut self) -> Self {
+        self.avatar_color = Some(None);
         self
     }
     /// Sets `email`.
@@ -108,7 +136,13 @@ impl UserAdminCreateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `notify`.
@@ -126,31 +160,49 @@ impl UserAdminCreateDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Some(Redact::new(value.into()));
+        self
+    }
+    /// Sets or clears `password`.
+    #[must_use]
+    pub fn set_password(mut self, value: Option<String>) -> Self {
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Some(Redact::new(value.into())));
         self
     }
-    /// Sets or clears `pin_code`.
+    /// Sets `pin_code`, or leaves it out of the request when `None`. Use [`pin_code_null`](Self::pin_code_null) to send `null`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Redact::new).map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `pin_code`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn pin_code_null(mut self) -> Self {
+        self.pin_code = Some(None);
         self
     }
     /// Sets `quota_size_in_bytes`.
     #[must_use]
     pub fn quota_size_in_bytes(mut self, value: i64) -> Self {
-        self.quota_size_in_bytes = Some(value);
+        self.quota_size_in_bytes = Some(Some(value));
         self
     }
-    /// Sets or clears `quota_size_in_bytes`.
+    /// Sets `quota_size_in_bytes`, or leaves it out of the request when `None`. Use [`quota_size_in_bytes_null`](Self::quota_size_in_bytes_null) to send `null`.
     #[must_use]
     pub fn set_quota_size_in_bytes(mut self, value: Option<i64>) -> Self {
-        self.quota_size_in_bytes = value;
+        self.quota_size_in_bytes = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `quota_size_in_bytes`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn quota_size_in_bytes_null(mut self) -> Self {
+        self.quota_size_in_bytes = Some(None);
         self
     }
     /// Sets `should_change_password`.
@@ -168,13 +220,19 @@ impl UserAdminCreateDTO {
     /// Sets `storage_label`.
     #[must_use]
     pub fn storage_label(mut self, value: impl Into<String>) -> Self {
-        self.storage_label = Some(value.into());
+        self.storage_label = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `storage_label`.
+    /// Sets `storage_label`, or leaves it out of the request when `None`. Use [`storage_label_null`](Self::storage_label_null) to send `null`.
     #[must_use]
     pub fn set_storage_label(mut self, value: Option<String>) -> Self {
-        self.storage_label = value;
+        self.storage_label = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `storage_label`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn storage_label_null(mut self) -> Self {
+        self.storage_label = Some(None);
         self
     }
 }
@@ -220,21 +278,26 @@ impl UserAdminDeleteDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] |  |  |
-/// | `email` | [`String`] |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `email` | [`String`](::std::string::String) |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `is_admin` | `bool` |  | Grant admin privileges |
-/// | `name` | [`String`] |  | User name |
-/// | `password` | [`String`] |  | User password |
-/// | `pin_code` | [`String`] |  | PIN code (pattern: `^\d{6}$`) |
+/// | `name` | [`String`](::std::string::String) |  | User name |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) |  | PIN code (pattern: `^\d{6}$`) |
 /// | `quota_size_in_bytes` | `i64` |  | Storage quota in bytes |
 /// | `should_change_password` | `bool` |  | Require password change on next login |
-/// | `storage_label` | [`String`] |  | Storage label |
+/// | `storage_label` | [`String`](::std::string::String) |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminUpdateDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminUpdateDTO {
-    #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
-    pub avatar_color: Option<UserAvatarColor>,
+    #[serde(
+        rename = "avatarColor",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub avatar_color: Option<Option<UserAvatarColor>>,
     /// User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub email: Option<String>,
@@ -242,17 +305,31 @@ pub struct UserAdminUpdateDTO {
     #[serde(rename = "isAdmin", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub is_admin: Option<bool>,
     /// User name
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub name: Option<Option<String>>,
     /// User password
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// PIN code (pattern: `^\d{6}$`)
-    #[serde(rename = "pinCode", skip_serializing_if = "::std::option::Option::is_none")]
-    pub pin_code: Option<String>,
+    #[serde(
+        rename = "pinCode",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub pin_code: Option<Option<Redact<String>>>,
     /// Storage quota in bytes
-    #[serde(rename = "quotaSizeInBytes", skip_serializing_if = "::std::option::Option::is_none")]
-    pub quota_size_in_bytes: Option<i64>,
+    #[serde(
+        rename = "quotaSizeInBytes",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub quota_size_in_bytes: Option<Option<i64>>,
     /// Require password change on next login
     #[serde(
         rename = "shouldChangePassword",
@@ -261,8 +338,13 @@ pub struct UserAdminUpdateDTO {
     )]
     pub should_change_password: Option<bool>,
     /// Storage label
-    #[serde(rename = "storageLabel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub storage_label: Option<String>,
+    #[serde(
+        rename = "storageLabel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub storage_label: Option<Option<String>>,
 }
 
 impl UserAdminUpdateDTO {
@@ -285,13 +367,19 @@ impl UserAdminUpdateDTO {
     /// Sets `avatar_color`.
     #[must_use]
     pub fn avatar_color(mut self, value: UserAvatarColor) -> Self {
-        self.avatar_color = Some(value);
+        self.avatar_color = Some(Some(value));
         self
     }
-    /// Sets or clears `avatar_color`.
+    /// Sets `avatar_color`, or leaves it out of the request when `None`. Use [`avatar_color_null`](Self::avatar_color_null) to send `null`.
     #[must_use]
     pub fn set_avatar_color(mut self, value: Option<UserAvatarColor>) -> Self {
-        self.avatar_color = value;
+        self.avatar_color = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `avatar_color`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn avatar_color_null(mut self) -> Self {
+        self.avatar_color = Some(None);
         self
     }
     /// Sets `email`.
@@ -321,49 +409,67 @@ impl UserAdminUpdateDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+        self.name = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `name`.
+    /// Sets `name`, or leaves it out of the request when `None`. Use [`name_null`](Self::name_null) to send `null`.
     #[must_use]
     pub fn set_name(mut self, value: Option<String>) -> Self {
-        self.name = value;
+        self.name = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `name`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn name_null(mut self) -> Self {
+        self.name = Some(None);
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Some(Redact::new(value.into())));
         self
     }
-    /// Sets or clears `pin_code`.
+    /// Sets `pin_code`, or leaves it out of the request when `None`. Use [`pin_code_null`](Self::pin_code_null) to send `null`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Redact::new).map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `pin_code`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn pin_code_null(mut self) -> Self {
+        self.pin_code = Some(None);
         self
     }
     /// Sets `quota_size_in_bytes`.
     #[must_use]
     pub fn quota_size_in_bytes(mut self, value: i64) -> Self {
-        self.quota_size_in_bytes = Some(value);
+        self.quota_size_in_bytes = Some(Some(value));
         self
     }
-    /// Sets or clears `quota_size_in_bytes`.
+    /// Sets `quota_size_in_bytes`, or leaves it out of the request when `None`. Use [`quota_size_in_bytes_null`](Self::quota_size_in_bytes_null) to send `null`.
     #[must_use]
     pub fn set_quota_size_in_bytes(mut self, value: Option<i64>) -> Self {
-        self.quota_size_in_bytes = value;
+        self.quota_size_in_bytes = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `quota_size_in_bytes`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn quota_size_in_bytes_null(mut self) -> Self {
+        self.quota_size_in_bytes = Some(None);
         self
     }
     /// Sets `should_change_password`.
@@ -381,13 +487,19 @@ impl UserAdminUpdateDTO {
     /// Sets `storage_label`.
     #[must_use]
     pub fn storage_label(mut self, value: impl Into<String>) -> Self {
-        self.storage_label = Some(value.into());
+        self.storage_label = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `storage_label`.
+    /// Sets `storage_label`, or leaves it out of the request when `None`. Use [`storage_label_null`](Self::storage_label_null) to send `null`.
     #[must_use]
     pub fn set_storage_label(mut self, value: Option<String>) -> Self {
-        self.storage_label = value;
+        self.storage_label = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `storage_label`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn storage_label_null(mut self) -> Self {
+        self.storage_label = Some(None);
         self
     }
 }

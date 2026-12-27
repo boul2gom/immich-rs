@@ -57,11 +57,11 @@ If you are:
 - Processing Immich database exports, sync tools, or backup verification scripts.
 
 You do **not** need the full `immich-rs` client and its async network dependencies. `immich-models` provides purely the type definitions, JSON serialization/deserialization logic, and strongly typed ID wrappers:
-- **20 `#[repr(transparent)]` Domain IDs**: Compile-time prevention of entity ID mixups (`AssetId`, `AlbumId`, `UserId`, `TagId`, etc.).
+- **22 `#[repr(transparent)]` Domain IDs**: Compile-time prevention of entity ID mixups (`AssetId`, `AlbumId`, `UserId`, `TagId`, etc.).
 - **Lossless Forward Compatibility**: Unknown enum variants from newer Immich servers deserialize into `Unknown(String)` instead of panicking, and `#[non_exhaustive]` protects against upstream schema additions.
 - **Ergonomic DTO Builders**: Request DTOs include `new(...)` constructors for required fields and fluent builder methods for optional fields.
 
-Targeted Immich version: **`v3.4.2`** (accessible at runtime via `immich_models::TARGET_IMMICH_VERSION`).
+Targeted Immich version: **`v4.0.1`** (accessible at runtime via `immich_models::TARGET_IMMICH_VERSION`). For another Immich version, see the [compatibility table](https://github.com/boul2gom/immich-rs#-compatibility).
 
 ---
 
@@ -71,12 +71,12 @@ Add `immich-models` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-immich-models = "1.2.2"
+immich-models = "3.1.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 ```
 
-> **Minimum supported Rust version (MSRV):** `immich-models` requires **Rust 1.89** or newer (Rust 2024 edition).
+Requires **Rust 1.89** or newer (minimum supported Rust version, MSRV).
 
 ---
 
@@ -84,27 +84,33 @@ serde_json = "1.0"
 
 ### Deserializing an API Response
 
-```rust,no_run
+```rust
 use immich_models::assets::AssetResponseDTO;
 
 fn main() -> Result<(), serde_json::Error> {
     let json_data = r#"{
         "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        "deviceAssetId": "IMG_1234",
         "ownerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        "deviceId": "iPhone",
         "type": "IMAGE",
         "originalPath": "upload/library/admin/IMG_1234.jpg",
         "originalFileName": "IMG_1234",
-        "resized": false,
+        "checksum": "2jmj7l5rSw0yVb/vlWAYkK/YBwk=",
+        "visibility": "timeline",
         "thumbhash": null,
         "fileCreatedAt": "2024-01-01T12:00:00.000Z",
         "fileModifiedAt": "2024-01-01T12:00:00.000Z",
+        "localDateTime": "2024-01-01T12:00:00.000Z",
+        "createdAt": "2024-01-01T12:00:00.000Z",
         "updatedAt": "2024-01-01T12:00:00.000Z",
         "isFavorite": false,
         "isArchived": false,
         "isTrashed": false,
-        "duration": "0:00:00.000000"
+        "isOffline": false,
+        "isEdited": false,
+        "hasMetadata": true,
+        "width": 4032,
+        "height": 3024,
+        "duration": null
     }"#;
 
     let asset: AssetResponseDTO = serde_json::from_str(json_data)?;
@@ -131,9 +137,18 @@ let create_album = CreateAlbumDTO::new("Summer Trip")
 assert_eq!(create_album.album_name, "Summer Trip");
 ```
 
+When an optional field also accepts `null`, `x_null()` sends an explicit `null`, which clears the value in an update. `set_x(None)` leaves the field out of the request:
+
+```rust
+use immich_models::shared_links::SharedLinkEditDTO;
+
+let edit = SharedLinkEditDTO::new().password_null();
+assert_eq!(serde_json::to_string(&edit).unwrap(), r#"{"password":null}"#);
+```
+
 ### Strongly-Typed IDs
 
-`immich-models` provides 20 typed newtypes for IDs (re-exported at the crate root and in `immich_models::id`) to prevent confusing different entities:
+`immich-models` provides 22 typed newtypes for IDs (re-exported at the crate root and in `immich_models::id`) to prevent confusing different entities:
 
 ```rust
 use immich_models::id::{AlbumId, AssetId, UserId};
@@ -159,12 +174,12 @@ println!("Asset ID: {asset_id}, Album ID: {album_id}, User ID: {user_id}");
 | `admin` | Admin operations (`database`, `maintenance`, `notifications`) |
 | `albums` | Album metadata, asset mapping, user sharing |
 | `api_keys` | API keys, secret hashing, permissions |
-| `assets` | Upload DTOs, metadata, jobs, EXIF data, and submodules (`downloads`, `faces`, `files`, `stacks`) |
-| `authentication` | Login credentials, auth tokens, OAuth, PIN codes, logout requests |
+| `assets` | Upload DTOs, metadata, jobs, EXIF data, and submodules (`downloads`, `faces`, `files`, `stacks`, `uploads`) |
+| `authentication` | Login credentials, auth tokens, OAuth, PIN codes, logout requests, and the `passkeys` submodule |
 | `clusters` | People and face cluster groups |
 | `common` | Shared enums, bulk ID responses, transcoding, permissions, and media types |
 | `duplicates` | Duplicate asset detection and resolution |
-| `id` | 20 `#[repr(transparent)]` entity identifier newtypes (`AssetId`, `AlbumId`, `UserId`, etc.) |
+| `id` | 22 `#[repr(transparent)]` entity identifier newtypes (`AssetId`, `AlbumId`, `UserId`, etc.) |
 | `jobs` | Job statuses, command queues, job parameters |
 | `libraries` | Storage libraries, scanning options |
 | `map` | Geo-reverse coding, markers, map bounds |

@@ -1,10 +1,10 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `search`.
 
-pub use crate::albums::{AlbumResponseDTO, AssetOrder};
+pub use crate::albums::AssetOrder;
 pub use crate::assets::{AssetResponseDTO, AssetTypeEnum, AssetVisibility};
 pub use crate::id::{AlbumId, AssetId, LibraryId, PersonId, TagId};
 
@@ -41,33 +41,33 @@ impl BoolFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `ne` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `eq` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `ne` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
 ///
 /// See: <https://api.immich.app/models/DateFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DateFilter {
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub eq: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub gt: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub gte: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub lt: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub lte: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ne: Option<::chrono::DateTime<::chrono::offset::Utc>>,
 }
@@ -164,35 +164,43 @@ impl DateFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `gte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lt` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `lte` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
-/// | `ne` | [`DateTime`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `eq` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `gte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lt` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `lte` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
+/// | `ne` | [`DateTime<Utc>`](::chrono::DateTime) |  | Pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$` |
 ///
 /// See: <https://api.immich.app/models/DateFilterNullable>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct DateFilterNullable {
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub gt: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub gte: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub lt: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub lte: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    /// Pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
 }
 
 impl DateFilterNullable {
@@ -212,13 +220,19 @@ impl DateFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.eq = Some(value);
+        self.eq = Some(Some(value));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `gt`.
@@ -272,13 +286,19 @@ impl DateFilterNullable {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.ne = Some(value);
+        self.ne = Some(Some(value));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
 }
@@ -493,11 +513,19 @@ impl IdFilter {
 #[non_exhaustive]
 pub struct IdFilterNullable {
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<::uuid::Uuid>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<::uuid::Uuid>>,
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<::uuid::Uuid>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<::uuid::Uuid>>,
 }
 
 impl IdFilterNullable {
@@ -510,25 +538,37 @@ impl IdFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: ::uuid::Uuid) -> Self {
-        self.eq = Some(value);
+        self.eq = Some(Some(value));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<::uuid::Uuid>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: ::uuid::Uuid) -> Self {
-        self.ne = Some(value);
+        self.ne = Some(Some(value));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<::uuid::Uuid>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
 }
@@ -589,45 +629,45 @@ impl IdsFilter {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `checksum` | [`String`] |  | Filter by file checksum |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `cursor` | [`String`] |  | Cursor for the next page of results |
-/// | `description` | [`String`] |  | Filter by description text |
-/// | `encoded_video_path` | [`String`] |  | Filter by encoded video file path |
+/// | `checksum` | [`String`](::std::string::String) |  | Filter by file checksum |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `cursor` | [`String`](::std::string::String) |  | Cursor for the next page of results |
+/// | `description` | [`String`](::std::string::String) |  | Filter by description text |
+/// | `encoded_video_path` | [`String`](::std::string::String) |  | Filter by encoded video file path |
 /// | `filter` | [`SearchFilter`] |  |  |
-/// | `id` | [`AssetId`](crate::id::AssetId) |  | Filter by asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`AssetId`] |  | Filter by asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
 /// | `order` | [`AssetOrder`] |  | Sort order |
 /// | `order_by` | [`SearchOrder`] |  |  |
-/// | `original_file_name` | [`String`] |  | Filter by original file name |
-/// | `original_path` | [`String`] |  | Filter by original file path |
-/// | `page` | `i64` |  | Page number |
+/// | `original_file_name` | [`String`](::std::string::String) |  | Filter by original file name |
+/// | `original_path` | [`String`](::std::string::String) |  | Filter by original file path |
+/// | `page` | `NonZeroU64` |  | Page number |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `preview_path` | [`String`] |  | Filter by preview file path |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `size` | `i64` |  | Number of results to return |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `preview_path` | [`String`](::std::string::String) |  | Filter by preview file path |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `size` | `NonZeroU64` |  | Number of results to return |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `thumbnail_path` | [`String`] |  | Filter by thumbnail file path |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `thumbnail_path` | [`String`](::std::string::String) |  | Filter by thumbnail file path |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 /// | `with_deleted` | `bool` |  | Include deleted assets |
 /// | `with_exif` | `bool` |  | Include EXIF data in response |
@@ -645,19 +685,27 @@ pub struct MetadataSearchDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub checksum: Option<String>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
-    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
+    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub created_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdBefore",
         default,
@@ -714,17 +762,35 @@ pub struct MetadataSearchDTO {
     )]
     pub is_offline: Option<bool>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -761,25 +827,38 @@ pub struct MetadataSearchDTO {
     )]
     pub preview_path: Option<String>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Number of results to return
     #[serde(default = "crate::common::defaults::default_nzu64::<::std::num::NonZeroU64, 250>")]
     pub size: ::std::num::NonZeroU64,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
-    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
+    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub taken_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenBefore",
         default,
@@ -793,14 +872,14 @@ pub struct MetadataSearchDTO {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub thumbnail_path: Option<String>,
-    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub trashed_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedBefore",
         default,
@@ -809,14 +888,14 @@ pub struct MetadataSearchDTO {
     pub trashed_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     #[serde(rename = "type", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub type_: Option<AssetTypeEnum>,
-    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub updated_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedBefore",
         default,
@@ -925,25 +1004,37 @@ impl MetadataSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -1093,49 +1184,73 @@ impl MetadataSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -1231,13 +1346,19 @@ impl MetadataSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `size`.
@@ -1249,25 +1370,37 @@ impl MetadataSearchDTO {
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -1634,8 +1767,12 @@ impl NumberFilter {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct NumberFilterNullable {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<f64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<f64>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub gt: Option<f64>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -1646,8 +1783,12 @@ pub struct NumberFilterNullable {
     pub lt: Option<f64>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub lte: Option<f64>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<f64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<f64>>,
     #[serde(rename = "notIn", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub not_in: Vec<f64>,
 }
@@ -1671,13 +1812,19 @@ impl NumberFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: f64) -> Self {
-        self.eq = Some(value);
+        self.eq = Some(Some(value));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<f64>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `gt`.
@@ -1737,13 +1884,19 @@ impl NumberFilterNullable {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: f64) -> Self {
-        self.ne = Some(value);
+        self.ne = Some(Some(value));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<f64>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
     /// Sets `not_in`.
@@ -1758,11 +1911,11 @@ impl NumberFilterNullable {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `admin1name` | [`String`] |  | Administrative level 1 name (state/province) |
-/// | `admin2name` | [`String`] |  | Administrative level 2 name (county/district) |
+/// | `admin1name` | [`String`](::std::string::String) |  | Administrative level 1 name (state/province) |
+/// | `admin2name` | [`String`](::std::string::String) |  | Administrative level 2 name (county/district) |
 /// | `latitude` | `f64` | ✓ | Latitude coordinate |
 /// | `longitude` | `f64` | ✓ | Longitude coordinate |
-/// | `name` | [`String`] | ✓ | Place name |
+/// | `name` | [`String`](::std::string::String) | ✓ | Place name |
 ///
 /// See: <https://api.immich.app/models/PlacesResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -1844,33 +1997,33 @@ impl PlacesResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `filter` | [`SearchFilter`] |  |  |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `size` | `i64` |  | Number of results to return |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `size` | `NonZeroU64` |  | Number of results to return |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 /// | `with_deleted` | `bool` |  | Include deleted assets |
 /// | `with_exif` | `bool` |  | Include EXIF data in response |
@@ -1885,19 +2038,27 @@ pub struct RandomSearchDTO {
     #[serde(rename = "albumIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub album_ids: Vec<AlbumId>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
-    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
+    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub created_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdBefore",
         default,
@@ -1938,17 +2099,35 @@ pub struct RandomSearchDTO {
     )]
     pub is_offline: Option<bool>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -1956,39 +2135,52 @@ pub struct RandomSearchDTO {
     #[serde(rename = "personIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub person_ids: Vec<PersonId>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Number of results to return
     #[serde(default = "crate::common::defaults::default_nzu64::<::std::num::NonZeroU64, 250>")]
     pub size: ::std::num::NonZeroU64,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
-    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
+    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub taken_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenBefore",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub taken_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub trashed_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedBefore",
         default,
@@ -1997,14 +2189,14 @@ pub struct RandomSearchDTO {
     pub trashed_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     #[serde(rename = "type", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub type_: Option<AssetTypeEnum>,
-    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub updated_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedBefore",
         default,
@@ -2089,25 +2281,37 @@ impl RandomSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -2209,49 +2413,73 @@ impl RandomSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -2275,13 +2503,19 @@ impl RandomSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `size`.
@@ -2293,25 +2527,37 @@ impl RandomSearchDTO {
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -2500,82 +2746,14 @@ impl Default for RandomSearchDTO {
     }
 }
 
-/// `SearchAlbumResponseDTO`
-///
-/// | Field | Type | Required | Description |
-/// |-------|------|:--------:|-------------|
-/// | `count` | `i64` | ✓ | Number of albums in this page |
-/// | `facets` | [`Vec<SearchFacetResponseDTO>`](crate::search::SearchFacetResponseDTO) | ✓ |  |
-/// | `items` | [`Vec<AlbumResponseDTO>`](crate::albums::AlbumResponseDTO) | ✓ |  |
-/// | `total` | `i64` | ✓ | Total number of matching albums |
-///
-/// See: <https://api.immich.app/models/SearchAlbumResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[non_exhaustive]
-pub struct SearchAlbumResponseDTO {
-    /// Number of albums in this page (required)
-    pub count: i64,
-    /// (required)
-    pub facets: Vec<SearchFacetResponseDTO>,
-    /// (required)
-    pub items: Vec<AlbumResponseDTO>,
-    /// Total number of matching albums (required)
-    pub total: i64,
-}
-
-impl SearchAlbumResponseDTO {
-    /// Creates a new [`SearchAlbumResponseDTO`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(
-        count: i64,
-        facets: impl IntoIterator<Item = SearchFacetResponseDTO>,
-        items: impl IntoIterator<Item = AlbumResponseDTO>,
-        total: i64,
-    ) -> Self {
-        Self {
-            count,
-            facets: facets.into_iter().collect(),
-            items: items.into_iter().collect(),
-            total,
-        }
-    }
-    /// Sets `count`.
-    #[must_use]
-    pub fn count(mut self, value: i64) -> Self {
-        self.count = value;
-        self
-    }
-    /// Sets `facets`.
-    #[must_use]
-    pub fn facets(mut self, value: impl IntoIterator<Item = SearchFacetResponseDTO>) -> Self {
-        self.facets = value.into_iter().collect();
-        self
-    }
-    /// Sets `items`.
-    #[must_use]
-    pub fn items(mut self, value: impl IntoIterator<Item = AlbumResponseDTO>) -> Self {
-        self.items = value.into_iter().collect();
-        self
-    }
-    /// Sets `total`.
-    #[must_use]
-    pub fn total(mut self, value: i64) -> Self {
-        self.total = value;
-        self
-    }
-}
-
 /// `SearchAssetResponseDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `count` | `i64` | ✓ | Number of assets in this page |
-/// | `facets` | [`Vec<SearchFacetResponseDTO>`](crate::search::SearchFacetResponseDTO) | ✓ |  |
 /// | `items` | [`Vec<AssetResponseDTO>`](crate::assets::AssetResponseDTO) | ✓ |  |
-/// | `next_cursor` | [`String`] | ✓ | Cursor for the next page of results |
-/// | `next_page` | [`String`] | ✓ | Next page token |
-/// | `total` | `i64` | ✓ | Total number of matching assets |
+/// | `next_cursor` | [`String`](::std::string::String) | ✓ | Cursor for the next page of results |
+/// | `next_page` | [`String`](::std::string::String) | ✓ | Next page token |
 ///
 /// See: <https://api.immich.app/models/SearchAssetResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -2584,8 +2762,6 @@ pub struct SearchAssetResponseDTO {
     /// Number of assets in this page (required)
     pub count: i64,
     /// (required)
-    pub facets: Vec<SearchFacetResponseDTO>,
-    /// (required)
     pub items: Vec<AssetResponseDTO>,
     /// Cursor for the next page of results (required)
     #[serde(rename = "nextCursor")]
@@ -2593,39 +2769,24 @@ pub struct SearchAssetResponseDTO {
     /// Next page token (required)
     #[serde(rename = "nextPage")]
     pub next_page: Option<String>,
-    /// Total number of matching assets (required)
-    pub total: i64,
 }
 
 impl SearchAssetResponseDTO {
     /// Creates a new [`SearchAssetResponseDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(
-        count: i64,
-        facets: impl IntoIterator<Item = SearchFacetResponseDTO>,
-        items: impl IntoIterator<Item = AssetResponseDTO>,
-        total: i64,
-    ) -> Self {
+    pub fn new(count: i64, items: impl IntoIterator<Item = AssetResponseDTO>) -> Self {
         Self {
             count,
-            facets: facets.into_iter().collect(),
             items: items.into_iter().collect(),
             next_cursor: None,
             next_page: None,
-            total,
         }
     }
     /// Sets `count`.
     #[must_use]
     pub fn count(mut self, value: i64) -> Self {
         self.count = value;
-        self
-    }
-    /// Sets `facets`.
-    #[must_use]
-    pub fn facets(mut self, value: impl IntoIterator<Item = SearchFacetResponseDTO>) -> Self {
-        self.facets = value.into_iter().collect();
         self
     }
     /// Sets `items`.
@@ -2658,12 +2819,6 @@ impl SearchAssetResponseDTO {
         self.next_page = value;
         self
     }
-    /// Sets `total`.
-    #[must_use]
-    pub fn total(mut self, value: i64) -> Self {
-        self.total = value;
-        self
-    }
 }
 
 /// `SearchExploreItem`
@@ -2671,7 +2826,7 @@ impl SearchAssetResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `data` | [`AssetResponseDTO`] | ✓ |  |
-/// | `value` | [`String`] | ✓ | Explore value |
+/// | `value` | [`String`](::std::string::String) | ✓ | Explore value |
 ///
 /// See: <https://api.immich.app/models/SearchExploreItem>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -2711,7 +2866,7 @@ impl SearchExploreItem {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `field_name` | [`String`] | ✓ | Explore field name |
+/// | `field_name` | [`String`](::std::string::String) | ✓ | Explore field name |
 /// | `items` | [`Vec<SearchExploreItem>`](crate::search::SearchExploreItem) | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SearchExploreResponseDto>
@@ -2749,94 +2904,11 @@ impl SearchExploreResponseDTO {
     }
 }
 
-/// `SearchFacetCountResponseDTO`
-///
-/// | Field | Type | Required | Description |
-/// |-------|------|:--------:|-------------|
-/// | `count` | `i64` | ✓ | Number of assets with this facet value |
-/// | `value` | [`String`] | ✓ | Facet value |
-///
-/// See: <https://api.immich.app/models/SearchFacetCountResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[non_exhaustive]
-pub struct SearchFacetCountResponseDTO {
-    /// Number of assets with this facet value (required)
-    pub count: i64,
-    /// Facet value (required)
-    pub value: String,
-}
-
-impl SearchFacetCountResponseDTO {
-    /// Creates a new [`SearchFacetCountResponseDTO`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(count: i64, value: impl Into<String>) -> Self {
-        Self {
-            count,
-            value: value.into(),
-        }
-    }
-    /// Sets `count`.
-    #[must_use]
-    pub fn count(mut self, value: i64) -> Self {
-        self.count = value;
-        self
-    }
-    /// Sets `value`.
-    #[must_use]
-    pub fn value(mut self, value: impl Into<String>) -> Self {
-        self.value = value.into();
-        self
-    }
-}
-
-/// `SearchFacetResponseDTO`
-///
-/// | Field | Type | Required | Description |
-/// |-------|------|:--------:|-------------|
-/// | `counts` | [`Vec<SearchFacetCountResponseDTO>`](crate::search::SearchFacetCountResponseDTO) | ✓ |  |
-/// | `field_name` | [`String`] | ✓ | Facet field name |
-///
-/// See: <https://api.immich.app/models/SearchFacetResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[non_exhaustive]
-pub struct SearchFacetResponseDTO {
-    /// (required)
-    pub counts: Vec<SearchFacetCountResponseDTO>,
-    /// Facet field name (required)
-    #[serde(rename = "fieldName")]
-    pub field_name: String,
-}
-
-impl SearchFacetResponseDTO {
-    /// Creates a new [`SearchFacetResponseDTO`].
-    #[must_use]
-    #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(counts: impl IntoIterator<Item = SearchFacetCountResponseDTO>, field_name: impl Into<String>) -> Self {
-        Self {
-            counts: counts.into_iter().collect(),
-            field_name: field_name.into(),
-        }
-    }
-    /// Sets `counts`.
-    #[must_use]
-    pub fn counts(mut self, value: impl IntoIterator<Item = SearchFacetCountResponseDTO>) -> Self {
-        self.counts = value.into_iter().collect();
-        self
-    }
-    /// Sets `field_name`.
-    #[must_use]
-    pub fn field_name(mut self, value: impl Into<String>) -> Self {
-        self.field_name = value.into();
-        self
-    }
-}
-
 /// `SearchFilter`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_ids` | [`AlbumId`](crate::id::AlbumId) |  |  |
+/// | `album_ids` | [`IdsFilter`] |  |  |
 /// | `checksum` | [`StringFilter`] |  |  |
 /// | `city` | [`StringFilterNullable`] |  |  |
 /// | `country` | [`StringFilterNullable`] |  |  |
@@ -2853,17 +2925,17 @@ impl SearchFacetResponseDTO {
 /// | `is_motion` | [`BoolFilter`] |  |  |
 /// | `is_offline` | [`BoolFilter`] |  |  |
 /// | `lens_model` | [`StringFilterNullable`] |  |  |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  |  |
+/// | `library_id` | [`IdFilterNullable`] |  |  |
 /// | `make` | [`StringFilterNullable`] |  |  |
 /// | `model` | [`StringFilterNullable`] |  |  |
 /// | `ocr` | [`StringSimilarityFilter`] |  |  |
 /// | `or` | [`Vec<SearchFilterBranch>`](crate::search::SearchFilterBranch) |  |  |
 /// | `original_file_name` | [`StringPatternFilter`] |  |  |
 /// | `original_path` | [`StringPatternFilter`] |  |  |
-/// | `person_ids` | [`PersonId`](crate::id::PersonId) |  |  |
+/// | `person_ids` | [`IdsFilter`] |  |  |
 /// | `rating` | [`NumberFilterNullable`] |  |  |
 /// | `state` | [`StringFilterNullable`] |  |  |
-/// | `tag_ids` | [`TagId`](crate::id::TagId) |  |  |
+/// | `tag_ids` | [`IdsFilter`] |  |  |
 /// | `taken_at` | [`DateFilter`] |  |  |
 /// | `trashed_at` | [`DateFilterNullable`] |  |  |
 /// | `type_` | [`EnumFilterAssetType`] |  |  |
@@ -3440,7 +3512,7 @@ impl SearchFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_ids` | [`AlbumId`](crate::id::AlbumId) |  |  |
+/// | `album_ids` | [`IdsFilter`] |  |  |
 /// | `checksum` | [`StringFilter`] |  |  |
 /// | `city` | [`StringFilterNullable`] |  |  |
 /// | `country` | [`StringFilterNullable`] |  |  |
@@ -3457,16 +3529,16 @@ impl SearchFilter {
 /// | `is_motion` | [`BoolFilter`] |  |  |
 /// | `is_offline` | [`BoolFilter`] |  |  |
 /// | `lens_model` | [`StringFilterNullable`] |  |  |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  |  |
+/// | `library_id` | [`IdFilterNullable`] |  |  |
 /// | `make` | [`StringFilterNullable`] |  |  |
 /// | `model` | [`StringFilterNullable`] |  |  |
 /// | `ocr` | [`StringSimilarityFilter`] |  |  |
 /// | `original_file_name` | [`StringPatternFilter`] |  |  |
 /// | `original_path` | [`StringPatternFilter`] |  |  |
-/// | `person_ids` | [`PersonId`](crate::id::PersonId) |  |  |
+/// | `person_ids` | [`IdsFilter`] |  |  |
 /// | `rating` | [`NumberFilterNullable`] |  |  |
 /// | `state` | [`StringFilterNullable`] |  |  |
-/// | `tag_ids` | [`TagId`](crate::id::TagId) |  |  |
+/// | `tag_ids` | [`IdsFilter`] |  |  |
 /// | `taken_at` | [`DateFilter`] |  |  |
 /// | `trashed_at` | [`DateFilterNullable`] |  |  |
 /// | `type_` | [`EnumFilterAssetType`] |  |  |
@@ -4192,15 +4264,12 @@ impl<'de> ::serde::Deserialize<'de> for SearchOrderField {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `albums` | [`SearchAlbumResponseDTO`] | ✓ |  |
 /// | `assets` | [`SearchAssetResponseDTO`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SearchResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SearchResponseDTO {
-    /// (required)
-    pub albums: SearchAlbumResponseDTO,
     /// (required)
     pub assets: SearchAssetResponseDTO,
 }
@@ -4209,14 +4278,8 @@ impl SearchResponseDTO {
     /// Creates a new [`SearchResponseDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(albums: SearchAlbumResponseDTO, assets: SearchAssetResponseDTO) -> Self {
-        Self { albums, assets }
-    }
-    /// Sets `albums`.
-    #[must_use]
-    pub fn albums(mut self, value: SearchAlbumResponseDTO) -> Self {
-        self.albums = value;
-        self
+    pub fn new(assets: SearchAssetResponseDTO) -> Self {
+        Self { assets }
     }
     /// Sets `assets`.
     #[must_use]
@@ -4376,37 +4439,38 @@ impl<'de> ::serde::Deserialize<'de> for SearchSuggestionType {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `cursor` | [`String`](::std::string::String) |  | Cursor for the next page of results |
 /// | `filter` | [`SearchFilter`] |  |  |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `language` | [`String`] |  | Search language code |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
-/// | `page` | `i64` |  | Page number |
+/// | `language` | [`String`](::std::string::String) |  | Search language code |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
+/// | `page` | `NonZeroU64` |  | Page number |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `query` | [`String`] |  | Natural language search query |
-/// | `query_asset_id` | [`AssetId`](crate::id::AssetId) |  | Asset ID to use as search reference (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `size` | `i64` |  | Number of results to return |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `query` | [`String`](::std::string::String) |  | Natural language search query |
+/// | `query_asset_id` | [`AssetId`] |  | Asset ID to use as search reference (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `size` | `NonZeroU64` |  | Number of results to return |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 /// | `with_deleted` | `bool` |  | Include deleted assets |
 /// | `with_exif` | `bool` |  | Include EXIF data in response |
@@ -4419,25 +4483,36 @@ pub struct SmartSearchDTO {
     #[serde(rename = "albumIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub album_ids: Vec<AlbumId>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
-    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
+    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub created_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdBefore",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub created_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    /// Cursor for the next page of results
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub cursor: Option<String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub filter: Option<SearchFilter>,
     /// Filter by encoded status
@@ -4475,17 +4550,35 @@ pub struct SmartSearchDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub language: Option<String>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -4506,39 +4599,52 @@ pub struct SmartSearchDTO {
     )]
     pub query_asset_id: Option<AssetId>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Number of results to return
     #[serde(default = "crate::common::defaults::default_nzu64::<::std::num::NonZeroU64, 100>")]
     pub size: ::std::num::NonZeroU64,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
-    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
+    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub taken_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenBefore",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub taken_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub trashed_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedBefore",
         default,
@@ -4547,14 +4653,14 @@ pub struct SmartSearchDTO {
     pub trashed_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     #[serde(rename = "type", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub type_: Option<AssetTypeEnum>,
-    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub updated_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedBefore",
         default,
@@ -4586,6 +4692,7 @@ impl SmartSearchDTO {
             country: None,
             created_after: None,
             created_before: None,
+            cursor: None,
             filter: None,
             is_encoded: None,
             is_favorite: None,
@@ -4627,25 +4734,37 @@ impl SmartSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -4670,6 +4789,18 @@ impl SmartSearchDTO {
     #[must_use]
     pub fn set_created_before(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
         self.created_before = value;
+        self
+    }
+    /// Sets `cursor`.
+    #[must_use]
+    pub fn cursor(mut self, value: impl Into<String>) -> Self {
+        self.cursor = Some(value.into());
+        self
+    }
+    /// Sets or clears `cursor`.
+    #[must_use]
+    pub fn set_cursor(mut self, value: Option<String>) -> Self {
+        self.cursor = value;
         self
     }
     /// Sets `filter`.
@@ -4759,49 +4890,73 @@ impl SmartSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -4861,13 +5016,19 @@ impl SmartSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `size`.
@@ -4879,25 +5040,37 @@ impl SmartSearchDTO {
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -5030,6 +5203,7 @@ impl Default for SmartSearchDTO {
             country: None,
             created_after: None,
             created_before: None,
+            cursor: None,
             filter: None,
             is_encoded: None,
             is_favorite: None,
@@ -5069,33 +5243,33 @@ impl Default for SmartSearchDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `album_ids` | [`Vec<AlbumId>`](crate::id::AlbumId) |  | Filter by album IDs |
-/// | `city` | [`String`] |  | Filter by city name |
-/// | `country` | [`String`] |  | Filter by country name |
-/// | `created_after` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `created_before` | [`DateTime`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `description` | [`String`] |  | Filter by description text |
+/// | `city` | [`String`](::std::string::String) |  | Filter by city name |
+/// | `country` | [`String`](::std::string::String) |  | Filter by country name |
+/// | `created_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `description` | [`String`](::std::string::String) |  | Filter by description text |
 /// | `filter` | [`SearchFilter`] |  |  |
 /// | `is_encoded` | `bool` |  | Filter by encoded status |
 /// | `is_favorite` | `bool` |  | Filter by favorite status |
 /// | `is_motion` | `bool` |  | Filter by motion photo status |
 /// | `is_not_in_album` | `bool` |  | Filter assets not in any album |
 /// | `is_offline` | `bool` |  | Filter by offline status |
-/// | `lens_model` | [`String`] |  | Filter by lens model |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `make` | [`String`] |  | Filter by camera make |
-/// | `model` | [`String`] |  | Filter by camera model |
-/// | `ocr` | [`String`] |  | Filter by OCR text content |
+/// | `lens_model` | [`String`](::std::string::String) |  | Filter by lens model |
+/// | `library_id` | [`LibraryId`] |  | Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `make` | [`String`](::std::string::String) |  | Filter by camera make |
+/// | `model` | [`String`](::std::string::String) |  | Filter by camera model |
+/// | `ocr` | [`String`](::std::string::String) |  | Filter by OCR text content |
 /// | `person_ids` | [`Vec<PersonId>`](crate::id::PersonId) |  | Filter by person IDs |
-/// | `rating` | `i64` |  | Filter by rating \[1-5\], or null for unrated |
-/// | `state` | [`String`] |  | Filter by state/province name |
+/// | `rating` | `NonZeroU64` |  | Filter by rating \[1-5\], or null for unrated |
+/// | `state` | [`String`](::std::string::String) |  | Filter by state/province name |
 /// | `tag_ids` | [`Vec<TagId>`](crate::id::TagId) |  | Filter by tag IDs |
-/// | `taken_after` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `taken_before` | [`DateTime`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_after` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `trashed_before` | [`DateTime`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `taken_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `trashed_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `type_` | [`AssetTypeEnum`] |  |  |
-/// | `updated_after` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_before` | [`DateTime`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_after` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_before` | [`DateTime<Utc>`](::chrono::DateTime) |  | Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 ///
 /// See: <https://api.immich.app/models/StatisticsSearchDto>
@@ -5106,19 +5280,27 @@ pub struct StatisticsSearchDTO {
     #[serde(rename = "albumIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub album_ids: Vec<AlbumId>,
     /// Filter by city name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub city: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub city: Option<Option<String>>,
     /// Filter by country name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub country: Option<String>,
-    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub country: Option<Option<String>>,
+    /// Filter by creation date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub created_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by creation date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "createdBefore",
         default,
@@ -5162,17 +5344,35 @@ pub struct StatisticsSearchDTO {
     )]
     pub is_offline: Option<bool>,
     /// Filter by lens model
-    #[serde(rename = "lensModel", skip_serializing_if = "::std::option::Option::is_none")]
-    pub lens_model: Option<String>,
+    #[serde(
+        rename = "lensModel",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub lens_model: Option<Option<String>>,
     /// Library ID to filter by (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "libraryId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub library_id: Option<LibraryId>,
+    #[serde(
+        rename = "libraryId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub library_id: Option<Option<LibraryId>>,
     /// Filter by camera make
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub make: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub make: Option<Option<String>>,
     /// Filter by camera model
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub model: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub model: Option<Option<String>>,
     /// Filter by OCR text content
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ocr: Option<String>,
@@ -5180,36 +5380,49 @@ pub struct StatisticsSearchDTO {
     #[serde(rename = "personIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub person_ids: Vec<PersonId>,
     /// Filter by rating \[1-5\], or null for unrated
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<::std::num::NonZeroU64>>,
     /// Filter by state/province name
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub state: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub state: Option<Option<String>>,
     /// Filter by tag IDs
-    #[serde(rename = "tagIds", skip_serializing_if = "::std::option::Option::is_none")]
-    pub tag_ids: Option<Vec<TagId>>,
-    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        rename = "tagIds",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub tag_ids: Option<Option<Vec<TagId>>>,
+    /// Filter by taken date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub taken_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by taken date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "takenBefore",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub taken_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub trashed_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by trash date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "trashedBefore",
         default,
@@ -5218,14 +5431,14 @@ pub struct StatisticsSearchDTO {
     pub trashed_before: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     #[serde(rename = "type", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub type_: Option<AssetTypeEnum>,
-    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (after) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedAfter",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub updated_after: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    /// Filter by update date (before) (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     #[serde(
         rename = "updatedBefore",
         default,
@@ -5282,25 +5495,37 @@ impl StatisticsSearchDTO {
     /// Sets `city`.
     #[must_use]
     pub fn city(mut self, value: impl Into<String>) -> Self {
-        self.city = Some(value.into());
+        self.city = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `city`.
+    /// Sets `city`, or leaves it out of the request when `None`. Use [`city_null`](Self::city_null) to send `null`.
     #[must_use]
     pub fn set_city(mut self, value: Option<String>) -> Self {
-        self.city = value;
+        self.city = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `city`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn city_null(mut self) -> Self {
+        self.city = Some(None);
         self
     }
     /// Sets `country`.
     #[must_use]
     pub fn country(mut self, value: impl Into<String>) -> Self {
-        self.country = Some(value.into());
+        self.country = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `country`.
+    /// Sets `country`, or leaves it out of the request when `None`. Use [`country_null`](Self::country_null) to send `null`.
     #[must_use]
     pub fn set_country(mut self, value: Option<String>) -> Self {
-        self.country = value;
+        self.country = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `country`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn country_null(mut self) -> Self {
+        self.country = Some(None);
         self
     }
     /// Sets `created_after`.
@@ -5414,49 +5639,73 @@ impl StatisticsSearchDTO {
     /// Sets `lens_model`.
     #[must_use]
     pub fn lens_model(mut self, value: impl Into<String>) -> Self {
-        self.lens_model = Some(value.into());
+        self.lens_model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `lens_model`.
+    /// Sets `lens_model`, or leaves it out of the request when `None`. Use [`lens_model_null`](Self::lens_model_null) to send `null`.
     #[must_use]
     pub fn set_lens_model(mut self, value: Option<String>) -> Self {
-        self.lens_model = value;
+        self.lens_model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `lens_model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn lens_model_null(mut self) -> Self {
+        self.lens_model = Some(None);
         self
     }
     /// Sets `library_id`.
     #[must_use]
     pub fn library_id(mut self, value: impl Into<LibraryId>) -> Self {
-        self.library_id = Some(value.into());
+        self.library_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `library_id`.
+    /// Sets `library_id`, or leaves it out of the request when `None`. Use [`library_id_null`](Self::library_id_null) to send `null`.
     #[must_use]
     pub fn set_library_id(mut self, value: Option<LibraryId>) -> Self {
-        self.library_id = value;
+        self.library_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `library_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn library_id_null(mut self) -> Self {
+        self.library_id = Some(None);
         self
     }
     /// Sets `make`.
     #[must_use]
     pub fn make(mut self, value: impl Into<String>) -> Self {
-        self.make = Some(value.into());
+        self.make = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `make`.
+    /// Sets `make`, or leaves it out of the request when `None`. Use [`make_null`](Self::make_null) to send `null`.
     #[must_use]
     pub fn set_make(mut self, value: Option<String>) -> Self {
-        self.make = value;
+        self.make = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `make`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn make_null(mut self) -> Self {
+        self.make = Some(None);
         self
     }
     /// Sets `model`.
     #[must_use]
     pub fn model(mut self, value: impl Into<String>) -> Self {
-        self.model = Some(value.into());
+        self.model = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `model`.
+    /// Sets `model`, or leaves it out of the request when `None`. Use [`model_null`](Self::model_null) to send `null`.
     #[must_use]
     pub fn set_model(mut self, value: Option<String>) -> Self {
-        self.model = value;
+        self.model = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `model`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn model_null(mut self) -> Self {
+        self.model = Some(None);
         self
     }
     /// Sets `ocr`.
@@ -5480,37 +5729,55 @@ impl StatisticsSearchDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `state`.
     #[must_use]
     pub fn state(mut self, value: impl Into<String>) -> Self {
-        self.state = Some(value.into());
+        self.state = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `state`.
+    /// Sets `state`, or leaves it out of the request when `None`. Use [`state_null`](Self::state_null) to send `null`.
     #[must_use]
     pub fn set_state(mut self, value: Option<String>) -> Self {
-        self.state = value;
+        self.state = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `state`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn state_null(mut self) -> Self {
+        self.state = Some(None);
         self
     }
     /// Sets `tag_ids`.
     #[must_use]
     pub fn tag_ids(mut self, value: impl IntoIterator<Item = impl Into<TagId>>) -> Self {
-        self.tag_ids = Some(value.into_iter().map(Into::into).collect());
+        self.tag_ids = Some(Some(value.into_iter().map(Into::into).collect()));
         self
     }
-    /// Sets or clears `tag_ids`.
+    /// Sets `tag_ids`, or leaves it out of the request when `None`. Use [`tag_ids_null`](Self::tag_ids_null) to send `null`.
     #[must_use]
     pub fn set_tag_ids(mut self, value: Option<Vec<TagId>>) -> Self {
-        self.tag_ids = value;
+        self.tag_ids = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `tag_ids`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn tag_ids_null(mut self) -> Self {
+        self.tag_ids = Some(None);
         self
     }
     /// Sets `taken_after`.
@@ -5615,10 +5882,10 @@ impl StatisticsSearchDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`String`] |  |  |
-/// | `in_` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `ne` | [`String`] |  |  |
-/// | `not_in` | [`Vec<String>`](::std::vec::Vec) |  |  |
+/// | `eq` | [`String`](::std::string::String) |  |  |
+/// | `in_` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `ne` | [`String`](::std::string::String) |  |  |
+/// | `not_in` | [`Vec<String>`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/StringFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -5688,21 +5955,29 @@ impl StringFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `eq` | [`String`] |  |  |
-/// | `in_` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `ne` | [`String`] |  |  |
-/// | `not_in` | [`Vec<String>`](::std::vec::Vec) |  |  |
+/// | `eq` | [`String`](::std::string::String) |  |  |
+/// | `in_` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `ne` | [`String`](::std::string::String) |  |  |
+/// | `not_in` | [`Vec<String>`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/StringFilterNullable>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct StringFilterNullable {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<String>>,
     #[serde(rename = "in", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub in_: Vec<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<String>>,
     #[serde(rename = "notIn", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub not_in: Vec<String>,
 }
@@ -5722,13 +5997,19 @@ impl StringFilterNullable {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: impl Into<String>) -> Self {
-        self.eq = Some(value.into());
+        self.eq = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<String>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `in_`.
@@ -5740,13 +6021,19 @@ impl StringFilterNullable {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: impl Into<String>) -> Self {
-        self.ne = Some(value.into());
+        self.ne = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<String>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
     /// Sets `not_in`.
@@ -5761,14 +6048,14 @@ impl StringFilterNullable {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `ends_with` | [`String`] |  |  |
-/// | `eq` | [`String`] |  |  |
-/// | `in_` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `like` | [`String`] |  |  |
-/// | `ne` | [`String`] |  |  |
-/// | `not_in` | [`Vec<String>`](::std::vec::Vec) |  |  |
-/// | `not_like` | [`String`] |  |  |
-/// | `starts_with` | [`String`] |  |  |
+/// | `ends_with` | [`String`](::std::string::String) |  |  |
+/// | `eq` | [`String`](::std::string::String) |  |  |
+/// | `in_` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `like` | [`String`](::std::string::String) |  |  |
+/// | `ne` | [`String`](::std::string::String) |  |  |
+/// | `not_in` | [`Vec<String>`](::std::string::String) |  |  |
+/// | `not_like` | [`String`](::std::string::String) |  |  |
+/// | `starts_with` | [`String`](::std::string::String) |  |  |
 ///
 /// See: <https://api.immich.app/models/StringPatternFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -5776,14 +6063,22 @@ impl StringFilterNullable {
 pub struct StringPatternFilter {
     #[serde(rename = "endsWith", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ends_with: Option<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub eq: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub eq: Option<Option<String>>,
     #[serde(rename = "in", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub in_: Vec<String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub like: Option<String>,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub ne: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub ne: Option<Option<String>>,
     #[serde(rename = "notIn", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub not_in: Vec<String>,
     #[serde(rename = "notLike", default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -5827,13 +6122,19 @@ impl StringPatternFilter {
     /// Sets `eq`.
     #[must_use]
     pub fn eq(mut self, value: impl Into<String>) -> Self {
-        self.eq = Some(value.into());
+        self.eq = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `eq`.
+    /// Sets `eq`, or leaves it out of the request when `None`. Use [`eq_null`](Self::eq_null) to send `null`.
     #[must_use]
     pub fn set_eq(mut self, value: Option<String>) -> Self {
-        self.eq = value;
+        self.eq = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `eq`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn eq_null(mut self) -> Self {
+        self.eq = Some(None);
         self
     }
     /// Sets `in_`.
@@ -5857,13 +6158,19 @@ impl StringPatternFilter {
     /// Sets `ne`.
     #[must_use]
     pub fn ne(mut self, value: impl Into<String>) -> Self {
-        self.ne = Some(value.into());
+        self.ne = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `ne`.
+    /// Sets `ne`, or leaves it out of the request when `None`. Use [`ne_null`](Self::ne_null) to send `null`.
     #[must_use]
     pub fn set_ne(mut self, value: Option<String>) -> Self {
-        self.ne = value;
+        self.ne = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `ne`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn ne_null(mut self) -> Self {
+        self.ne = Some(None);
         self
     }
     /// Sets `not_in`.
@@ -5902,7 +6209,7 @@ impl StringPatternFilter {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `matches` | [`String`] | ✓ |  |
+/// | `matches` | [`String`](::std::string::String) | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/StringSimilarityFilter>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

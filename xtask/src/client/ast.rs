@@ -2,7 +2,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::visit_mut::VisitMut;
 
-use super::openapi::{BodyKind, EndpointDef, ParamDef, ParamLocation};
+use super::openapi::{BodyDef, BodyKind, EndpointDef, ParamDef, ParamLocation, UPLOAD_RESPONSE};
 use crate::common::{camel_to_snake, snake_to_camel};
 
 struct TypeReplacer<'a, S: std::hash::BuildHasher> {
@@ -42,10 +42,15 @@ pub(crate) fn param_ident(_endpoint: &EndpointDef, param_name: &str) -> proc_mac
 }
 
 pub(crate) fn deprecated_attr(endpoint: &EndpointDef) -> TokenStream {
-    if endpoint.deprecated {
-        quote! { #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")] }
+    if !endpoint.deprecated {
+        return quote! {};
+    }
+    if let Some(since) = &endpoint.deprecated_since {
+        // rustdoc shows `since` as if it were a version of this crate, so the note names Immich.
+        let note = format!("Deprecated since Immich v{since}.");
+        quote! { #[deprecated(since = #since, note = #note)] }
     } else {
-        quote! {}
+        quote! { #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")] }
     }
 }
 
@@ -105,6 +110,19 @@ pub fn emit_client_module<S: std::hash::BuildHasher>(
     }
 }
 
+/// Still in the spec of `removeUserFromAlbum`, but Immich v4 refuses "me".
+const OUTDATED_ME_DOC: &str = r#" Use an ID of "me" to leave a shared album."#;
+
+/// What the spec does not say about an operation.
+fn extra_doc(operation_id: &str) -> Option<&'static str> {
+    match operation_id {
+        "startUpload" => Some(include_str!("start_upload.md")),
+        "resumeUpload" => Some(include_str!("resume_upload.md")),
+        "removeUserFromAlbum" => Some("This method takes a `UserId`: give your own ID to leave the album."),
+        _ => None,
+    }
+}
+
 fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
     let mut doc_lines = Vec::new();
     if let Some(summary) = &endpoint.summary {
@@ -117,7 +135,7 @@ fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
         if !doc_lines.is_empty() {
             doc_lines.push(String::new());
         }
-        for line in desc.lines() {
+        for line in desc.replace(OUTDATED_ME_DOC, "").lines() {
             let s = crate::common::doc::sanitize_doc_line(line);
             if s.is_empty() {
                 doc_lines.push(String::new());
@@ -132,6 +150,11 @@ fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
             endpoint.method.to_uppercase(),
             endpoint.path
         ));
+    }
+
+    if let Some(doc) = extra_doc(&endpoint.operation_id) {
+        doc_lines.push(String::new());
+        doc_lines.extend(doc.lines().map(|line| format!(" {line}")));
     }
 
     let all_params_len = endpoint.params.len() + usize::from(endpoint.body.is_some());
@@ -174,6 +197,12 @@ fn build_doc_lines(module_path: &str, endpoint: &EndpointDef) -> Vec<String> {
                 }
                 BodyKind::Json => {
                     doc_lines.push(format!(" | `body` | `{}` | ✓ | JSON request body |", body.rust_type));
+                }
+                BodyKind::Binary { content_type } => {
+                    doc_lines.push(format!(
+                        " | `body` | `{}` | ✓ | `{content_type}` request body |",
+                        body.rust_type
+                    ));
                 }
             }
         }
@@ -284,13 +313,8 @@ pub(crate) fn emit_endpoint<S: std::hash::BuildHasher>(
     let doc_lines = build_doc_lines(module_path, endpoint);
 
     let method_upper = endpoint.method.to_uppercase();
-    let reqwest_method = match method_upper.as_str() {
-        "POST" => quote! { reqwest::Method::POST },
-        "PUT" => quote! { reqwest::Method::PUT },
-        "DELETE" => quote! { reqwest::Method::DELETE },
-        "PATCH" => quote! { reqwest::Method::PATCH },
-        _ => quote! { reqwest::Method::GET },
-    };
+    let method_ident = format_ident!("{method_upper}");
+    let reqwest_method = quote! { reqwest::Method::#method_ident };
 
     let ret_type = if let Some(t) = &endpoint.response_type {
         let ty = map_type(t, type_map);
@@ -302,8 +326,13 @@ pub(crate) fn emit_endpoint<S: std::hash::BuildHasher>(
     let trace_module = module_path;
     let module_struct_name = snake_to_camel(last_part);
 
-    let return_stmt = if endpoint.response_type.is_some() {
-        if endpoint.is_raw_response {
+    let return_stmt = if let Some(response_type) = &endpoint.response_type {
+        if response_type == UPLOAD_RESPONSE {
+            quote! {
+                let raw_response = self.client.execute_stream(#trace_module, request).await?;
+                crate::UploadResponse::from_response(raw_response).await
+            }
+        } else if endpoint.is_raw_response {
             quote! {
                 let raw_response = self.client.execute_stream(#trace_module, request).await?;
                 Ok(crate::ByteStream::new(raw_response))
@@ -335,6 +364,49 @@ pub(crate) fn emit_endpoint<S: std::hash::BuildHasher>(
         &ret_type,
         &return_stmt,
     )
+}
+
+/// `Debug` implementation of a builder whose query opens a shared link or whose body is raw bytes, printing
+/// `"[REDACTED]"` in place of the `key` and `slug` values and the length of the bytes. `None` when the builder holds none
+/// of them: it derives `Debug`.
+fn redacted_debug_impl(builder_ident: &proc_macro2::Ident, endpoint: &EndpointDef) -> Option<TokenStream> {
+    let opens_shared_link =
+        |param: &ParamDef| param.in_ == ParamLocation::Query && matches!(param.name.as_str(), "key" | "slug");
+    let is_binary = |body: &BodyDef| matches!(body.kind, BodyKind::Binary { .. });
+    let has_binary_body = endpoint.body.as_ref().is_some_and(is_binary);
+    if !has_binary_body && !endpoint.params.iter().any(opens_shared_link) {
+        return None;
+    }
+
+    let builder_name = builder_ident.to_string();
+    let param_fields = endpoint.params.iter().map(|param| {
+        let ident = param_ident(endpoint, &param.name);
+        let name = ident.to_string();
+        let value = match (opens_shared_link(param), param.required) {
+            (false, _) => quote! { self.#ident },
+            (true, true) => quote! { "[REDACTED]" },
+            (true, false) => quote! { self.#ident.as_ref().map(|_| "[REDACTED]") },
+        };
+        quote! { .field(#name, &#value) }
+    });
+    let body_field = endpoint.body.as_ref().map(|body| match body.kind {
+        BodyKind::Multipart => quote! { .field("form", &self.form) },
+        BodyKind::Json | BodyKind::FormUrlEncoded => quote! { .field("body", &self.body) },
+        BodyKind::Binary { .. } => quote! { .field("body", &format_args!("{} bytes", self.body.len())) },
+    });
+
+    Some(quote! {
+        impl std::fmt::Debug for #builder_ident<'_> {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.debug_struct(#builder_name)
+                    .field("client", &self.client)
+                    .field("request_config", &self.request_config)
+                    #(#param_fields)*
+                    #body_field
+                    .finish()
+            }
+        }
+    })
 }
 
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
@@ -561,7 +633,7 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
                 builder_fields.push(quote! { form: reqwest::multipart::Form });
                 builder_inits.push(quote! { form });
             }
-            BodyKind::Json | BodyKind::FormUrlEncoded => {
+            BodyKind::Json | BodyKind::FormUrlEncoded | BodyKind::Binary { .. } => {
                 let body_ty = map_type(&body.rust_type, type_map);
                 req_fn_args.push(quote! { body: impl Into<#body_ty> });
                 builder_fields.push(quote! { body: #body_ty });
@@ -654,22 +726,32 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
                     request = request.json(&self.body);
                 };
             }
+            BodyKind::Binary { content_type } => {
+                request_builder = quote! {
+                    #request_builder
+                    request = request
+                        .header(reqwest::header::CONTENT_TYPE, #content_type)
+                        .body(self.body);
+                };
+            }
         }
     }
 
-    let derive_tokens = if is_multipart {
-        quote! { #[derive(Debug)] }
-    } else {
-        quote! { #[derive(Debug, Clone)] }
+    let debug_impl = redacted_debug_impl(&builder_ident, endpoint);
+    let derive_tokens = match (is_multipart, debug_impl.is_some()) {
+        (true, true) => quote! {},
+        (true, false) => quote! { #[derive(Debug)] },
+        (false, true) => quote! { #[derive(Clone)] },
+        (false, false) => quote! { #[derive(Debug, Clone)] },
     };
 
-    let (into_paginator_tokens, paginator_struct_tokens) = if endpoint.operation_id == "searchAssets" {
-        crate::client::paginator::generate_search_body_paginator(&builder_ident, "search_assets")
-    } else if endpoint.operation_id == "searchSmart" {
-        crate::client::paginator::generate_search_body_paginator(&builder_ident, "search_smart")
-    } else {
-        crate::client::paginator::generate_paginator(&builder_ident, endpoint, type_map)
-    };
+    let (into_paginator_tokens, paginator_struct_tokens) =
+        if matches!(endpoint.operation_id.as_str(), "searchAssets" | "searchSmart") {
+            let has_cursor = endpoint.body.as_ref().is_some_and(|body| body.has_cursor);
+            crate::client::paginator::generate_search_body_paginator(&builder_ident, has_cursor)
+        } else {
+            crate::client::paginator::generate_paginator(&builder_ident, endpoint, type_map)
+        };
 
     let builder_doc = format!(" Fluent request builder for [`{module_struct_name}::{fn_name}`].");
     let builder_impl_header = if into_paginator_tokens.is_empty() {
@@ -685,6 +767,8 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
         pub struct #builder_ident<'a> {
             #(#builder_fields),*
         }
+
+        #debug_impl
 
         #builder_impl_header {
             #(#setters)*

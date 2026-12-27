@@ -28,7 +28,7 @@ async fn main() -> Result<()> {
         .context("failed to build Immich client")?;
 
     let path = std::path::Path::new(&file_path);
-    let options = UploadOptions::new(path).device_id("immich-rs-example");
+    let options = UploadOptions::new(path);
 
     let response = client.upload_asset(options).await.context("failed to upload asset")?;
 

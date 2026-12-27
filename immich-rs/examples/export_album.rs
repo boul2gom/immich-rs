@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use anyhow::{Context, Result};
 use futures_util::StreamExt;
 use immich_rs::ImmichClient;
+use immich_rs::models::id::AlbumId;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -24,7 +25,10 @@ async fn main() -> Result<()> {
     let client = ImmichClient::from_env()
         .context("Failed to initialize ImmichClient from IMMICH_INSTANCE_URL and IMMICH_API_KEY")?;
 
-    println!("🔍 Searching for albums on {}", client.base_url());
+    println!(
+        "🔍 Searching for albums on {}",
+        client.base_url().host_str().unwrap_or("unknown host")
+    );
     let albums = client
         .albums()
         .get_all_albums()
@@ -42,19 +46,21 @@ async fn main() -> Result<()> {
         target_album.album_name, target_album.id, target_album.asset_count
     );
 
-    let search_res = client
+    let assets: Vec<_> = client
         .search()
         .search_assets(immich_models::search::MetadataSearchDTO::new().album_ids(vec![target_album.id]))
+        .into_paginator()
+        .items()
+        .try_collect()
         .await
         .context("Failed to fetch album assets")?;
 
-    let assets = search_res.assets.items;
     if assets.is_empty() {
         println!("⚠️ Album contains no downloadable assets.");
         return Ok(());
     }
 
-    let out_dir = PathBuf::from("exported_albums").join(&target_album.album_name);
+    let out_dir = PathBuf::from("exported_albums").join(safe_dir_name(&target_album.album_name, target_album.id));
     tokio::fs::create_dir_all(&out_dir)
         .await
         .with_context(|| format!("Failed to create destination folder: {}", out_dir.display()))?;
@@ -112,4 +118,44 @@ async fn main() -> Result<()> {
         out_dir.display()
     );
     Ok(())
+}
+
+/// Turns an album name into one folder name that cannot lead outside the export folder.
+fn safe_dir_name(album_name: &str, album_id: AlbumId) -> String {
+    // Windows drops trailing dots and spaces, so ".. " would still mean the parent folder.
+    if album_name.chars().all(|c| c == '.' || c.is_whitespace()) {
+        return album_id.to_string();
+    }
+    // `:` starts a drive path on Windows, such as `C:folder`.
+    album_name.replace(['/', '\\', ':'], "_")
+}
+
+#[cfg(test)]
+mod tests {
+    use uuid::Uuid;
+
+    use super::*;
+
+    #[test]
+    fn safe_dir_name_stays_inside_the_export_folder() {
+        let id = AlbumId::from(Uuid::from_u128(7));
+        let id_name = id.to_string();
+
+        for (album_name, expected) in [
+            ("Vacances", "Vacances"),
+            ("St. John's ...", "St. John's ..."),
+            ("a/b", "a_b"),
+            ("a\\b", "a_b"),
+            ("../../etc", ".._.._etc"),
+            ("/etc", "_etc"),
+            ("C:evil", "C_evil"),
+            ("..", &id_name),
+            (".", &id_name),
+            ("", &id_name),
+            ("   ", &id_name),
+            (".. .", &id_name),
+        ] {
+            assert_eq!(safe_dir_name(album_name, id), expected, "{album_name:?}");
+        }
+    }
 }

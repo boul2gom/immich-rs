@@ -1,12 +1,13 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `shared_links`.
 
 pub use crate::albums::AlbumResponseDTO;
 pub use crate::assets::AssetResponseDTO;
 pub use crate::id::{AlbumId, AssetId, SharedLinkId, UserId};
+pub use crate::redact::Redact;
 
 /// Error reason if failed
 ///
@@ -148,7 +149,7 @@ impl AssetIdsDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `error` | [`AssetIdErrorReason`] |  |  |
 /// | `success` | `bool` | ✓ | Whether operation succeeded |
 ///
@@ -206,15 +207,15 @@ impl AssetIdsResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_id` | [`AlbumId`](crate::id::AlbumId) |  | Album ID (for album sharing) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `album_id` | [`AlbumId`] |  | Album ID (for album sharing) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `allow_download` | `bool` |  | Allow downloads |
 /// | `allow_upload` | `bool` |  | Allow uploads |
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) |  | Asset IDs (for individual assets) |
-/// | `description` | [`String`] |  | Link description |
-/// | `expires_at` | [`DateTime`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `password` | [`String`] |  | Link password |
+/// | `description` | [`String`](::std::string::String) |  | Link description |
+/// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | Link password |
 /// | `show_metadata` | `bool` |  | Show metadata |
-/// | `slug` | [`String`] |  | Custom URL slug |
+/// | `slug` | [`Redact<String>`](crate::redact::Redact) |  | Custom URL slug |
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SharedLinkCreateDto>
@@ -228,30 +229,43 @@ pub struct SharedLinkCreateDTO {
     #[serde(rename = "allowDownload", default = "crate::common::defaults::default_bool::<true>")]
     pub allow_download: bool,
     /// Allow uploads
-    #[serde(
-        rename = "allowUpload",
-        default,
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub allow_upload: Option<bool>,
+    #[serde(rename = "allowUpload", default)]
+    pub allow_upload: bool,
     /// Asset IDs (for individual assets)
     #[serde(rename = "assetIds", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub asset_ids: Vec<AssetId>,
     /// Link description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
-    /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
-    #[serde(rename = "expiresAt", skip_serializing_if = "::std::option::Option::is_none")]
-    pub expires_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
+    /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        rename = "expiresAt",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub expires_at: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
     /// Link password
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub password: Option<Option<Redact<String>>>,
     /// Show metadata
     #[serde(rename = "showMetadata", default = "crate::common::defaults::default_bool::<true>")]
     pub show_metadata: bool,
     /// Custom URL slug
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub slug: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub slug: Option<Option<Redact<String>>>,
     /// (required)
     #[serde(rename = "type")]
     pub type_: SharedLinkType,
@@ -265,7 +279,7 @@ impl SharedLinkCreateDTO {
         Self {
             album_id: None,
             allow_download: crate::common::defaults::default_bool::<true>(),
-            allow_upload: None,
+            allow_upload: <bool>::default(),
             asset_ids: Vec::new(),
             description: None,
             expires_at: None,
@@ -296,12 +310,6 @@ impl SharedLinkCreateDTO {
     /// Sets `allow_upload`.
     #[must_use]
     pub fn allow_upload(mut self, value: bool) -> Self {
-        self.allow_upload = Some(value);
-        self
-    }
-    /// Sets or clears `allow_upload`.
-    #[must_use]
-    pub fn set_allow_upload(mut self, value: Option<bool>) -> Self {
         self.allow_upload = value;
         self
     }
@@ -314,37 +322,55 @@ impl SharedLinkCreateDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `expires_at`.
     #[must_use]
     pub fn expires_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.expires_at = Some(value);
+        self.expires_at = Some(Some(value));
         self
     }
-    /// Sets or clears `expires_at`.
+    /// Sets `expires_at`, or leaves it out of the request when `None`. Use [`expires_at_null`](Self::expires_at_null) to send `null`.
     #[must_use]
     pub fn set_expires_at(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.expires_at = value;
+        self.expires_at = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `expires_at`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn expires_at_null(mut self) -> Self {
+        self.expires_at = Some(None);
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Some(Redact::new(value.into())));
         self
     }
-    /// Sets or clears `password`.
+    /// Sets `password`, or leaves it out of the request when `None`. Use [`password_null`](Self::password_null) to send `null`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new).map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `password`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn password_null(mut self) -> Self {
+        self.password = Some(None);
         self
     }
     /// Sets `show_metadata`.
@@ -356,13 +382,19 @@ impl SharedLinkCreateDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(value.into());
+        self.slug = Some(Some(Redact::new(value.into())));
         self
     }
-    /// Sets or clears `slug`.
+    /// Sets `slug`, or leaves it out of the request when `None`. Use [`slug_null`](Self::slug_null) to send `null`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value;
+        self.slug = value.map(Redact::new).map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `slug`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn slug_null(mut self) -> Self {
+        self.slug = Some(None);
         self
     }
     /// Sets `type_`.
@@ -379,11 +411,11 @@ impl SharedLinkCreateDTO {
 /// |-------|------|:--------:|-------------|
 /// | `allow_download` | `bool` |  | Allow downloads |
 /// | `allow_upload` | `bool` |  | Allow uploads |
-/// | `description` | [`String`] |  | Link description |
-/// | `expires_at` | [`DateTime`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `password` | [`String`] |  | Link password |
+/// | `description` | [`String`](::std::string::String) |  | Link description |
+/// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | Link password |
 /// | `show_metadata` | `bool` |  | Show metadata |
-/// | `slug` | [`String`] |  | Custom URL slug |
+/// | `slug` | [`Redact<String>`](crate::redact::Redact) |  | Custom URL slug |
 ///
 /// See: <https://api.immich.app/models/SharedLinkEditDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -404,14 +436,27 @@ pub struct SharedLinkEditDTO {
     )]
     pub allow_upload: Option<bool>,
     /// Link description
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
-    /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
-    #[serde(rename = "expiresAt", skip_serializing_if = "::std::option::Option::is_none")]
-    pub expires_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
+    /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+    #[serde(
+        rename = "expiresAt",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub expires_at: Option<Option<::chrono::DateTime<::chrono::offset::Utc>>>,
     /// Link password
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub password: Option<Option<Redact<String>>>,
     /// Show metadata
     #[serde(
         rename = "showMetadata",
@@ -420,8 +465,12 @@ pub struct SharedLinkEditDTO {
     )]
     pub show_metadata: Option<bool>,
     /// Custom URL slug
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub slug: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub slug: Option<Option<Redact<String>>>,
 }
 
 impl SharedLinkEditDTO {
@@ -466,37 +515,55 @@ impl SharedLinkEditDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `expires_at`.
     #[must_use]
     pub fn expires_at(mut self, value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
-        self.expires_at = Some(value);
+        self.expires_at = Some(Some(value));
         self
     }
-    /// Sets or clears `expires_at`.
+    /// Sets `expires_at`, or leaves it out of the request when `None`. Use [`expires_at_null`](Self::expires_at_null) to send `null`.
     #[must_use]
     pub fn set_expires_at(mut self, value: Option<::chrono::DateTime<::chrono::offset::Utc>>) -> Self {
-        self.expires_at = value;
+        self.expires_at = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `expires_at`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn expires_at_null(mut self) -> Self {
+        self.expires_at = Some(None);
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Some(Redact::new(value.into())));
         self
     }
-    /// Sets or clears `password`.
+    /// Sets `password`, or leaves it out of the request when `None`. Use [`password_null`](Self::password_null) to send `null`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new).map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `password`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn password_null(mut self) -> Self {
+        self.password = Some(None);
         self
     }
     /// Sets `show_metadata`.
@@ -514,13 +581,19 @@ impl SharedLinkEditDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(value.into());
+        self.slug = Some(Some(Redact::new(value.into())));
         self
     }
-    /// Sets or clears `slug`.
+    /// Sets `slug`, or leaves it out of the request when `None`. Use [`slug_null`](Self::slug_null) to send `null`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value;
+        self.slug = value.map(Redact::new).map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `slug`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn slug_null(mut self) -> Self {
+        self.slug = Some(None);
         self
     }
 }
@@ -529,14 +602,14 @@ impl SharedLinkEditDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `password` | [`String`] | ✓ | Shared link password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | Shared link password |
 ///
 /// See: <https://api.immich.app/models/SharedLinkLoginDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkLoginDTO {
     /// Shared link password (required)
-    pub password: String,
+    pub password: Redact<String>,
 }
 
 impl SharedLinkLoginDTO {
@@ -545,13 +618,13 @@ impl SharedLinkLoginDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(password: impl Into<String>) -> Self {
         Self {
-            password: password.into(),
+            password: Redact::new(password.into()),
         }
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Redact::new(value.into());
         self
     }
 }
@@ -564,16 +637,16 @@ impl SharedLinkLoginDTO {
 /// | `allow_download` | `bool` | ✓ | Allow downloads |
 /// | `allow_upload` | `bool` | ✓ | Allow uploads |
 /// | `assets` | [`Vec<AssetResponseDTO>`](crate::assets::AssetResponseDTO) | ✓ |  |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `description` | [`String`] | ✓ | Link description |
-/// | `expires_at` | [`DateTime`](::chrono::DateTime) | ✓ | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `id` | [`SharedLinkId`](crate::id::SharedLinkId) | ✓ | Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `key` | [`String`] | ✓ | Encryption key (base64url) |
-/// | `password` | [`String`] | ✓ | Has password |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `description` | [`String`](::std::string::String) | ✓ | Link description |
+/// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `id` | [`SharedLinkId`] | ✓ | Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `key` | [`Redact<String>`](crate::redact::Redact) | ✓ | Encryption key (base64url) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | Has password |
 /// | `show_metadata` | `bool` | ✓ | Show metadata |
-/// | `slug` | [`String`] | ✓ | Custom URL slug |
+/// | `slug` | [`Redact<String>`](crate::redact::Redact) | ✓ | Custom URL slug |
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_id` | [`UserId`] | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/SharedLinkResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
@@ -589,25 +662,25 @@ pub struct SharedLinkResponseDTO {
     pub allow_upload: bool,
     /// (required)
     pub assets: Vec<AssetResponseDTO>,
-    /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "createdAt")]
     pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Link description (required)
     pub description: Option<String>,
-    /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Expiration date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "expiresAt")]
     pub expires_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
     /// Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: SharedLinkId,
     /// Encryption key (base64url) (required)
-    pub key: String,
+    pub key: Redact<String>,
     /// Has password (required)
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// Show metadata (required)
     #[serde(rename = "showMetadata")]
     pub show_metadata: bool,
     /// Custom URL slug (required)
-    pub slug: Option<String>,
+    pub slug: Option<Redact<String>>,
     /// (required)
     #[serde(rename = "type")]
     pub type_: SharedLinkType,
@@ -640,7 +713,7 @@ impl SharedLinkResponseDTO {
             description: None,
             expires_at: None,
             id: id.into(),
-            key: key.into(),
+            key: Redact::new(key.into()),
             password: None,
             show_metadata,
             slug: None,
@@ -717,19 +790,19 @@ impl SharedLinkResponseDTO {
     /// Sets `key`.
     #[must_use]
     pub fn key(mut self, value: impl Into<String>) -> Self {
-        self.key = value.into();
+        self.key = Redact::new(value.into());
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `show_metadata`.
@@ -741,13 +814,13 @@ impl SharedLinkResponseDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(value.into());
+        self.slug = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `slug`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value;
+        self.slug = value.map(Redact::new);
         self
     }
     /// Sets `type_`.

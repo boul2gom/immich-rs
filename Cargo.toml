@@ -11,8 +11,9 @@ pre-release-commit-message = "chore: release v{{version}}"
 tag-message = "chore: release v{{version}}"
 
 [workspace.package]
-version = "1.2.2"
+version = "3.1.0"
 edition = "2024"
+rust-version = "1.89"
 authors = ["boul2gom <contact@boul2gom.fr>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/boul2gom/immich-rs"
@@ -20,15 +21,15 @@ publish = true
 
 [workspace.dependencies]
 # Internal crates
-immich-models = { path = "immich-models", version = "1.2.2" }
+immich-models = { path = "immich-models", version = "3.1.0" }
 
 # Serialization
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 serde_urlencoded = "0.7.1"
 toml = "1.2.3"
-serde-saphyr = "3.1.0"
-uuid = { version = "1.29.3", features = ["serde"] }
+serde-saphyr = "3.2.0"
+uuid = { version = "1.30.0", features = ["serde"] }
 chrono = { version = "0.4.46", features = ["serde"] }
 
 # Concurrency & State
@@ -36,7 +37,7 @@ arc-swap = "1.9.5"
 bytes = "1.12.2"
 
 # Async & Network
-tokio = { version = "1.54.2" }
+tokio = { version = "1.55.0" }
 tokio-util = { version = "0.7.20" }
 reqwest = { version = "0.13.5", default-features = false }
 tower-service = "0.3.3"
@@ -50,15 +51,16 @@ httpdate = "1.0.4"
 http = "1.6.0"
 
 # Error & Observability
-thiserror = "2.0.21"
+thiserror = "2.0.24"
 anyhow = "1.0.105"
 tracing = "0.1.45"
 opentelemetry = { version = "0.33.1", default-features = false, features = ["metrics"] }
 
 # Real-time & WASM
 rust_socketio = { version = "0.6.0", default-features = false, features = ["async"] }
+native-tls = "0.2.18"         # The only TLS backend rust_socketio accepts
 getrandom = { version = "0.4.4" }
-wasm-bindgen-futures = "0.4.80"
+wasm-bindgen-futures = "0.4.81"
 web-time = "1.1.0"
 gloo-timers = { version = "0.4.1", features = ["futures"] }
 
@@ -73,10 +75,10 @@ scopeguard = "1.2.0"
 # Code generation (xtask only)
 ureq = { version = "3.6.0", features = ["json"] }
 typify = "0.11.0"
-schemars = "=0.8.22"          # Strict pin — typify requires this exact version
+schemars = "=0.8.22"          # Pinned — typify requires ^0.8.22
 syn = { version = "3.0.10", features = ["full", "visit-mut", "extra-traits"] }
-prettyplease = "0.3.0"
-proc-macro2 = "1.0.107"
+prettyplease = "0.3.1"
+proc-macro2 = "1.0.112"
 quote = "1.0.47"
 heck = "0.5.0"
 
@@ -90,8 +92,9 @@ tempfile = "3.27.0"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 pretty_assertions = "1.4.1"
 insta = { version = "1.49.0", features = ["yaml"] }
-wasm-bindgen-test = "0.3.80"
+wasm-bindgen-test = "0.3.81"
 tokio-rustls = "0.26.6"
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
 rustls = { version = "0.23.49", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 rustls-pki-types = "1.16.0"
 

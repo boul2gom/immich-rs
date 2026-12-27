@@ -7,6 +7,8 @@ mod auth;
 mod builder;
 pub mod pagination_stream;
 pub mod raw_request;
+#[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+mod socket_tls;
 #[cfg(not(target_arch = "wasm32"))]
 mod tls;
 
@@ -28,13 +30,18 @@ pub(crate) struct ClientState {
     pub(crate) base_url: Url,
     pub(crate) auth: std::sync::Arc<arc_swap::ArcSwap<Auth>>,
     pub(crate) retry_policy: RetryPolicy,
+    #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+    pub(crate) default_headers: reqwest::header::HeaderMap,
+    /// TLS settings for live events: `None` without any, or why they cannot be applied.
+    #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
+    pub(crate) socket_tls: std::result::Result<Option<native_tls::TlsConnector>, String>,
 }
 
 impl std::fmt::Debug for ClientState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ClientState")
             .field("raw_http", &self.raw_http)
-            .field("base_url", &self.base_url)
+            .field("base_url", &crate::utils::without_userinfo(&self.base_url))
             .field("auth", &**self.auth.load())
             .field("retry_policy", &self.retry_policy)
             .finish_non_exhaustive()
@@ -162,7 +169,7 @@ impl ImmichClient {
     ) -> Result<immich_models::authentication::LoginResponseDTO> {
         let creds = immich_models::authentication::LoginCredentialDTO::new(email, password);
         let resp = self.authentication().login(creds).send().await?;
-        self.set_bearer_token(&resp.access_token)?;
+        self.set_bearer_token(resp.access_token.expose())?;
         Ok(resp)
     }
 
@@ -222,7 +229,8 @@ impl ImmichClient {
     ///
     /// # Errors
     ///
-    /// Returns an error if no valid Immich instance URL and API key could be discovered from any source.
+    /// Returns an error if a configuration file read before credentials are found is unreadable or malformed, or if
+    /// no source provides an Immich instance URL and API key.
     #[cfg(all(feature = "cli-config", not(target_arch = "wasm32")))]
     #[cfg_attr(docsrs, doc(cfg(all(feature = "cli-config", not(target_arch = "wasm32")))))]
     pub fn from_env_or_config() -> Result<Self> {

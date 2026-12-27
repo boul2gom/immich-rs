@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `memories`.
 
@@ -715,10 +715,9 @@ impl<'a> SearchMemoriesPaginator<'a> {
             let mut current_page = builder.page.unwrap_or(1);
             async_stream::try_stream! {
                 loop { let items = builder.clone().page(current_page).send(). await ?;
-                let count = items.len(); yield items; if count == 0 { break; } else if
-                let Some(expected) = builder.size { let count_i64 = i64::try_from(count)
-                .unwrap_or(i64::MAX); if count_i64 < expected { break; } } current_page
-                += 1; }
+                let count = items.len(); yield items; if count == 0 { break; } let
+                Some(expected) = builder.size else { break; }; if i64::try_from(count)
+                .unwrap_or(i64::MAX) < expected { break; } current_page += 1; }
             }
         };
         crate::client::PaginationStream::new(stream)
@@ -771,13 +770,13 @@ impl UpdateMemoryBuilder<'_> {
     pub async fn send(self) -> Result<MemoryResponseDTO, crate::Error> {
         tracing::trace!(
             module = "memories",
-            method = "PUT",
+            method = "PATCH",
             path = "/memories/{id}",
             "HTTP request"
         );
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("memories"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),

@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `timeline`.
 
@@ -10,13 +10,14 @@ use immich_models::id::{AlbumId, PersonId, TagId, UserId};
 use immich_models::timeline::{AssetOrderBy, TimeBucketAssetResponseDTO, TimeBucketsResponseDTO};
 
 /// Fluent request builder for [`Timeline::get_time_bucket`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetTimeBucketBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
     album_id: Option<AlbumId>,
     bbox: Option<String>,
+    has_coordinates: Option<bool>,
     is_favorite: Option<bool>,
     is_trashed: Option<bool>,
     key: Option<String>,
@@ -31,6 +32,32 @@ pub struct GetTimeBucketBuilder<'a> {
     with_coordinates: Option<bool>,
     with_partners: Option<bool>,
     with_stacked: Option<bool>,
+}
+
+impl std::fmt::Debug for GetTimeBucketBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTimeBucketBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("album_id", &self.album_id)
+            .field("bbox", &self.bbox)
+            .field("has_coordinates", &self.has_coordinates)
+            .field("is_favorite", &self.is_favorite)
+            .field("is_trashed", &self.is_trashed)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("order", &self.order)
+            .field("order_by", &self.order_by)
+            .field("person_id", &self.person_id)
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("tag_id", &self.tag_id)
+            .field("time_bucket", &self.time_bucket)
+            .field("user_id", &self.user_id)
+            .field("visibility", &self.visibility)
+            .field("with_coordinates", &self.with_coordinates)
+            .field("with_partners", &self.with_partners)
+            .field("with_stacked", &self.with_stacked)
+            .finish()
+    }
 }
 
 impl GetTimeBucketBuilder<'_> {
@@ -69,6 +96,16 @@ impl GetTimeBucketBuilder<'_> {
     /// Sets or clears `bbox`.
     pub fn set_bbox(mut self, value: Option<String>) -> Self {
         self.bbox = value;
+        self
+    }
+    /// Filter by GPS coordinates (true for assets with coordinates only, false for assets without)
+    pub fn has_coordinates(mut self, value: bool) -> Self {
+        self.has_coordinates = Some(value);
+        self
+    }
+    /// Sets or clears `hasCoordinates`.
+    pub fn set_has_coordinates(mut self, value: Option<bool>) -> Self {
+        self.has_coordinates = value;
         self
     }
     /// Filter by favorite status (true for favorites only, false for non-favorites only)
@@ -213,6 +250,8 @@ impl GetTimeBucketBuilder<'_> {
             album_id: Option<&'b AlbumId>,
             #[serde(rename = "bbox", skip_serializing_if = "Option::is_none")]
             bbox: Option<&'b String>,
+            #[serde(rename = "hasCoordinates", skip_serializing_if = "Option::is_none")]
+            has_coordinates: Option<&'b bool>,
             #[serde(rename = "isFavorite", skip_serializing_if = "Option::is_none")]
             is_favorite: Option<&'b bool>,
             #[serde(rename = "isTrashed", skip_serializing_if = "Option::is_none")]
@@ -253,6 +292,7 @@ impl GetTimeBucketBuilder<'_> {
         let query = QueryParams {
             album_id: self.album_id.as_ref(),
             bbox: self.bbox.as_ref(),
+            has_coordinates: self.has_coordinates.as_ref(),
             is_favorite: self.is_favorite.as_ref(),
             is_trashed: self.is_trashed.as_ref(),
             key: self.key.as_ref(),
@@ -286,13 +326,14 @@ impl<'a> std::future::IntoFuture for GetTimeBucketBuilder<'a> {
 }
 
 /// Fluent request builder for [`Timeline::get_time_buckets`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetTimeBucketsBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
     album_id: Option<AlbumId>,
     bbox: Option<String>,
+    has_coordinates: Option<bool>,
     is_favorite: Option<bool>,
     is_trashed: Option<bool>,
     key: Option<String>,
@@ -306,6 +347,31 @@ pub struct GetTimeBucketsBuilder<'a> {
     with_coordinates: Option<bool>,
     with_partners: Option<bool>,
     with_stacked: Option<bool>,
+}
+
+impl std::fmt::Debug for GetTimeBucketsBuilder<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTimeBucketsBuilder")
+            .field("client", &self.client)
+            .field("request_config", &self.request_config)
+            .field("album_id", &self.album_id)
+            .field("bbox", &self.bbox)
+            .field("has_coordinates", &self.has_coordinates)
+            .field("is_favorite", &self.is_favorite)
+            .field("is_trashed", &self.is_trashed)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("order", &self.order)
+            .field("order_by", &self.order_by)
+            .field("person_id", &self.person_id)
+            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
+            .field("tag_id", &self.tag_id)
+            .field("user_id", &self.user_id)
+            .field("visibility", &self.visibility)
+            .field("with_coordinates", &self.with_coordinates)
+            .field("with_partners", &self.with_partners)
+            .field("with_stacked", &self.with_stacked)
+            .finish()
+    }
 }
 
 impl GetTimeBucketsBuilder<'_> {
@@ -344,6 +410,16 @@ impl GetTimeBucketsBuilder<'_> {
     /// Sets or clears `bbox`.
     pub fn set_bbox(mut self, value: Option<String>) -> Self {
         self.bbox = value;
+        self
+    }
+    /// Filter by GPS coordinates (true for assets with coordinates only, false for assets without)
+    pub fn has_coordinates(mut self, value: bool) -> Self {
+        self.has_coordinates = Some(value);
+        self
+    }
+    /// Sets or clears `hasCoordinates`.
+    pub fn set_has_coordinates(mut self, value: Option<bool>) -> Self {
+        self.has_coordinates = value;
         self
     }
     /// Filter by favorite status (true for favorites only, false for non-favorites only)
@@ -488,6 +564,8 @@ impl GetTimeBucketsBuilder<'_> {
             album_id: Option<&'b AlbumId>,
             #[serde(rename = "bbox", skip_serializing_if = "Option::is_none")]
             bbox: Option<&'b String>,
+            #[serde(rename = "hasCoordinates", skip_serializing_if = "Option::is_none")]
+            has_coordinates: Option<&'b bool>,
             #[serde(rename = "isFavorite", skip_serializing_if = "Option::is_none")]
             is_favorite: Option<&'b bool>,
             #[serde(rename = "isTrashed", skip_serializing_if = "Option::is_none")]
@@ -526,6 +604,7 @@ impl GetTimeBucketsBuilder<'_> {
         let query = QueryParams {
             album_id: self.album_id.as_ref(),
             bbox: self.bbox.as_ref(),
+            has_coordinates: self.has_coordinates.as_ref(),
             is_favorite: self.is_favorite.as_ref(),
             is_trashed: self.is_trashed.as_ref(),
             key: self.key.as_ref(),
@@ -578,6 +657,7 @@ impl<'a> Timeline<'a> {
     /// |------|------|:--------:|-------------|
     /// | `album_id` | `AlbumId` |  | Filter assets belonging to a specific album |
     /// | `bbox` | `String` |  | Bounding box coordinates as west,south,east,north (WGS84) |
+    /// | `has_coordinates` | `bool` |  | Filter by GPS coordinates (true for assets with coordinates only, false for assets without) |
     /// | `is_favorite` | `bool` |  | Filter by favorite status (true for favorites only, false for non-favorites only) |
     /// | `is_trashed` | `bool` |  | Filter by trash status (true for trashed assets only, false for non-trashed only) |
     /// | `key` | `String` |  |  |
@@ -609,6 +689,7 @@ impl<'a> Timeline<'a> {
             request_config: crate::core::RequestConfig::default(),
             album_id: None,
             bbox: None,
+            has_coordinates: None,
             is_favorite: None,
             is_trashed: None,
             key: None,
@@ -635,6 +716,7 @@ impl<'a> Timeline<'a> {
     /// |------|------|:--------:|-------------|
     /// | `album_id` | `AlbumId` |  | Filter assets belonging to a specific album |
     /// | `bbox` | `String` |  | Bounding box coordinates as west,south,east,north (WGS84) |
+    /// | `has_coordinates` | `bool` |  | Filter by GPS coordinates (true for assets with coordinates only, false for assets without) |
     /// | `is_favorite` | `bool` |  | Filter by favorite status (true for favorites only, false for non-favorites only) |
     /// | `is_trashed` | `bool` |  | Filter by trash status (true for trashed assets only, false for non-trashed only) |
     /// | `key` | `String` |  |  |
@@ -665,6 +747,7 @@ impl<'a> Timeline<'a> {
             request_config: crate::core::RequestConfig::default(),
             album_id: None,
             bbox: None,
+            has_coordinates: None,
             is_favorite: None,
             is_trashed: None,
             key: None,

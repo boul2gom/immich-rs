@@ -1,4 +1,5 @@
 use super::openapi::SchemaDoc;
+use super::usage::SchemaUsage;
 use super::{HashMap, HashSet, Span, ToTokens, VisitMut, quote};
 
 /// Applies centralized type renaming (`Dto` casing, `SystemConfig*` -> `Config*`, inline `Dto` stripping)
@@ -681,6 +682,145 @@ pub fn transform_add_skip_serializing_if<S1: std::hash::BuildHasher, S2: std::ha
     }
 }
 
+/// Turns the optional and nullable fields of request schemas into `Option<Option<T>>`,
+/// so that an absent field and an explicit `null` are two different values.
+///
+/// # Panics
+/// Panics if the `x_null` setter of such a field would collide with an existing field.
+pub fn transform_tri_state_fields<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    schema_docs: &HashMap<String, SchemaDoc, S1>,
+    rename_map: &HashMap<String, String, S2>,
+    usage: &SchemaUsage,
+) {
+    for item in &mut file.items {
+        let syn::Item::Struct(s) = item else {
+            continue;
+        };
+        let rust_name = s.ident.to_string();
+        let original_name = rename_map.get(&rust_name).unwrap_or(&rust_name);
+        let Some(schema_doc) = schema_docs
+            .get(original_name)
+            .filter(|_| usage.is_request(original_name))
+        else {
+            continue;
+        };
+        let field_idents: HashSet<syn::Ident> = s.fields.iter().filter_map(|f| f.ident.clone()).collect();
+
+        for field in &mut s.fields {
+            let wire_name = get_wire_field_name(field);
+            let is_tri_state = schema_doc
+                .properties
+                .iter()
+                .any(|p| p.original_name == wire_name && p.nullable && !p.required);
+            let Some(field_ident) = field
+                .ident
+                .as_ref()
+                .filter(|_| is_tri_state && is_option_type(&field.ty))
+            else {
+                continue;
+            };
+            let null_setter = null_setter_ident(field_ident);
+            assert!(
+                !field_idents.contains(&null_setter),
+                "{rust_name} already has a field named `{null_setter}`, which is the null setter of `{field_ident}`"
+            );
+
+            rebuild_optional_serde_attr(field, Some("crate::serde_helpers::double_option"));
+            let ty = &field.ty;
+            field.ty = syn::parse_quote!(Option<#ty>);
+        }
+    }
+}
+
+/// Wraps the fields holding a secret in `immich_models::Redact`, whose `Debug` never prints them.
+/// Runs before the constructors and setters are generated, so that they keep taking the plain value.
+pub fn transform_redact_secrets<S: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    rename_map: &HashMap<String, String, S>,
+) {
+    for item in &mut file.items {
+        let syn::Item::Struct(s) = item else {
+            continue;
+        };
+        let struct_name = s.ident.to_string();
+        let schema = rename_map.get(&struct_name).unwrap_or(&struct_name);
+        for field in s.fields.iter_mut().filter(|f| f.ident.is_some()) {
+            if crate::common::secrets::is_secret_field(schema, &get_wire_field_name(field))
+                && let Some(redacted) = redacted_type(&field.ty)
+            {
+                field.ty = redacted;
+            }
+        }
+    }
+}
+
+/// The type with its text, list of texts or JSON value wrapped in `Redact` inside its `Option` layers, or `None` for any
+/// other type (`AuthStatusResponseDto.password` is a boolean).
+fn redacted_type(ty: &syn::Type) -> Option<syn::Type> {
+    if is_string_type(ty) || is_json_type(ty) || extract_vec_inner(ty).is_some_and(is_string_type) {
+        return Some(syn::parse_quote!(Redact<#ty>));
+    }
+    let inner = redacted_type(extract_option_inner(ty)?)?;
+    Some(syn::parse_quote!(Option<#inner>))
+}
+
+/// Turns the optional, non-nullable arrays of `PUT`/`PATCH` bodies into `Option<Vec<T>>`,
+/// so that an absent list and an empty one (which clears it) are two different values.
+pub fn transform_optional_update_lists<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    schema_docs: &HashMap<String, SchemaDoc, S1>,
+    rename_map: &HashMap<String, String, S2>,
+    usage: &SchemaUsage,
+) {
+    for item in &mut file.items {
+        let syn::Item::Struct(s) = item else {
+            continue;
+        };
+        let rust_name = s.ident.to_string();
+        let original_name = rename_map.get(&rust_name).unwrap_or(&rust_name);
+        let Some(schema_doc) = schema_docs
+            .get(original_name)
+            .filter(|_| usage.is_update(original_name))
+        else {
+            continue;
+        };
+
+        for field in &mut s.fields {
+            let wire_name = get_wire_field_name(field);
+            let is_optional_list = is_vec_type(&field.ty)
+                && schema_doc
+                    .properties
+                    .iter()
+                    .any(|p| p.original_name == wire_name && !p.nullable && !p.required);
+            if is_optional_list {
+                rebuild_optional_serde_attr(field, None);
+                let ty = &field.ty;
+                field.ty = syn::parse_quote!(Option<#ty>);
+            }
+        }
+    }
+}
+
+/// Replaces the serde attributes of a field with `rename` (kept), `default`, `skip_serializing_if = "Option::is_none"`
+/// and `deserialize_with` when given.
+fn rebuild_optional_serde_attr(field: &mut syn::Field, deserialize_with: Option<&str>) {
+    let rename = get_serde_rename(field).map(|name| quote! { rename = #name, });
+    let deserialize_with = deserialize_with.map(|path| quote! { , deserialize_with = #path });
+    field.attrs.retain(|a| !a.path().is_ident("serde"));
+    field.attrs.push(syn::parse_quote!(#[serde(
+        #rename
+        default,
+        skip_serializing_if = "Option::is_none"
+        #deserialize_with
+    )]));
+}
+
+/// Name of the method sending an explicit `null` for a field, without the `_` that escapes keywords (`type_`).
+fn null_setter_ident(field_ident: &syn::Ident) -> syn::Ident {
+    quote::format_ident!("{}_null", field_ident.to_string().trim_end_matches('_'))
+}
+
 #[must_use]
 pub fn is_option_type(ty: &syn::Type) -> bool {
     extract_option_inner(ty).is_some()
@@ -688,22 +828,19 @@ pub fn is_option_type(ty: &syn::Type) -> bool {
 
 #[must_use]
 pub fn extract_option_inner(ty: &syn::Type) -> Option<&syn::Type> {
-    if let syn::Type::Path(tp) = ty
-        && let Some(seg) = tp.path.segments.last()
-        && seg.ident == "Option"
-        && let syn::PathArguments::AngleBracketed(args) = &seg.arguments
-        && let Some(syn::GenericArgument::Type(inner_ty)) = args.args.first()
-    {
-        return Some(inner_ty);
-    }
-    None
+    extract_generic_inner(ty, "Option")
 }
 
 #[must_use]
 pub fn extract_vec_inner(ty: &syn::Type) -> Option<&syn::Type> {
+    extract_generic_inner(ty, "Vec")
+}
+
+/// `T` of a type written `name<T>`, whatever its path.
+fn extract_generic_inner<'a>(ty: &'a syn::Type, name: &str) -> Option<&'a syn::Type> {
     if let syn::Type::Path(tp) = ty
         && let Some(seg) = tp.path.segments.last()
-        && seg.ident == "Vec"
+        && seg.ident == name
         && let syn::PathArguments::AngleBracketed(args) = &seg.arguments
         && let Some(syn::GenericArgument::Type(inner_ty)) = args.args.first()
     {
@@ -720,6 +857,12 @@ pub fn is_vec_type(ty: &syn::Type) -> bool {
 #[must_use]
 pub fn is_string_type(ty: &syn::Type) -> bool {
     matches!(ty, syn::Type::Path(tp) if tp.path.segments.len() == 1 && tp.path.segments[0].ident == "String")
+}
+
+fn is_json_type(ty: &syn::Type) -> bool {
+    matches!(ty, syn::Type::Path(tp) if tp.path.segments.len() == 2
+        && tp.path.segments[0].ident == "serde_json"
+        && (tp.path.segments[1].ident == "Map" || tp.path.segments[1].ident == "Value"))
 }
 
 #[must_use]
@@ -916,7 +1059,10 @@ fn ergonomic_param_and_conv(
     param_ident: &syn::Ident,
     ty: &syn::Type,
 ) -> (proc_macro2::TokenStream, proc_macro2::TokenStream) {
-    if is_string_type(ty) || is_typed_id_type(ty) {
+    if let Some(secret_ty) = extract_generic_inner(ty, "Redact") {
+        let (param_sig, conv_expr) = ergonomic_param_and_conv(param_ident, secret_ty);
+        (param_sig, quote! { Redact::new(#conv_expr) })
+    } else if is_string_type(ty) || is_typed_id_type(ty) {
         (quote! { #param_ident: impl Into<#ty> }, quote! { #param_ident.into() })
     } else if let Some(elem_ty) = extract_vec_inner(ty) {
         if is_u8_type(elem_ty) {
@@ -1004,12 +1150,38 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
 
                 let setter_doc = format!(" Sets `{f_ident}`.");
                 if let Some(inner_ty) = extract_option_inner(f_ty) {
-                    let (param_sig, conv_expr) = ergonomic_param_and_conv(&value_ident, inner_ty);
+                    let nullable_ty = extract_option_inner(inner_ty);
+                    let value_ty = nullable_ty.unwrap_or(inner_ty);
+                    let null_ident = null_setter_ident(f_ident);
+                    let (param_sig, conv_expr) = ergonomic_param_and_conv(&value_ident, value_ty);
+                    let secret_ty = extract_generic_inner(value_ty, "Redact");
+                    let value_ty = secret_ty.unwrap_or(value_ty);
+                    let set_value = if secret_ty.is_some() {
+                        quote! { value.map(Redact::new) }
+                    } else {
+                        quote! { value }
+                    };
+                    let (some_expr, set_expr, set_doc) = if nullable_ty.is_some() {
+                        (
+                            quote! { Some(Some(#conv_expr)) },
+                            quote! { #set_value.map(Some) },
+                            format!(
+                                " Sets `{f_ident}`, or leaves it out of the request when `None`. \
+                                 Use [`{null_ident}`](Self::{null_ident}) to send `null`."
+                            ),
+                        )
+                    } else {
+                        (
+                            quote! { Some(#conv_expr) },
+                            set_value,
+                            format!(" Sets or clears `{f_ident}`."),
+                        )
+                    };
                     setters.push(quote! {
                         #[doc = #setter_doc]
                         #[must_use]
                         pub fn #f_ident(mut self, #param_sig) -> Self {
-                            self.#f_ident = Some(#conv_expr);
+                            self.#f_ident = #some_expr;
                             self
                         }
                     });
@@ -1017,12 +1189,25 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
                     let set_name = format!("set_{f_ident}");
                     if !field_names.contains(&set_name) {
                         let set_ident = quote::format_ident!("{set_name}");
-                        let set_doc = format!(" Sets or clears `{f_ident}`.");
                         setters.push(quote! {
                             #[doc = #set_doc]
                             #[must_use]
-                            pub fn #set_ident(mut self, value: Option<#inner_ty>) -> Self {
-                                self.#f_ident = value;
+                            pub fn #set_ident(mut self, value: Option<#value_ty>) -> Self {
+                                self.#f_ident = #set_expr;
+                                self
+                            }
+                        });
+                    }
+                    if nullable_ty.is_some() {
+                        let null_doc = format!(
+                            " Sends an explicit `null` for `{f_ident}`, which clears it \
+                             (or matches unset values in search filters)."
+                        );
+                        setters.push(quote! {
+                            #[doc = #null_doc]
+                            #[must_use]
+                            pub fn #null_ident(mut self) -> Self {
+                                self.#f_ident = Some(None);
                                 self
                             }
                         });
@@ -1081,6 +1266,39 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
     file.items = new_items;
 }
 
+/// Adds an associated constant per known value to the newtypes of integer enumerations.
+pub fn transform_add_integer_enum_constants<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    constants: &HashMap<String, Vec<(String, i64)>, S1>,
+    rename_map: &HashMap<String, String, S2>,
+) {
+    let mut new_items = Vec::with_capacity(file.items.len() + constants.len());
+    for item in file.items.drain(..) {
+        let constants_impl = if let syn::Item::Struct(s) = &item {
+            let ident = &s.ident;
+            let rust_name = ident.to_string();
+            constants
+                .get(rename_map.get(&rust_name).unwrap_or(&rust_name))
+                .map(|known| -> syn::Item {
+                    let names = known.iter().map(|(name, _)| quote::format_ident!("{name}"));
+                    let values = known
+                        .iter()
+                        .map(|(_, value)| proc_macro2::Literal::i64_unsuffixed(*value));
+                    syn::parse_quote! {
+                        impl #ident {
+                            #(pub const #names: Self = Self(#values);)*
+                        }
+                    }
+                })
+        } else {
+            None
+        };
+        new_items.push(item);
+        new_items.extend(constants_impl);
+    }
+    file.items = new_items;
+}
+
 // ─── Documentation injection ──────────────────────────────────────────────────
 
 pub fn transform_inject_docs<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::BuildHasher>(
@@ -1113,61 +1331,86 @@ impl<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::Buil
         self.schema_docs.get(original)
     }
 
-    fn format_doc_type(
-        &self,
-        struct_name: &str,
-        field_snake: &str,
-        type_hint: &str,
-        in_scope_types: &HashSet<String>,
-    ) -> String {
-        if let Some(id_name) = crate::common::id_mapping::resolve_struct_field_id(struct_name, field_snake) {
-            if type_hint.starts_with("Vec<") {
-                return format!("[`Vec<{id_name}>`](crate::id::{id_name})");
-            }
-            return format!("[`{id_name}`](crate::id::{id_name})");
+    /// Doc-table cell for a field type: its real Rust type, `Option` layers dropped (the "Required" column says it).
+    fn format_doc_type(&self, ty: &syn::Type, in_scope_types: &HashSet<String>) -> String {
+        let mut ty = ty;
+        while let Some(inner) = extract_option_inner(ty) {
+            ty = inner;
         }
+        let display = doc_type_display(ty);
+        let mut leaves = Vec::new();
+        doc_type_leaves(ty, &mut leaves);
+        let [leaf] = leaves.as_slice() else {
+            return format!("`{display}`");
+        };
+        if let Some(mod_path) = self.type_to_module.get(leaf) {
+            if *leaf == display && in_scope_types.contains(leaf) {
+                return format!("[`{leaf}`]");
+            }
+            return format!("[`{display}`](crate::{}::{leaf})", mod_path.replace('/', "::"));
+        }
+        let target = match leaf.as_str() {
+            "String" => "::std::string::String",
+            "Uuid" => "::uuid::Uuid",
+            "DateTime" => "::chrono::DateTime",
+            _ => return format!("`{display}`"),
+        };
+        format!("[`{display}`]({target})")
+    }
+}
 
-        if type_hint == "Uuid" {
-            return "[`Uuid`](::uuid::Uuid)".to_string();
-        }
-        if type_hint == "DateTime" {
-            return "[`DateTime`](::chrono::DateTime)".to_string();
-        }
-        if type_hint == "String" {
-            return "[`String`]".to_string();
-        }
-        if type_hint == "Bytes (as String)" {
-            return "`Vec<u8>`".to_string();
-        }
-        if let Some(inner) = type_hint.strip_prefix("Vec<").and_then(|s| s.strip_suffix('>')) {
-            if inner == "Uuid" {
-                return "[`Vec<Uuid>`](::uuid::Uuid)".to_string();
+/// Last-segment spelling of a type, generics included: `::std::vec::Vec<AlbumId>` -> `Vec<AlbumId>`.
+fn doc_type_display(ty: &syn::Type) -> String {
+    match ty {
+        syn::Type::Path(tp) => tp.path.segments.last().map_or_else(String::new, |seg| {
+            let args: Vec<String> = match &seg.arguments {
+                syn::PathArguments::AngleBracketed(a) => a
+                    .args
+                    .iter()
+                    .filter_map(|arg| match arg {
+                        syn::GenericArgument::Type(t) => Some(doc_type_display(t)),
+                        _ => None,
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            if args.is_empty() {
+                seg.ident.to_string()
+            } else {
+                format!("{}<{}>", seg.ident, args.join(", "))
             }
-            if inner == "DateTime" {
-                return "[`Vec<DateTime>`](::chrono::DateTime)".to_string();
-            }
-            if inner == "String" {
-                return "[`Vec<String>`](::std::vec::Vec)".to_string();
-            }
-            let rust_inner = crate::common::naming::rename_type(inner);
-            if let Some(mod_path) = self.type_to_module.get(&rust_inner) {
-                let mod_rs = mod_path.replace('/', "::");
-                return format!("[`Vec<{rust_inner}>`](crate::{mod_rs}::{rust_inner})");
-            }
-            return format!("`Vec<{rust_inner}>`");
-        }
-        if type_hint.chars().next().is_some_and(char::is_uppercase) {
-            let rust_type = crate::common::naming::rename_type(type_hint);
-            if let Some(mod_path) = self.type_to_module.get(&rust_type) {
-                if in_scope_types.contains(&rust_type) {
-                    return format!("[`{rust_type}`]");
+        }),
+        syn::Type::Tuple(t) => format!(
+            "({})",
+            t.elems.iter().map(doc_type_display).collect::<Vec<_>>().join(", ")
+        ),
+        other => other.to_token_stream().to_string(),
+    }
+}
+
+/// Named types a field type is made of, outermost container excluded: `Vec<AlbumId>` -> `[AlbumId]`.
+fn doc_type_leaves(ty: &syn::Type, out: &mut Vec<String>) {
+    match ty {
+        syn::Type::Path(tp) => {
+            let Some(seg) = tp.path.segments.last() else { return };
+            let before = out.len();
+            // `DateTime<Utc>`, `Redact<String>`: the container is the type worth linking.
+            if seg.ident != "DateTime"
+                && seg.ident != "Redact"
+                && let syn::PathArguments::AngleBracketed(a) = &seg.arguments
+            {
+                for arg in &a.args {
+                    if let syn::GenericArgument::Type(t) = arg {
+                        doc_type_leaves(t, out);
+                    }
                 }
-                let mod_rs = mod_path.replace('/', "::");
-                return format!("[`{rust_type}`](crate::{mod_rs}::{rust_type})");
             }
-            return format!("`{rust_type}`");
+            if out.len() == before {
+                out.push(seg.ident.to_string());
+            }
         }
-        format!("`{type_hint}`")
+        syn::Type::Tuple(t) => t.elems.iter().for_each(|e| doc_type_leaves(e, out)),
+        _ => {}
     }
 }
 
@@ -1269,13 +1512,11 @@ impl<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::Buil
                     }
                 }
                 for f in &item.fields {
-                    if let Some(inner) = extract_option_inner(&f.ty) {
-                        if let syn::Type::Path(tp) = inner
-                            && let Some(seg) = tp.path.segments.last()
-                        {
-                            in_scope_types.insert(seg.ident.to_string());
-                        }
-                    } else if let syn::Type::Path(tp) = &f.ty
+                    let mut ty = &f.ty;
+                    while let Some(inner) = extract_option_inner(ty) {
+                        ty = inner;
+                    }
+                    if let syn::Type::Path(tp) = ty
                         && let Some(seg) = tp.path.segments.last()
                     {
                         in_scope_types.insert(seg.ident.to_string());
@@ -1288,7 +1529,11 @@ impl<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher, S3: std::hash::Buil
                     let field_snake = crate::common::naming::to_snake_case(&prop.original_name);
                     let field_escaped = crate::common::naming::escape_rust_keyword(&field_snake);
                     let req = if prop.required { "✓" } else { "" };
-                    let type_display = self.format_doc_type(&rust_name, &field_snake, &prop.type_hint, &in_scope_types);
+                    let type_display = item
+                        .fields
+                        .iter()
+                        .find(|f| get_wire_field_name(f) == prop.original_name)
+                        .map_or_else(String::new, |f| self.format_doc_type(&f.ty, &in_scope_types));
                     let desc = crate::common::doc::sanitize_table_cell(prop.description.as_deref().unwrap_or(""));
                     doc_lines.push(format!("| `{field_escaped}` | {type_display} | {req} | {desc} |"));
                 }
