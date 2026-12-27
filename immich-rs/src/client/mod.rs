@@ -169,7 +169,7 @@ impl ImmichClient {
     ) -> Result<immich_models::authentication::LoginResponseDTO> {
         let creds = immich_models::authentication::LoginCredentialDTO::new(email, password);
         let resp = self.authentication().login(creds).send().await?;
-        self.set_bearer_token(&resp.access_token)?;
+        self.set_bearer_token(resp.access_token.expose())?;
         Ok(resp)
     }
 

@@ -20,10 +20,10 @@ pub(crate) enum ClientIdentity {
 impl std::fmt::Debug for ClientIdentity {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Pem { .. } => f.write_str("Pem(<redacted>)"),
-            Self::CombinedPem(_) => f.write_str("CombinedPem(<redacted>)"),
+            Self::Pem { .. } => f.write_str("Pem([REDACTED])"),
+            Self::CombinedPem(_) => f.write_str("CombinedPem([REDACTED])"),
             #[cfg(all(not(target_arch = "wasm32"), any(feature = "rustls", feature = "native-tls")))]
-            Self::Raw(_) => f.write_str("Raw(<redacted>)"),
+            Self::Raw(_) => f.write_str("Raw([REDACTED])"),
         }
     }
 }

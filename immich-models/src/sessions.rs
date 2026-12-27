@@ -5,6 +5,7 @@
 //! `OpenAPI` data models for `sessions`.
 
 pub use crate::id::SessionId;
+pub use crate::redact::Redact;
 
 /// `SessionCreateDTO`
 ///
@@ -112,11 +113,11 @@ impl SessionCreateDTO {
 /// | `expires_at` | [`String`](::std::string::String) |  | Expiration date |
 /// | `id` | [`SessionId`] | ✓ | Session ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_pending_sync_reset` | `bool` | ✓ | Is pending sync reset |
-/// | `token` | [`String`](::std::string::String) | ✓ | Session token |
+/// | `token` | [`Redact<String>`](crate::redact::Redact) | ✓ | Session token |
 /// | `updated_at` | [`String`](::std::string::String) | ✓ | Last update date |
 ///
 /// See: <https://api.immich.app/models/SessionCreateResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SessionCreateResponseDTO {
     /// App version (required)
@@ -146,27 +147,10 @@ pub struct SessionCreateResponseDTO {
     #[serde(rename = "isPendingSyncReset")]
     pub is_pending_sync_reset: bool,
     /// Session token (required)
-    pub token: String,
+    pub token: Redact<String>,
     /// Last update date (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
-}
-
-impl ::std::fmt::Debug for SessionCreateResponseDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SessionCreateResponseDTO")
-            .field("app_version", &self.app_version)
-            .field("created_at", &self.created_at)
-            .field("current", &self.current)
-            .field("device_os", &self.device_os)
-            .field("device_type", &self.device_type)
-            .field("expires_at", &self.expires_at)
-            .field("id", &self.id)
-            .field("is_pending_sync_reset", &self.is_pending_sync_reset)
-            .field("token", &"[REDACTED]")
-            .field("updated_at", &self.updated_at)
-            .finish()
-    }
 }
 
 impl SessionCreateResponseDTO {
@@ -190,7 +174,7 @@ impl SessionCreateResponseDTO {
             expires_at: None,
             id: id.into(),
             is_pending_sync_reset,
-            token: token.into(),
+            token: Redact::new(token.into()),
             updated_at: updated_at.into(),
         }
     }
@@ -269,7 +253,7 @@ impl SessionCreateResponseDTO {
     /// Sets `token`.
     #[must_use]
     pub fn token(mut self, value: impl Into<String>) -> Self {
-        self.token = value.into();
+        self.token = Redact::new(value.into());
         self
     }
     /// Sets `updated_at`.

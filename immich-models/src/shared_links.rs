@@ -7,6 +7,7 @@
 pub use crate::albums::AlbumResponseDTO;
 pub use crate::assets::AssetResponseDTO;
 pub use crate::id::{AlbumId, AssetId, SharedLinkId, UserId};
+pub use crate::redact::Redact;
 
 /// Error reason if failed
 ///
@@ -212,13 +213,13 @@ impl AssetIdsResponseDTO {
 /// | `asset_ids` | [`Vec<AssetId>`](crate::id::AssetId) |  | Asset IDs (for individual assets) |
 /// | `description` | [`String`](::std::string::String) |  | Link description |
 /// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `password` | [`String`](::std::string::String) |  | Link password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | Link password |
 /// | `show_metadata` | `bool` |  | Show metadata |
-/// | `slug` | [`String`](::std::string::String) |  | Custom URL slug |
+/// | `slug` | [`Redact<String>`](crate::redact::Redact) |  | Custom URL slug |
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/SharedLinkCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkCreateDTO {
     /// Album ID (for album sharing) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
@@ -254,7 +255,7 @@ pub struct SharedLinkCreateDTO {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub password: Option<Option<String>>,
+    pub password: Option<Option<Redact<String>>>,
     /// Show metadata
     #[serde(rename = "showMetadata", default = "crate::common::defaults::default_bool::<true>")]
     pub show_metadata: bool,
@@ -264,33 +265,10 @@ pub struct SharedLinkCreateDTO {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub slug: Option<Option<String>>,
+    pub slug: Option<Option<Redact<String>>>,
     /// (required)
     #[serde(rename = "type")]
     pub type_: SharedLinkType,
-}
-
-impl ::std::fmt::Debug for SharedLinkCreateDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SharedLinkCreateDTO")
-            .field("album_id", &self.album_id)
-            .field("allow_download", &self.allow_download)
-            .field("allow_upload", &self.allow_upload)
-            .field("asset_ids", &self.asset_ids)
-            .field("description", &self.description)
-            .field("expires_at", &self.expires_at)
-            .field(
-                "password",
-                &self.password.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
-            )
-            .field("show_metadata", &self.show_metadata)
-            .field(
-                "slug",
-                &self.slug.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
-            )
-            .field("type_", &self.type_)
-            .finish()
-    }
 }
 
 impl SharedLinkCreateDTO {
@@ -380,13 +358,13 @@ impl SharedLinkCreateDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(Some(value.into()));
+        self.password = Some(Some(Redact::new(value.into())));
         self
     }
     /// Sets `password`, or leaves it out of the request when `None`. Use [`password_null`](Self::password_null) to send `null`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value.map(Some);
+        self.password = value.map(Redact::new).map(Some);
         self
     }
     /// Sends an explicit `null` for `password`, which clears it (or matches unset values in search filters).
@@ -404,13 +382,13 @@ impl SharedLinkCreateDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(Some(value.into()));
+        self.slug = Some(Some(Redact::new(value.into())));
         self
     }
     /// Sets `slug`, or leaves it out of the request when `None`. Use [`slug_null`](Self::slug_null) to send `null`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value.map(Some);
+        self.slug = value.map(Redact::new).map(Some);
         self
     }
     /// Sends an explicit `null` for `slug`, which clears it (or matches unset values in search filters).
@@ -435,12 +413,12 @@ impl SharedLinkCreateDTO {
 /// | `allow_upload` | `bool` |  | Allow uploads |
 /// | `description` | [`String`](::std::string::String) |  | Link description |
 /// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `password` | [`String`](::std::string::String) |  | Link password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | Link password |
 /// | `show_metadata` | `bool` |  | Show metadata |
-/// | `slug` | [`String`](::std::string::String) |  | Custom URL slug |
+/// | `slug` | [`Redact<String>`](crate::redact::Redact) |  | Custom URL slug |
 ///
 /// See: <https://api.immich.app/models/SharedLinkEditDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkEditDTO {
     /// Allow downloads
@@ -478,7 +456,7 @@ pub struct SharedLinkEditDTO {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub password: Option<Option<String>>,
+    pub password: Option<Option<Redact<String>>>,
     /// Show metadata
     #[serde(
         rename = "showMetadata",
@@ -492,27 +470,7 @@ pub struct SharedLinkEditDTO {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub slug: Option<Option<String>>,
-}
-
-impl ::std::fmt::Debug for SharedLinkEditDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SharedLinkEditDTO")
-            .field("allow_download", &self.allow_download)
-            .field("allow_upload", &self.allow_upload)
-            .field("description", &self.description)
-            .field("expires_at", &self.expires_at)
-            .field(
-                "password",
-                &self.password.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
-            )
-            .field("show_metadata", &self.show_metadata)
-            .field(
-                "slug",
-                &self.slug.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
-            )
-            .finish()
-    }
+    pub slug: Option<Option<Redact<String>>>,
 }
 
 impl SharedLinkEditDTO {
@@ -593,13 +551,13 @@ impl SharedLinkEditDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(Some(value.into()));
+        self.password = Some(Some(Redact::new(value.into())));
         self
     }
     /// Sets `password`, or leaves it out of the request when `None`. Use [`password_null`](Self::password_null) to send `null`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value.map(Some);
+        self.password = value.map(Redact::new).map(Some);
         self
     }
     /// Sends an explicit `null` for `password`, which clears it (or matches unset values in search filters).
@@ -623,13 +581,13 @@ impl SharedLinkEditDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(Some(value.into()));
+        self.slug = Some(Some(Redact::new(value.into())));
         self
     }
     /// Sets `slug`, or leaves it out of the request when `None`. Use [`slug_null`](Self::slug_null) to send `null`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value.map(Some);
+        self.slug = value.map(Redact::new).map(Some);
         self
     }
     /// Sends an explicit `null` for `slug`, which clears it (or matches unset values in search filters).
@@ -644,22 +602,14 @@ impl SharedLinkEditDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `password` | [`String`](::std::string::String) | ✓ | Shared link password |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | Shared link password |
 ///
 /// See: <https://api.immich.app/models/SharedLinkLoginDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkLoginDTO {
     /// Shared link password (required)
-    pub password: String,
-}
-
-impl ::std::fmt::Debug for SharedLinkLoginDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SharedLinkLoginDTO")
-            .field("password", &"[REDACTED]")
-            .finish()
-    }
+    pub password: Redact<String>,
 }
 
 impl SharedLinkLoginDTO {
@@ -668,13 +618,13 @@ impl SharedLinkLoginDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(password: impl Into<String>) -> Self {
         Self {
-            password: password.into(),
+            password: Redact::new(password.into()),
         }
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = value.into();
+        self.password = Redact::new(value.into());
         self
     }
 }
@@ -691,15 +641,15 @@ impl SharedLinkLoginDTO {
 /// | `description` | [`String`](::std::string::String) | ✓ | Link description |
 /// | `expires_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Expiration date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `id` | [`SharedLinkId`] | ✓ | Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `key` | [`String`](::std::string::String) | ✓ | Encryption key (base64url) |
-/// | `password` | [`String`](::std::string::String) | ✓ | Has password |
+/// | `key` | [`Redact<String>`](crate::redact::Redact) | ✓ | Encryption key (base64url) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) | ✓ | Has password |
 /// | `show_metadata` | `bool` | ✓ | Show metadata |
-/// | `slug` | [`String`](::std::string::String) | ✓ | Custom URL slug |
+/// | `slug` | [`Redact<String>`](crate::redact::Redact) | ✓ | Custom URL slug |
 /// | `type_` | [`SharedLinkType`] | ✓ |  |
 /// | `user_id` | [`UserId`] | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/SharedLinkResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SharedLinkResponseDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -723,41 +673,20 @@ pub struct SharedLinkResponseDTO {
     /// Shared link ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: SharedLinkId,
     /// Encryption key (base64url) (required)
-    pub key: String,
+    pub key: Redact<String>,
     /// Has password (required)
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// Show metadata (required)
     #[serde(rename = "showMetadata")]
     pub show_metadata: bool,
     /// Custom URL slug (required)
-    pub slug: Option<String>,
+    pub slug: Option<Redact<String>>,
     /// (required)
     #[serde(rename = "type")]
     pub type_: SharedLinkType,
     /// Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     #[serde(rename = "userId")]
     pub user_id: UserId,
-}
-
-impl ::std::fmt::Debug for SharedLinkResponseDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SharedLinkResponseDTO")
-            .field("album", &self.album)
-            .field("allow_download", &self.allow_download)
-            .field("allow_upload", &self.allow_upload)
-            .field("assets", &self.assets)
-            .field("created_at", &self.created_at)
-            .field("description", &self.description)
-            .field("expires_at", &self.expires_at)
-            .field("id", &self.id)
-            .field("key", &"[REDACTED]")
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .field("show_metadata", &self.show_metadata)
-            .field("slug", &self.slug.as_ref().map(|_| "[REDACTED]"))
-            .field("type_", &self.type_)
-            .field("user_id", &self.user_id)
-            .finish()
-    }
 }
 
 impl SharedLinkResponseDTO {
@@ -784,7 +713,7 @@ impl SharedLinkResponseDTO {
             description: None,
             expires_at: None,
             id: id.into(),
-            key: key.into(),
+            key: Redact::new(key.into()),
             password: None,
             show_metadata,
             slug: None,
@@ -861,19 +790,19 @@ impl SharedLinkResponseDTO {
     /// Sets `key`.
     #[must_use]
     pub fn key(mut self, value: impl Into<String>) -> Self {
-        self.key = value.into();
+        self.key = Redact::new(value.into());
         self
     }
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `show_metadata`.
@@ -885,13 +814,13 @@ impl SharedLinkResponseDTO {
     /// Sets `slug`.
     #[must_use]
     pub fn slug(mut self, value: impl Into<String>) -> Self {
-        self.slug = Some(value.into());
+        self.slug = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `slug`.
     #[must_use]
     pub fn set_slug(mut self, value: Option<String>) -> Self {
-        self.slug = value;
+        self.slug = value.map(Redact::new);
         self
     }
     /// Sets `type_`.

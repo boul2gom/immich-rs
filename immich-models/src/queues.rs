@@ -5,6 +5,7 @@
 //! `OpenAPI` data models for `queues`.
 
 pub use crate::jobs::{QueueName, QueueStatisticsDTO};
+pub use crate::redact::Redact;
 
 /// Job name
 ///
@@ -410,17 +411,17 @@ impl QueueDeleteDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `data` | `Map<String, Value>` | ✓ | Job data payload |
+/// | `data` | [`Redact<Map<String, Value>>`](crate::redact::Redact) | ✓ | Job data payload |
 /// | `id` | [`String`](::std::string::String) |  | Job ID |
 /// | `name` | [`JobName`] | ✓ |  |
 /// | `timestamp` | `i64` | ✓ | Job creation timestamp |
 ///
 /// See: <https://api.immich.app/models/QueueJobResponseDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct QueueJobResponseDTO {
     /// Job data payload (required)
-    pub data: ::serde_json::Map<String, ::serde_json::Value>,
+    pub data: Redact<::serde_json::Map<String, ::serde_json::Value>>,
     /// Job ID
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub id: Option<String>,
@@ -430,24 +431,13 @@ pub struct QueueJobResponseDTO {
     pub timestamp: i64,
 }
 
-impl ::std::fmt::Debug for QueueJobResponseDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("QueueJobResponseDTO")
-            .field("data", &"[REDACTED]")
-            .field("id", &self.id)
-            .field("name", &self.name)
-            .field("timestamp", &self.timestamp)
-            .finish()
-    }
-}
-
 impl QueueJobResponseDTO {
     /// Creates a new [`QueueJobResponseDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(data: ::serde_json::Map<String, ::serde_json::Value>, name: JobName, timestamp: i64) -> Self {
         Self {
-            data,
+            data: Redact::new(data),
             id: None,
             name,
             timestamp,
@@ -456,7 +446,7 @@ impl QueueJobResponseDTO {
     /// Sets `data`.
     #[must_use]
     pub fn data(mut self, value: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        self.data = value;
+        self.data = Redact::new(value);
         self
     }
     /// Sets `id`.

@@ -733,6 +733,38 @@ pub fn transform_tri_state_fields<S1: std::hash::BuildHasher, S2: std::hash::Bui
     }
 }
 
+/// Wraps the fields holding a secret in `immich_models::Redact`, whose `Debug` never prints them.
+/// Runs before the constructors and setters are generated, so that they keep taking the plain value.
+pub fn transform_redact_secrets<S: std::hash::BuildHasher>(
+    file: &mut syn::File,
+    rename_map: &HashMap<String, String, S>,
+) {
+    for item in &mut file.items {
+        let syn::Item::Struct(s) = item else {
+            continue;
+        };
+        let struct_name = s.ident.to_string();
+        let schema = rename_map.get(&struct_name).unwrap_or(&struct_name);
+        for field in s.fields.iter_mut().filter(|f| f.ident.is_some()) {
+            if crate::common::secrets::is_secret_field(schema, &get_wire_field_name(field))
+                && let Some(redacted) = redacted_type(&field.ty)
+            {
+                field.ty = redacted;
+            }
+        }
+    }
+}
+
+/// The type with its text, list of texts or JSON value wrapped in `Redact` inside its `Option` layers, or `None` for any
+/// other type (`AuthStatusResponseDto.password` is a boolean).
+fn redacted_type(ty: &syn::Type) -> Option<syn::Type> {
+    if is_string_type(ty) || is_json_type(ty) || extract_vec_inner(ty).is_some_and(is_string_type) {
+        return Some(syn::parse_quote!(Redact<#ty>));
+    }
+    let inner = redacted_type(extract_option_inner(ty)?)?;
+    Some(syn::parse_quote!(Option<#inner>))
+}
+
 /// Turns the optional, non-nullable arrays of `PUT`/`PATCH` bodies into `Option<Vec<T>>`,
 /// so that an absent list and an empty one (which clears it) are two different values.
 pub fn transform_optional_update_lists<S1: std::hash::BuildHasher, S2: std::hash::BuildHasher>(
@@ -796,22 +828,19 @@ pub fn is_option_type(ty: &syn::Type) -> bool {
 
 #[must_use]
 pub fn extract_option_inner(ty: &syn::Type) -> Option<&syn::Type> {
-    if let syn::Type::Path(tp) = ty
-        && let Some(seg) = tp.path.segments.last()
-        && seg.ident == "Option"
-        && let syn::PathArguments::AngleBracketed(args) = &seg.arguments
-        && let Some(syn::GenericArgument::Type(inner_ty)) = args.args.first()
-    {
-        return Some(inner_ty);
-    }
-    None
+    extract_generic_inner(ty, "Option")
 }
 
 #[must_use]
 pub fn extract_vec_inner(ty: &syn::Type) -> Option<&syn::Type> {
+    extract_generic_inner(ty, "Vec")
+}
+
+/// `T` of a type written `name<T>`, whatever its path.
+fn extract_generic_inner<'a>(ty: &'a syn::Type, name: &str) -> Option<&'a syn::Type> {
     if let syn::Type::Path(tp) = ty
         && let Some(seg) = tp.path.segments.last()
-        && seg.ident == "Vec"
+        && seg.ident == name
         && let syn::PathArguments::AngleBracketed(args) = &seg.arguments
         && let Some(syn::GenericArgument::Type(inner_ty)) = args.args.first()
     {
@@ -1030,7 +1059,10 @@ fn ergonomic_param_and_conv(
     param_ident: &syn::Ident,
     ty: &syn::Type,
 ) -> (proc_macro2::TokenStream, proc_macro2::TokenStream) {
-    if is_string_type(ty) || is_typed_id_type(ty) {
+    if let Some(secret_ty) = extract_generic_inner(ty, "Redact") {
+        let (param_sig, conv_expr) = ergonomic_param_and_conv(param_ident, secret_ty);
+        (param_sig, quote! { Redact::new(#conv_expr) })
+    } else if is_string_type(ty) || is_typed_id_type(ty) {
         (quote! { #param_ident: impl Into<#ty> }, quote! { #param_ident.into() })
     } else if let Some(elem_ty) = extract_vec_inner(ty) {
         if is_u8_type(elem_ty) {
@@ -1122,10 +1154,17 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
                     let value_ty = nullable_ty.unwrap_or(inner_ty);
                     let null_ident = null_setter_ident(f_ident);
                     let (param_sig, conv_expr) = ergonomic_param_and_conv(&value_ident, value_ty);
+                    let secret_ty = extract_generic_inner(value_ty, "Redact");
+                    let value_ty = secret_ty.unwrap_or(value_ty);
+                    let set_value = if secret_ty.is_some() {
+                        quote! { value.map(Redact::new) }
+                    } else {
+                        quote! { value }
+                    };
                     let (some_expr, set_expr, set_doc) = if nullable_ty.is_some() {
                         (
                             quote! { Some(Some(#conv_expr)) },
-                            quote! { value.map(Some) },
+                            quote! { #set_value.map(Some) },
                             format!(
                                 " Sets `{f_ident}`, or leaves it out of the request when `None`. \
                                  Use [`{null_ident}`](Self::{null_ident}) to send `null`."
@@ -1134,7 +1173,7 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
                     } else {
                         (
                             quote! { Some(#conv_expr) },
-                            quote! { value },
+                            set_value,
                             format!(" Sets or clears `{f_ident}`."),
                         )
                     };
@@ -1225,67 +1264,6 @@ pub fn transform_add_constructors_and_setters(file: &mut syn::File) {
     }
 
     file.items = new_items;
-}
-
-/// Replaces the derived `Debug` of structs holding secrets with one that prints `"[REDACTED]"` in their place.
-pub fn transform_redact_debug<S: std::hash::BuildHasher>(
-    file: &mut syn::File,
-    rename_map: &HashMap<String, String, S>,
-) {
-    let mut new_items = Vec::with_capacity(file.items.len());
-    for mut item in file.items.drain(..) {
-        let mut debug_impl: Option<syn::Item> = None;
-        if let syn::Item::Struct(s) = &mut item {
-            let struct_ident = &s.ident;
-            let struct_name = struct_ident.to_string();
-            let schema = rename_map.get(&struct_name).unwrap_or(&struct_name);
-            let mut has_secret = false;
-            let mut fields: Vec<proc_macro2::TokenStream> = Vec::new();
-            for field in &s.fields {
-                let Some(ident) = &field.ident else {
-                    continue;
-                };
-                let redacted = if crate::common::secrets::is_secret_field(schema, &get_wire_field_name(field)) {
-                    redacted_value(ident, &field.ty)
-                } else {
-                    None
-                };
-                has_secret |= redacted.is_some();
-                let value = redacted.unwrap_or_else(|| quote! { self.#ident });
-                let name = ident.to_string();
-                fields.push(quote! { .field(#name, &#value) });
-            }
-            if has_secret {
-                debug_impl = Some(syn::parse_quote! {
-                    impl ::std::fmt::Debug for #struct_ident {
-                        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-                            f.debug_struct(#struct_name)#(#fields)*.finish()
-                        }
-                    }
-                });
-                remove_derives(&mut s.attrs, &["Debug"]);
-            }
-        }
-        new_items.push(item);
-        new_items.extend(debug_impl);
-    }
-    file.items = new_items;
-}
-
-/// Expression printing a secret text, list of texts or JSON value as `"[REDACTED]"` inside its `Some` layers, or `None`
-/// for any other type (`AuthStatusResponseDto.password` is a boolean).
-fn redacted_value(ident: &syn::Ident, ty: &syn::Type) -> Option<proc_macro2::TokenStream> {
-    let is_redactable =
-        |ty: &syn::Type| is_string_type(ty) || is_json_type(ty) || extract_vec_inner(ty).is_some_and(is_string_type);
-    if is_redactable(ty) {
-        return Some(quote! { "[REDACTED]" });
-    }
-    let inner = extract_option_inner(ty)?;
-    if is_redactable(inner) {
-        return Some(quote! { self.#ident.as_ref().map(|_| "[REDACTED]") });
-    }
-    is_redactable(extract_option_inner(inner)?)
-        .then(|| quote! { self.#ident.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")) })
 }
 
 /// Adds an associated constant per known value to the newtypes of integer enumerations.
@@ -1416,8 +1394,9 @@ fn doc_type_leaves(ty: &syn::Type, out: &mut Vec<String>) {
         syn::Type::Path(tp) => {
             let Some(seg) = tp.path.segments.last() else { return };
             let before = out.len();
-            // `DateTime<Utc>`: the time zone is not a type worth linking.
+            // `DateTime<Utc>`, `Redact<String>`: the container is the type worth linking.
             if seg.ident != "DateTime"
+                && seg.ident != "Redact"
                 && let syn::PathArguments::AngleBracketed(a) = &seg.arguments
             {
                 for arg in &a.args {

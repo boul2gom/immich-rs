@@ -5,6 +5,7 @@
 //! `OpenAPI` data models for `admin`.
 
 pub use crate::activities::UserAvatarColor;
+pub use crate::redact::Redact;
 
 /// `UserAdminCreateDTO`
 ///
@@ -15,14 +16,14 @@ pub use crate::activities::UserAvatarColor;
 /// | `is_admin` | `bool` |  | Grant admin privileges |
 /// | `name` | [`String`](::std::string::String) | ✓ | User name |
 /// | `notify` | `bool` |  | Send notification email |
-/// | `password` | [`String`](::std::string::String) |  | User password (required unless `OAuth` is enabled) |
-/// | `pin_code` | [`String`](::std::string::String) |  | PIN code (pattern: `^\d{6}$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password (required unless `OAuth` is enabled) |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) |  | PIN code (pattern: `^\d{6}$`) |
 /// | `quota_size_in_bytes` | `i64` |  | Storage quota in bytes |
 /// | `should_change_password` | `bool` |  | Require password change on next login |
 /// | `storage_label` | [`String`](::std::string::String) |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminCreateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminCreateDTO {
     #[serde(
@@ -44,7 +45,7 @@ pub struct UserAdminCreateDTO {
     pub notify: Option<bool>,
     /// User password (required unless `OAuth` is enabled)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// PIN code (pattern: `^\d{6}$`)
     #[serde(
         rename = "pinCode",
@@ -52,7 +53,7 @@ pub struct UserAdminCreateDTO {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub pin_code: Option<Option<String>>,
+    pub pin_code: Option<Option<Redact<String>>>,
     /// Storage quota in bytes
     #[serde(
         rename = "quotaSizeInBytes",
@@ -76,26 +77,6 @@ pub struct UserAdminCreateDTO {
         deserialize_with = "crate::serde_helpers::double_option"
     )]
     pub storage_label: Option<Option<String>>,
-}
-
-impl ::std::fmt::Debug for UserAdminCreateDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("UserAdminCreateDTO")
-            .field("avatar_color", &self.avatar_color)
-            .field("email", &self.email)
-            .field("is_admin", &self.is_admin)
-            .field("name", &self.name)
-            .field("notify", &self.notify)
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .field(
-                "pin_code",
-                &self.pin_code.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
-            )
-            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
-            .field("should_change_password", &self.should_change_password)
-            .field("storage_label", &self.storage_label)
-            .finish()
-    }
 }
 
 impl UserAdminCreateDTO {
@@ -179,25 +160,25 @@ impl UserAdminCreateDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(Some(value.into()));
+        self.pin_code = Some(Some(Redact::new(value.into())));
         self
     }
     /// Sets `pin_code`, or leaves it out of the request when `None`. Use [`pin_code_null`](Self::pin_code_null) to send `null`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value.map(Some);
+        self.pin_code = value.map(Redact::new).map(Some);
         self
     }
     /// Sends an explicit `null` for `pin_code`, which clears it (or matches unset values in search filters).
@@ -300,14 +281,14 @@ impl UserAdminDeleteDTO {
 /// | `email` | [`String`](::std::string::String) |  | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
 /// | `is_admin` | `bool` |  | Grant admin privileges |
 /// | `name` | [`String`](::std::string::String) |  | User name |
-/// | `password` | [`String`](::std::string::String) |  | User password |
-/// | `pin_code` | [`String`](::std::string::String) |  | PIN code (pattern: `^\d{6}$`) |
+/// | `password` | [`Redact<String>`](crate::redact::Redact) |  | User password |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) |  | PIN code (pattern: `^\d{6}$`) |
 /// | `quota_size_in_bytes` | `i64` |  | Storage quota in bytes |
 /// | `should_change_password` | `bool` |  | Require password change on next login |
 /// | `storage_label` | [`String`](::std::string::String) |  | Storage label |
 ///
 /// See: <https://api.immich.app/models/UserAdminUpdateDto>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UserAdminUpdateDTO {
     #[serde(
@@ -332,7 +313,7 @@ pub struct UserAdminUpdateDTO {
     pub name: Option<Option<String>>,
     /// User password
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<Redact<String>>,
     /// PIN code (pattern: `^\d{6}$`)
     #[serde(
         rename = "pinCode",
@@ -340,7 +321,7 @@ pub struct UserAdminUpdateDTO {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::serde_helpers::double_option"
     )]
-    pub pin_code: Option<Option<String>>,
+    pub pin_code: Option<Option<Redact<String>>>,
     /// Storage quota in bytes
     #[serde(
         rename = "quotaSizeInBytes",
@@ -364,25 +345,6 @@ pub struct UserAdminUpdateDTO {
         deserialize_with = "crate::serde_helpers::double_option"
     )]
     pub storage_label: Option<Option<String>>,
-}
-
-impl ::std::fmt::Debug for UserAdminUpdateDTO {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("UserAdminUpdateDTO")
-            .field("avatar_color", &self.avatar_color)
-            .field("email", &self.email)
-            .field("is_admin", &self.is_admin)
-            .field("name", &self.name)
-            .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
-            .field(
-                "pin_code",
-                &self.pin_code.as_ref().map(|value| value.as_ref().map(|_| "[REDACTED]")),
-            )
-            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
-            .field("should_change_password", &self.should_change_password)
-            .field("storage_label", &self.storage_label)
-            .finish()
-    }
 }
 
 impl UserAdminUpdateDTO {
@@ -465,25 +427,25 @@ impl UserAdminUpdateDTO {
     /// Sets `password`.
     #[must_use]
     pub fn password(mut self, value: impl Into<String>) -> Self {
-        self.password = Some(value.into());
+        self.password = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `password`.
     #[must_use]
     pub fn set_password(mut self, value: Option<String>) -> Self {
-        self.password = value;
+        self.password = value.map(Redact::new);
         self
     }
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(Some(value.into()));
+        self.pin_code = Some(Some(Redact::new(value.into())));
         self
     }
     /// Sets `pin_code`, or leaves it out of the request when `None`. Use [`pin_code_null`](Self::pin_code_null) to send `null`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value.map(Some);
+        self.pin_code = value.map(Redact::new).map(Some);
         self
     }
     /// Sends an explicit `null` for `pin_code`, which clears it (or matches unset values in search filters).

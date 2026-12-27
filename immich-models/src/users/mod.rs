@@ -9,6 +9,7 @@ pub mod admin;
 pub use crate::activities::UserAvatarColor;
 pub use crate::albums::AssetOrder;
 pub use crate::id::UserId;
+pub use crate::redact::Redact;
 pub use crate::timeline::CalendarHeatmapResponseSeriesItem;
 
 /// `AlbumsResponse`
@@ -90,11 +91,11 @@ impl AlbumsUpdate {
 /// | `album_update` | `bool` | ✓ | Whether to receive Apprise notifications for album updates |
 /// | `enabled` | `bool` | ✓ | Whether Apprise notifications are enabled |
 /// | `tag` | [`String`](::std::string::String) | ✓ | Tag to notify in that configuration |
-/// | `urls` | [`Vec<String>`](::std::string::String) | ✓ | Apprise URLs to notify |
+/// | `urls` | [`Redact<Vec<String>>`](crate::redact::Redact) | ✓ | Apprise URLs to notify |
 /// | `use_server_config` | `bool` | ✓ | Whether to notify through the Apprise configuration set by the administrator instead of the URLs |
 ///
 /// See: <https://api.immich.app/models/AppriseNotificationsResponse>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AppriseNotificationsResponse {
     /// Whether to receive Apprise notifications for album invites (required)
@@ -108,23 +109,10 @@ pub struct AppriseNotificationsResponse {
     /// Tag to notify in that configuration (required)
     pub tag: String,
     /// Apprise URLs to notify (required)
-    pub urls: Vec<String>,
+    pub urls: Redact<Vec<String>>,
     /// Whether to notify through the Apprise configuration set by the administrator instead of the URLs (required)
     #[serde(rename = "useServerConfig")]
     pub use_server_config: bool,
-}
-
-impl ::std::fmt::Debug for AppriseNotificationsResponse {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("AppriseNotificationsResponse")
-            .field("album_invite", &self.album_invite)
-            .field("album_update", &self.album_update)
-            .field("enabled", &self.enabled)
-            .field("tag", &self.tag)
-            .field("urls", &"[REDACTED]")
-            .field("use_server_config", &self.use_server_config)
-            .finish()
-    }
 }
 
 impl AppriseNotificationsResponse {
@@ -144,7 +132,7 @@ impl AppriseNotificationsResponse {
             album_update,
             enabled,
             tag: tag.into(),
-            urls: urls.into_iter().map(Into::into).collect(),
+            urls: Redact::new(urls.into_iter().map(Into::into).collect()),
             use_server_config,
         }
     }
@@ -175,7 +163,7 @@ impl AppriseNotificationsResponse {
     /// Sets `urls`.
     #[must_use]
     pub fn urls(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
-        self.urls = value.into_iter().map(Into::into).collect();
+        self.urls = Redact::new(value.into_iter().map(Into::into).collect());
         self
     }
     /// Sets `use_server_config`.
@@ -194,11 +182,11 @@ impl AppriseNotificationsResponse {
 /// | `album_update` | `bool` |  | Whether to receive Apprise notifications for album updates |
 /// | `enabled` | `bool` |  | Whether Apprise notifications are enabled |
 /// | `tag` | [`String`](::std::string::String) |  | Tag to notify in that configuration (pattern: `^([\dA-Za-z][\w-]*)?$`) |
-/// | `urls` | [`Vec<String>`](::std::string::String) |  | Apprise URLs to notify |
+/// | `urls` | [`Redact<Vec<String>>`](crate::redact::Redact) |  | Apprise URLs to notify |
 /// | `use_server_config` | `bool` |  | Whether to notify through the Apprise configuration set by the administrator instead of the URLs |
 ///
 /// See: <https://api.immich.app/models/AppriseNotificationsUpdate>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct AppriseNotificationsUpdate {
     /// Whether to receive Apprise notifications for album invites
@@ -223,7 +211,7 @@ pub struct AppriseNotificationsUpdate {
     pub tag: Option<String>,
     /// Apprise URLs to notify
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub urls: Option<Vec<String>>,
+    pub urls: Option<Redact<Vec<String>>>,
     /// Whether to notify through the Apprise configuration set by the administrator instead of the URLs
     #[serde(
         rename = "useServerConfig",
@@ -231,19 +219,6 @@ pub struct AppriseNotificationsUpdate {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub use_server_config: Option<bool>,
-}
-
-impl ::std::fmt::Debug for AppriseNotificationsUpdate {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("AppriseNotificationsUpdate")
-            .field("album_invite", &self.album_invite)
-            .field("album_update", &self.album_update)
-            .field("enabled", &self.enabled)
-            .field("tag", &self.tag)
-            .field("urls", &self.urls.as_ref().map(|_| "[REDACTED]"))
-            .field("use_server_config", &self.use_server_config)
-            .finish()
-    }
 }
 
 impl AppriseNotificationsUpdate {
@@ -311,13 +286,13 @@ impl AppriseNotificationsUpdate {
     /// Sets `urls`.
     #[must_use]
     pub fn urls(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
-        self.urls = Some(value.into_iter().map(Into::into).collect());
+        self.urls = Some(Redact::new(value.into_iter().map(Into::into).collect()));
         self
     }
     /// Sets or clears `urls`.
     #[must_use]
     pub fn set_urls(mut self, value: Option<Vec<String>>) -> Self {
-        self.urls = value;
+        self.urls = value.map(Redact::new);
         self
     }
     /// Sets `use_server_config`.

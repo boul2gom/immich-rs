@@ -9,6 +9,7 @@ pub use crate::albums::{AlbumUserRole, AssetOrder};
 pub use crate::assets::{AssetEditAction, AssetTypeEnum, AssetVisibility};
 pub use crate::id::{AlbumId, AssetId, FaceId, MemoryId, PersonId, StackId, UserId};
 pub use crate::memories::{MemoryType, MemoryTypeV1};
+pub use crate::redact::Redact;
 pub use crate::users::UserMetadataKey;
 
 /// `SyncAckDeleteDTO`
@@ -2624,14 +2625,14 @@ impl SyncAssetV2 {
 /// | `is_admin` | `bool` | ✓ | User is admin |
 /// | `name` | [`String`](::std::string::String) | ✓ | User name |
 /// | `oauth_id` | [`String`](::std::string::String) | ✓ | User `OAuth` ID |
-/// | `pin_code` | [`String`](::std::string::String) | ✓ | User pin code |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) | ✓ | User pin code |
 /// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | User profile changed at (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `quota_size_in_bytes` | `i64` | ✓ | Quota size in bytes |
 /// | `quota_usage_in_bytes` | `i64` | ✓ | Quota usage in bytes |
 /// | `storage_label` | [`String`](::std::string::String) | ✓ | User storage label |
 ///
 /// See: <https://api.immich.app/models/SyncAuthUserV1>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SyncAuthUserV1 {
     #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
@@ -2656,7 +2657,7 @@ pub struct SyncAuthUserV1 {
     pub oauth_id: String,
     /// User pin code (required)
     #[serde(rename = "pinCode")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
     /// User profile changed at (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -2669,26 +2670,6 @@ pub struct SyncAuthUserV1 {
     /// User storage label (required)
     #[serde(rename = "storageLabel")]
     pub storage_label: Option<String>,
-}
-
-impl ::std::fmt::Debug for SyncAuthUserV1 {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SyncAuthUserV1")
-            .field("avatar_color", &self.avatar_color)
-            .field("deleted_at", &self.deleted_at)
-            .field("email", &self.email)
-            .field("has_profile_image", &self.has_profile_image)
-            .field("id", &self.id)
-            .field("is_admin", &self.is_admin)
-            .field("name", &self.name)
-            .field("oauth_id", &self.oauth_id)
-            .field("pin_code", &self.pin_code.as_ref().map(|_| "[REDACTED]"))
-            .field("profile_changed_at", &self.profile_changed_at)
-            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
-            .field("quota_usage_in_bytes", &self.quota_usage_in_bytes)
-            .field("storage_label", &self.storage_label)
-            .finish()
-    }
 }
 
 impl SyncAuthUserV1 {
@@ -2784,13 +2765,13 @@ impl SyncAuthUserV1 {
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Redact::new);
         self
     }
     /// Sets `profile_changed_at`.
@@ -2843,14 +2824,14 @@ impl SyncAuthUserV1 {
 /// | `is_admin` | `bool` | ✓ | User is admin |
 /// | `name` | [`String`](::std::string::String) | ✓ | User name |
 /// | `oauth_id` | [`String`](::std::string::String) | ✓ | User `OAuth` ID |
-/// | `pin_code` | [`String`](::std::string::String) | ✓ | User pin code |
+/// | `pin_code` | [`Redact<String>`](crate::redact::Redact) | ✓ | User pin code |
 /// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | User profile changed at (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `quota_size_in_bytes` | `i64` | ✓ | Quota size in bytes |
 /// | `quota_usage_in_bytes` | `i64` | ✓ | Quota usage in bytes |
 /// | `storage_label` | [`String`](::std::string::String) | ✓ | User storage label |
 ///
 /// See: <https://api.immich.app/models/SyncAuthUserV2>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct SyncAuthUserV2 {
     #[serde(rename = "avatarColor", skip_serializing_if = "::std::option::Option::is_none")]
@@ -2875,7 +2856,7 @@ pub struct SyncAuthUserV2 {
     pub oauth_id: Option<String>,
     /// User pin code (required)
     #[serde(rename = "pinCode")]
-    pub pin_code: Option<String>,
+    pub pin_code: Option<Redact<String>>,
     /// User profile changed at (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -2888,26 +2869,6 @@ pub struct SyncAuthUserV2 {
     /// User storage label (required)
     #[serde(rename = "storageLabel")]
     pub storage_label: Option<String>,
-}
-
-impl ::std::fmt::Debug for SyncAuthUserV2 {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SyncAuthUserV2")
-            .field("avatar_color", &self.avatar_color)
-            .field("deleted_at", &self.deleted_at)
-            .field("email", &self.email)
-            .field("has_profile_image", &self.has_profile_image)
-            .field("id", &self.id)
-            .field("is_admin", &self.is_admin)
-            .field("name", &self.name)
-            .field("oauth_id", &self.oauth_id)
-            .field("pin_code", &self.pin_code.as_ref().map(|_| "[REDACTED]"))
-            .field("profile_changed_at", &self.profile_changed_at)
-            .field("quota_size_in_bytes", &self.quota_size_in_bytes)
-            .field("quota_usage_in_bytes", &self.quota_usage_in_bytes)
-            .field("storage_label", &self.storage_label)
-            .finish()
-    }
 }
 
 impl SyncAuthUserV2 {
@@ -3008,13 +2969,13 @@ impl SyncAuthUserV2 {
     /// Sets `pin_code`.
     #[must_use]
     pub fn pin_code(mut self, value: impl Into<String>) -> Self {
-        self.pin_code = Some(value.into());
+        self.pin_code = Some(Redact::new(value.into()));
         self
     }
     /// Sets or clears `pin_code`.
     #[must_use]
     pub fn set_pin_code(mut self, value: Option<String>) -> Self {
-        self.pin_code = value;
+        self.pin_code = value.map(Redact::new);
         self
     }
     /// Sets `profile_changed_at`.
@@ -4691,10 +4652,10 @@ impl SyncUserMetadataDeleteV1 {
 /// |-------|------|:--------:|-------------|
 /// | `key` | [`UserMetadataKey`] | ✓ |  |
 /// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `value` | `Map<String, Value>` | ✓ | User metadata value |
+/// | `value` | [`Redact<Map<String, Value>>`](crate::redact::Redact) | ✓ | User metadata value |
 ///
 /// See: <https://api.immich.app/models/SyncUserMetadataV1>
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Eq, PartialEq)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct SyncUserMetadataV1 {
     /// (required)
@@ -4703,17 +4664,7 @@ pub struct SyncUserMetadataV1 {
     #[serde(rename = "userId")]
     pub user_id: UserId,
     /// User metadata value (required)
-    pub value: ::serde_json::Map<String, ::serde_json::Value>,
-}
-
-impl ::std::fmt::Debug for SyncUserMetadataV1 {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("SyncUserMetadataV1")
-            .field("key", &self.key)
-            .field("user_id", &self.user_id)
-            .field("value", &"[REDACTED]")
-            .finish()
-    }
+    pub value: Redact<::serde_json::Map<String, ::serde_json::Value>>,
 }
 
 impl SyncUserMetadataV1 {
@@ -4728,7 +4679,7 @@ impl SyncUserMetadataV1 {
         Self {
             key,
             user_id: user_id.into(),
-            value,
+            value: Redact::new(value),
         }
     }
     /// Sets `key`.
@@ -4746,7 +4697,7 @@ impl SyncUserMetadataV1 {
     /// Sets `value`.
     #[must_use]
     pub fn value(mut self, value: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        self.value = value;
+        self.value = Redact::new(value);
         self
     }
 }

@@ -22,6 +22,7 @@ pub mod partners;
 pub mod people;
 pub mod plugins;
 pub mod queues;
+pub mod redact;
 pub mod search;
 pub mod server;
 pub mod sessions;
@@ -37,6 +38,7 @@ pub mod workflows;
 mod serde_helpers;
 
 pub use id::*;
+pub use redact::Redact;
 
 /// Target Immich `OpenAPI` version from which these models were generated.
 pub const TARGET_IMMICH_VERSION: &str = "v4.0.1";

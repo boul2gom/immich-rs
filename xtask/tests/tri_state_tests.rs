@@ -145,7 +145,10 @@ fn optional_non_nullable_arrays_of_update_schemas_are_option_vec() {
     let file = build_models_ast(&spec).expect("build_models_ast must succeed");
     let generated: BTreeSet<(String, String)> = struct_fields(&file)
         .filter(|(_, _, ty)| {
-            extract_option_inner(ty).is_some_and(|inner| inner.to_token_stream().to_string().starts_with("Vec"))
+            extract_option_inner(ty).is_some_and(|inner| {
+                let inner = inner.to_token_stream().to_string();
+                inner.trim_start_matches("Redact < ").starts_with("Vec")
+            })
         })
         .map(|(name, wire, _)| (name, wire))
         .collect();

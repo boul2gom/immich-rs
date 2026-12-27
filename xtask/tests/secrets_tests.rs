@@ -38,46 +38,25 @@ fn looks_secret(property: &str) -> bool {
     SECRET_WORDS.iter().any(|word| property.contains(word))
 }
 
-/// `Struct.wire_name` or `Enum::Variant.wire_name` of every named field, with its type and whether the generated
-/// `Debug` redacts it. Enums keep their derived `Debug`, so their fields never are.
+/// `Struct.wire_name` or `Enum::Variant.wire_name` of every named field, with its type and whether that type redacts it.
 fn generated_fields(file: &syn::File) -> HashMap<String, (syn::Type, bool)> {
-    let debug_impls: HashMap<String, String> = file
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            syn::Item::Impl(i) => Some(i),
-            _ => None,
-        })
-        .filter(|i| {
-            i.trait_
-                .as_ref()
-                .is_some_and(|(path, _)| path.segments.last().is_some_and(|s| s.ident == "Debug"))
-        })
-        .map(|i| {
-            let code = i.to_token_stream().to_string().replace(' ', "");
-            (i.self_ty.to_token_stream().to_string(), code)
-        })
-        .collect();
-
     let mut fields = HashMap::new();
+    let mut insert = |owner: &str, field: &syn::Field| {
+        let redacted = field.ty.to_token_stream().to_string().contains("Redact <");
+        let key = format!("{owner}.{}", get_wire_field_name(field));
+        fields.insert(key, (field.ty.clone(), redacted));
+    };
     for item in &file.items {
         match item {
             syn::Item::Struct(s) => {
                 for field in s.fields.iter().filter(|f| f.ident.is_some()) {
-                    let name = format!("\"{}\",", field.ident.to_token_stream());
-                    let redacted = debug_impls.get(&s.ident.to_string()).is_some_and(|code| {
-                        code.split(".field(")
-                            .any(|call| call.starts_with(&name) && call.contains("[REDACTED]"))
-                    });
-                    let key = format!("{}.{}", s.ident, get_wire_field_name(field));
-                    fields.insert(key, (field.ty.clone(), redacted));
+                    insert(&s.ident.to_string(), field);
                 }
             }
             syn::Item::Enum(e) => {
                 for variant in &e.variants {
                     for field in variant.fields.iter().filter(|f| f.ident.is_some()) {
-                        let key = format!("{}::{}.{}", e.ident, variant.ident, get_wire_field_name(field));
-                        fields.insert(key, (field.ty.clone(), false));
+                        insert(&format!("{}::{}", e.ident, variant.ident), field);
                     }
                 }
             }
@@ -87,7 +66,7 @@ fn generated_fields(file: &syn::File) -> HashMap<String, (syn::Type, bool)> {
     fields
 }
 
-/// `Schema.property` of every field that looks like a secret, and whether the generated `Debug` redacts it.
+/// `Schema.property` of every field that looks like a secret, and whether its type redacts it.
 /// Booleans and `VISIBLE_PROPERTIES` hold no secret whatever their name.
 fn secret_looking_fields(spec: &Value) -> BTreeMap<String, bool> {
     let schemas = spec["components"]["schemas"].as_object().expect("schemas");
@@ -119,7 +98,7 @@ fn secret_looking_fields_of_the_spec_are_redacted() {
         assert!(
             redacted,
             "new secret-looking field {field}: if it holds a secret, add it to xtask/src/common/secrets.rs \
-             (if it is listed already, transform_redact_debug does not support its type); \
+             (if it is listed already, transform_redact_secrets does not support its type); \
              if it does not (a date, a count), add its name to VISIBLE_PROPERTIES in this file"
         );
     }
@@ -205,7 +184,7 @@ fn generic_property_names_are_redacted_only_in_the_listed_schemas() {
     ] {
         assert_eq!(is_secret_field(schema, property), secret, "{schema}.{property}");
         let (_, redacted) = &generated[&format!("{}.{property}", rename_type(schema))];
-        assert_eq!(*redacted, secret, "generated Debug of {schema}.{property}");
+        assert_eq!(*redacted, secret, "generated type of {schema}.{property}");
     }
 }
 
@@ -246,11 +225,32 @@ fn nullable_secret_object_keeps_its_option_layer() {
         "secret": { "type": ["object", "null"], "additionalProperties": {} }
     } } }),
     );
+    let generated = generated_fields(&build_models_ast(&spec).expect("build_models_ast must succeed"));
+    let ty = generated["VaultDTO.secret"]
+        .0
+        .to_token_stream()
+        .to_string()
+        .replace(' ', "");
+
+    assert!(ty.contains("Option<Redact<::serde_json::Map<"), "{ty}");
+}
+
+#[test]
+fn constructors_and_setters_take_the_plain_value() {
+    let spec = spec_with_schemas(
+        &json!({ "BotDto": { "type": "object", "required": ["secret"], "properties": {
+        "secret": { "type": "string" },
+        "password": { "type": "string" }
+    } } }),
+    );
     let file = build_models_ast(&spec).expect("build_models_ast must succeed");
     let code = file.to_token_stream().to_string().replace(' ', "");
 
-    assert!(
-        code.contains(r#".field("secret",&self.secret.as_ref().map(|_|"[REDACTED]"))"#),
-        "{code}"
-    );
+    for expected in [
+        "pubfnnew(secret:implInto<String>)->Self",
+        "pubfnpassword(mutself,value:implInto<String>)->Self{self.password=Some(Redact::new(value.into()));self}",
+        "pubfnset_password(mutself,value:Option<String>)->Self{self.password=value.map(Redact::new);self}",
+    ] {
+        assert!(code.contains(expected), "missing {expected} in {code}");
+    }
 }
