@@ -7,6 +7,7 @@
     ":disableRateLimiting"
   ],
   "timezone": "Europe/Paris",
+  "baseBranchPatterns": ["$default", "/^immich-v\\d+$/"],
   "labels": ["dependencies"],
   "assignees": ["boul2gom"],
   "reviewers": ["boul2gom"],
@@ -58,7 +59,7 @@
       "automerge": false
     },
     {
-      "description": "Keep schemars on 0.8.x because typify 0.8.0 requires schemars =0.8.22",
+      "description": "Keep schemars on 0.8.x because typify 0.11.0 requires schemars ^0.8.22",
       "matchManagers": ["cargo"],
       "matchPackageNames": ["schemars"],
       "allowedVersions": "<0.9.0"
@@ -86,6 +87,13 @@
       "prBodyNotes": [
         "⚠️ **MAJOR UPDATE**: Carefully review the Release Notes below for potential *Breaking Changes* before merging."
       ]
+    },
+    {
+      "description": "Maintenance branches never publish a major version, so skip major Cargo updates there",
+      "matchBaseBranches": ["/^immich-v\\d+$/"],
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }

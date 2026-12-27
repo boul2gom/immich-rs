@@ -43,7 +43,7 @@ async fn main() -> Result<()> {
         let people = page.context("failed to fetch page of people")?;
         total += people.len();
         for person in people {
-            println!("- Person ID: {}, Name: {}", person.id, person.name);
+            println!("- Person ID: {}, Name: {}", person.id, person.name.unwrap_or_default());
         }
     }
 

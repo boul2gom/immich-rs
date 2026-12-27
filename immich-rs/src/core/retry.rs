@@ -165,7 +165,7 @@ where
                     None
                 };
 
-                match inner.call(current).await {
+                match inner.call(current).await.map_err(Error::without_url_secrets) {
                     Ok(resp) => {
                         let status = resp.status();
                         if is_retryable_status(status, Some(&method))

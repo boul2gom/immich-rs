@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `libraries`.
 
@@ -10,10 +10,10 @@ pub use crate::id::{LibraryId, UserId};
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `exclusion_patterns` | [`Vec<String>`](::std::vec::Vec) |  | Exclusion patterns (max 128) |
-/// | `import_paths` | [`Vec<String>`](::std::vec::Vec) |  | Import paths (max 128) |
-/// | `name` | [`String`] |  | Library name |
-/// | `owner_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `exclusion_patterns` | [`Vec<String>`](::std::string::String) |  | Exclusion patterns (max 128) |
+/// | `import_paths` | [`Vec<String>`](::std::string::String) |  | Import paths (max 128) |
+/// | `name` | [`String`](::std::string::String) |  | Library name |
+/// | `owner_id` | [`UserId`] | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/CreateLibraryDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -86,14 +86,14 @@ impl CreateLibraryDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `asset_count` | `i64` | ✓ | Number of assets |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `exclusion_patterns` | [`Vec<String>`](::std::vec::Vec) | ✓ | Exclusion patterns |
-/// | `id` | [`LibraryId`](crate::id::LibraryId) | ✓ | Library ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `import_paths` | [`Vec<String>`](::std::vec::Vec) | ✓ | Import paths |
-/// | `name` | [`String`] | ✓ | Library name |
-/// | `owner_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `refreshed_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last refresh date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `exclusion_patterns` | [`Vec<String>`](::std::string::String) | ✓ | Exclusion patterns |
+/// | `id` | [`LibraryId`] | ✓ | Library ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `import_paths` | [`Vec<String>`](::std::string::String) | ✓ | Import paths |
+/// | `name` | [`String`](::std::string::String) | ✓ | Library name |
+/// | `owner_id` | [`UserId`] | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `refreshed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last refresh date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 ///
 /// See: <https://api.immich.app/models/LibraryResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -102,7 +102,7 @@ pub struct LibraryResponseDTO {
     /// Number of assets (required)
     #[serde(rename = "assetCount")]
     pub asset_count: i64,
-    /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "createdAt")]
     pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Exclusion patterns (required)
@@ -118,10 +118,10 @@ pub struct LibraryResponseDTO {
     /// Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     #[serde(rename = "ownerId")]
     pub owner_id: UserId,
-    /// Last refresh date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Last refresh date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "refreshedAt")]
     pub refreshed_at: Option<::chrono::DateTime<::chrono::offset::Utc>>,
-    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
 }
@@ -279,24 +279,20 @@ impl LibraryStatsResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `exclusion_patterns` | [`Vec<String>`](::std::vec::Vec) |  | Exclusion patterns (max 128) |
-/// | `import_paths` | [`Vec<String>`](::std::vec::Vec) |  | Import paths (max 128) |
-/// | `name` | [`String`] |  | Library name |
+/// | `exclusion_patterns` | [`Vec<String>`](::std::string::String) |  | Exclusion patterns (max 128) |
+/// | `import_paths` | [`Vec<String>`](::std::string::String) |  | Import paths (max 128) |
+/// | `name` | [`String`](::std::string::String) |  | Library name |
 ///
 /// See: <https://api.immich.app/models/UpdateLibraryDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct UpdateLibraryDTO {
     /// Exclusion patterns (max 128)
-    #[serde(
-        rename = "exclusionPatterns",
-        default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
-    )]
-    pub exclusion_patterns: Vec<String>,
+    #[serde(rename = "exclusionPatterns", default, skip_serializing_if = "Option::is_none")]
+    pub exclusion_patterns: Option<Vec<String>>,
     /// Import paths (max 128)
-    #[serde(rename = "importPaths", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub import_paths: Vec<String>,
+    #[serde(rename = "importPaths", default, skip_serializing_if = "Option::is_none")]
+    pub import_paths: Option<Vec<String>>,
     /// Library name
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub name: Option<String>,
@@ -308,21 +304,33 @@ impl UpdateLibraryDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new() -> Self {
         Self {
-            exclusion_patterns: Vec::new(),
-            import_paths: Vec::new(),
+            exclusion_patterns: None,
+            import_paths: None,
             name: None,
         }
     }
     /// Sets `exclusion_patterns`.
     #[must_use]
     pub fn exclusion_patterns(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
-        self.exclusion_patterns = value.into_iter().map(Into::into).collect();
+        self.exclusion_patterns = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    /// Sets or clears `exclusion_patterns`.
+    #[must_use]
+    pub fn set_exclusion_patterns(mut self, value: Option<Vec<String>>) -> Self {
+        self.exclusion_patterns = value;
         self
     }
     /// Sets `import_paths`.
     #[must_use]
     pub fn import_paths(mut self, value: impl IntoIterator<Item = impl Into<String>>) -> Self {
-        self.import_paths = value.into_iter().map(Into::into).collect();
+        self.import_paths = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    /// Sets or clears `import_paths`.
+    #[must_use]
+    pub fn set_import_paths(mut self, value: Option<Vec<String>>) -> Self {
+        self.import_paths = value;
         self
     }
     /// Sets `name`.
@@ -343,8 +351,8 @@ impl UpdateLibraryDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `exclusion_patterns` | [`Vec<String>`](::std::vec::Vec) |  | Exclusion patterns (max 128) |
-/// | `import_paths` | [`Vec<String>`](::std::vec::Vec) |  | Import paths to validate (max 128) |
+/// | `exclusion_patterns` | [`Vec<String>`](::std::string::String) |  | Exclusion patterns (max 128) |
+/// | `import_paths` | [`Vec<String>`](::std::string::String) |  | Import paths to validate (max 128) |
 ///
 /// See: <https://api.immich.app/models/ValidateLibraryDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -390,9 +398,9 @@ impl ValidateLibraryDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `import_path` | [`String`] | ✓ | Import path |
+/// | `import_path` | [`String`](::std::string::String) | ✓ | Import path |
 /// | `is_valid` | `bool` | ✓ | Is valid |
-/// | `message` | [`String`] |  | Validation message |
+/// | `message` | [`String`](::std::string::String) |  | Validation message |
 ///
 /// See: <https://api.immich.app/models/ValidateLibraryImportPathResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

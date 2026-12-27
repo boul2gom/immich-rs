@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `assets`.
 
@@ -8,6 +8,7 @@ pub mod downloads;
 pub mod faces;
 pub mod files;
 pub mod stacks;
+pub mod uploads;
 
 pub use crate::activities::{UserAvatarColor, UserResponseDTO};
 pub use crate::id::{AssetId, DuplicateId, LibraryId, PersonId, StackId, TagId, UserId};
@@ -64,16 +65,16 @@ impl AssetBulkDeleteDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `date_time_original` | [`String`] |  | Original date and time |
+/// | `date_time_original` | [`String`](::std::string::String) |  | Original date and time |
 /// | `date_time_relative` | `i64` |  | Relative time offset in minutes |
-/// | `description` | [`String`] |  | Asset description |
-/// | `duplicate_id` | [`DuplicateId`](crate::id::DuplicateId) |  | Duplicate ID |
+/// | `description` | [`String`](::std::string::String) |  | Asset description |
+/// | `duplicate_id` | [`String`](::std::string::String) |  | Duplicate ID |
 /// | `ids` | [`Vec<AssetId>`](crate::id::AssetId) | ✓ | Asset IDs to update |
 /// | `is_favorite` | `bool` |  | Mark as favorite |
 /// | `latitude` | `f64` |  | Latitude coordinate |
 /// | `longitude` | `f64` |  | Longitude coordinate |
 /// | `rating` | `i64` |  | Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated) |
-/// | `time_zone` | [`String`] |  | Time zone (IANA timezone) |
+/// | `time_zone` | [`String`](::std::string::String) |  | Time zone (IANA timezone) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
 ///
 /// See: <https://api.immich.app/models/AssetBulkUpdateDto>
@@ -95,11 +96,20 @@ pub struct AssetBulkUpdateDTO {
     )]
     pub date_time_relative: Option<i64>,
     /// Asset description
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Duplicate ID
-    #[serde(rename = "duplicateId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub duplicate_id: Option<String>,
+    #[serde(
+        rename = "duplicateId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub duplicate_id: Option<Option<String>>,
     /// Asset IDs to update (required)
     pub ids: Vec<AssetId>,
     /// Mark as favorite
@@ -116,8 +126,12 @@ pub struct AssetBulkUpdateDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub longitude: Option<f64>,
     /// Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<i64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<i64>>,
     /// Time zone (IANA timezone)
     #[serde(rename = "timeZone", default, skip_serializing_if = "::std::option::Option::is_none")]
     pub time_zone: Option<String>,
@@ -171,25 +185,37 @@ impl AssetBulkUpdateDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `duplicate_id`.
     #[must_use]
     pub fn duplicate_id(mut self, value: impl Into<String>) -> Self {
-        self.duplicate_id = Some(value.into());
+        self.duplicate_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `duplicate_id`.
+    /// Sets `duplicate_id`, or leaves it out of the request when `None`. Use [`duplicate_id_null`](Self::duplicate_id_null) to send `null`.
     #[must_use]
     pub fn set_duplicate_id(mut self, value: Option<String>) -> Self {
-        self.duplicate_id = value;
+        self.duplicate_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `duplicate_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn duplicate_id_null(mut self) -> Self {
+        self.duplicate_id = Some(None);
         self
     }
     /// Sets `ids`.
@@ -237,13 +263,19 @@ impl AssetBulkUpdateDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: i64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<i64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `time_zone`.
@@ -307,8 +339,8 @@ impl AssetBulkUploadCheckDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `checksum` | [`String`] | ✓ | Base64 or hex encoded SHA1 hash |
-/// | `id` | [`String`] | ✓ | Client-side identifier echoed in the response to match results to inputs (e.g. filename) |
+/// | `checksum` | [`String`](::std::string::String) | ✓ | Base64 or hex encoded SHA1 hash |
+/// | `id` | [`String`](::std::string::String) | ✓ | Client-side identifier echoed in the response to match results to inputs (e.g. filename) |
 ///
 /// See: <https://api.immich.app/models/AssetBulkUploadCheckItem>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -380,8 +412,8 @@ impl AssetBulkUploadCheckResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `action` | [`AssetUploadAction`] | ✓ |  |
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) |  | Existing asset ID if duplicate (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `id` | [`String`] | ✓ | Client-side identifier echoed from the request to match results to inputs |
+/// | `asset_id` | [`AssetId`] |  | Existing asset ID if duplicate (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`String`](::std::string::String) | ✓ | Client-side identifier echoed from the request to match results to inputs |
 /// | `is_trashed` | `bool` |  | Whether existing asset is trashed |
 /// | `reason` | [`AssetRejectReason`] |  |  |
 ///
@@ -478,9 +510,9 @@ impl AssetBulkUploadCheckResult {
 /// | `favorite` | `bool` |  | Copy favorite status |
 /// | `shared_links` | `bool` |  | Copy shared links |
 /// | `sidecar` | `bool` |  | Copy sidecar file |
-/// | `source_id` | [`AssetId`](crate::id::AssetId) | ✓ | Source asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `source_id` | [`AssetId`] | ✓ | Source asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `stack` | `bool` |  | Copy stack association |
-/// | `target_id` | [`AssetId`](crate::id::AssetId) | ✓ | Target asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `target_id` | [`AssetId`] | ✓ | Target asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AssetCopyDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -677,7 +709,7 @@ impl<'de> ::serde::Deserialize<'de> for AssetEditAction {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `action` | [`AssetEditAction`] | ✓ |  |
-/// | `parameters` | [`CropParameters`] | ✓ | List of edit actions to apply (crop, rotate, or mirror) |
+/// | `parameters` | [`AssetEditActionItemParameters`] | ✓ | List of edit actions to apply (crop, rotate, or mirror) |
 ///
 /// See: <https://api.immich.app/models/AssetEditActionItemDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -746,7 +778,7 @@ impl From<MirrorParameters> for AssetEditActionItemParameters {
 /// |-------|------|:--------:|-------------|
 /// | `action` | [`AssetEditAction`] | ✓ |  |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | Asset edit ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `parameters` | [`CropParameters`] | ✓ | List of edit actions to apply (crop, rotate, or mirror) |
+/// | `parameters` | [`AssetEditActionItemResponseParameters`] | ✓ | List of edit actions to apply (crop, rotate, or mirror) |
 ///
 /// See: <https://api.immich.app/models/AssetEditActionItemResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -852,7 +884,7 @@ impl AssetEditsCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID these edits belong to (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID these edits belong to (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `edits` | [`Vec<AssetEditActionItemResponseDTO>`](crate::assets::AssetEditActionItemResponseDTO) | ✓ | List of edit actions applied to the asset |
 ///
 /// See: <https://api.immich.app/models/AssetEditsResponseDto>
@@ -1046,11 +1078,11 @@ impl AssetJobsDTO {
 /// |-------|------|:--------:|-------------|
 /// | `asset_data` | `Vec<u8>` | ✓ | Asset file data |
 /// | `duration` | `i64` |  | Duration in milliseconds (for videos) |
-/// | `file_created_at` | [`DateTime`](::chrono::DateTime) | ✓ | File creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `file_modified_at` | [`DateTime`](::chrono::DateTime) | ✓ | File modification date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `filename` | [`String`] |  | Filename |
+/// | `file_created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | File creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `file_modified_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | File modification date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `filename` | [`String`](::std::string::String) |  | Filename |
 /// | `is_favorite` | `bool` |  | Mark as favorite |
-/// | `live_photo_video_id` | [`AssetId`](crate::id::AssetId) |  | Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `live_photo_video_id` | [`AssetId`] |  | Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `metadata` | [`Vec<AssetMetadataUpsertItemDTO>`](crate::assets::AssetMetadataUpsertItemDTO) |  | Asset metadata items |
 /// | `sidecar_data` | `Vec<u8>` |  | Sidecar file data |
 /// | `visibility` | [`AssetVisibility`] |  |  |
@@ -1065,10 +1097,10 @@ pub struct AssetMediaCreateDTO {
     /// Duration in milliseconds (for videos)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub duration: Option<i64>,
-    /// File creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// File creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "fileCreatedAt")]
     pub file_created_at: ::chrono::DateTime<::chrono::offset::Utc>,
-    /// File modification date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// File modification date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "fileModifiedAt")]
     pub file_modified_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Filename
@@ -1226,7 +1258,7 @@ impl AssetMediaCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset media ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`AssetId`] | ✓ | Asset media ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `status` | [`AssetMediaStatus`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/AssetMediaResponseDto>
@@ -1266,7 +1298,6 @@ impl AssetMediaResponseDTO {
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub enum AssetMediaSize {
-    Original,
     Fullsize,
     Preview,
     Thumbnail,
@@ -1279,7 +1310,6 @@ impl AssetMediaSize {
     #[must_use]
     pub fn as_str(&self) -> &str {
         match self {
-            Self::Original => "original",
             Self::Fullsize => "fullsize",
             Self::Preview => "preview",
             Self::Thumbnail => "thumbnail",
@@ -1297,7 +1327,6 @@ impl ::std::fmt::Display for AssetMediaSize {
 impl From<&str> for AssetMediaSize {
     fn from(value: &str) -> Self {
         match value {
-            "original" => Self::Original,
             "fullsize" => Self::Fullsize,
             "preview" => Self::Preview,
             "thumbnail" => Self::Thumbnail,
@@ -1309,7 +1338,6 @@ impl From<&str> for AssetMediaSize {
 impl From<String> for AssetMediaSize {
     fn from(value: String) -> Self {
         match value.as_str() {
-            "original" => Self::Original,
             "fullsize" => Self::Fullsize,
             "preview" => Self::Preview,
             "thumbnail" => Self::Thumbnail,
@@ -1503,8 +1531,8 @@ impl AssetMetadataBulkDeleteDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `key` | [`String`] | ✓ | Metadata key |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `key` | [`String`](::std::string::String) | ✓ | Metadata key |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkDeleteItemDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1545,10 +1573,10 @@ impl AssetMetadataBulkDeleteItemDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `key` | [`String`] | ✓ | Metadata key |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `value` | `object` | ✓ | Metadata value (object) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `key` | [`String`](::std::string::String) | ✓ | Metadata key |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `value` | `Map<String, Value>` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -1559,7 +1587,7 @@ pub struct AssetMetadataBulkResponseDTO {
     pub asset_id: AssetId,
     /// Metadata key (required)
     pub key: String,
-    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Metadata value (object) (required)
@@ -1644,9 +1672,9 @@ impl AssetMetadataBulkUpsertDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `key` | [`String`] | ✓ | Metadata key |
-/// | `value` | `object` | ✓ | Metadata value (object) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `key` | [`String`](::std::string::String) | ✓ | Metadata key |
+/// | `value` | `Map<String, Value>` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataBulkUpsertItemDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -1700,9 +1728,9 @@ impl AssetMetadataBulkUpsertItemDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `key` | [`String`] | ✓ | Metadata key |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `value` | `object` | ✓ | Metadata value (object) |
+/// | `key` | [`String`](::std::string::String) | ✓ | Metadata key |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `value` | `Map<String, Value>` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -1710,7 +1738,7 @@ impl AssetMetadataBulkUpsertItemDTO {
 pub struct AssetMetadataResponseDTO {
     /// Metadata key (required)
     pub key: String,
-    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Last update date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "updatedAt")]
     pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Metadata value (object) (required)
@@ -1787,8 +1815,8 @@ impl AssetMetadataUpsertDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `key` | [`String`] | ✓ | Metadata key |
-/// | `value` | `object` | ✓ | Metadata value (object) |
+/// | `key` | [`String`](::std::string::String) | ✓ | Metadata key |
+/// | `value` | `Map<String, Value>` | ✓ | Metadata value (object) |
 ///
 /// See: <https://api.immich.app/models/AssetMetadataUpsertItemDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, PartialEq)]
@@ -1825,10 +1853,10 @@ impl AssetMetadataUpsertItemDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$` |
+/// | `asset_id` | [`AssetId`] | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$` |
 /// | `box_score` | `f64` | ✓ | Confidence score for text detection box |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$` |
-/// | `text` | [`String`] | ✓ | Recognized text |
+/// | `text` | [`String`](::std::string::String) | ✓ | Recognized text |
 /// | `text_score` | `f64` | ✓ | Confidence score for text recognition |
 /// | `x1` | `f64` | ✓ | Normalized x coordinate of box corner 1 (0-1) |
 /// | `x2` | `f64` | ✓ | Normalized x coordinate of box corner 2 (0-1) |
@@ -2093,36 +2121,35 @@ impl<'de> ::serde::Deserialize<'de> for AssetRejectReason {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `checksum` | [`String`] | ✓ | Base64 encoded SHA1 hash |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | The UTC timestamp when the asset was originally uploaded to Immich. |
-/// | `duplicate_id` | [`DuplicateId`](crate::id::DuplicateId) |  | Duplicate group ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `checksum` | [`String`](::std::string::String) | ✓ | Base64 encoded SHA1 hash |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | The UTC timestamp when the asset was originally uploaded to Immich. |
+/// | `duplicate_id` | [`DuplicateId`] |  | Duplicate group ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `duration` | `i64` | ✓ | Video/gif duration in milliseconds (null for static images) |
 /// | `exif_info` | [`ExifResponseDTO`] |  |  |
-/// | `file_created_at` | [`DateTime`](::chrono::DateTime) | ✓ | The actual UTC timestamp when the file was created/captured, preserving timezone information. This is the authoritative timestamp for chronological sorting within timeline groups. Combined with timezone data, this can be used to determine the exact moment the photo was taken. |
-/// | `file_modified_at` | [`DateTime`](::chrono::DateTime) | ✓ | The UTC timestamp when the file was last modified on the filesystem. This reflects the last time the physical file was changed, which may be different from when the photo was originally taken. |
+/// | `file_created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | The actual UTC timestamp when the file was created/captured, preserving timezone information. This is the authoritative timestamp for chronological sorting within timeline groups. Combined with timezone data, this can be used to determine the exact moment the photo was taken. |
+/// | `file_modified_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | The UTC timestamp when the file was last modified on the filesystem. This reflects the last time the physical file was changed, which may be different from when the photo was originally taken. |
 /// | `has_metadata` | `bool` | ✓ | Whether asset has metadata |
 /// | `height` | `i64` | ✓ | Asset height |
-/// | `id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`AssetId`] | ✓ | Asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_archived` | `bool` | ✓ | Is archived |
 /// | `is_edited` | `bool` | ✓ | Is edited |
 /// | `is_favorite` | `bool` | ✓ | Is favorite |
 /// | `is_offline` | `bool` | ✓ | Is offline |
 /// | `is_trashed` | `bool` | ✓ | Is trashed |
-/// | `library_id` | [`LibraryId`](crate::id::LibraryId) |  | Library ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `live_photo_video_id` | [`AssetId`](crate::id::AssetId) |  | Live photo video ID |
-/// | `local_date_time` | [`DateTime`](::chrono::DateTime) | ✓ | The local date and time when the photo/video was taken, derived from EXIF metadata. This represents the photographer's local time regardless of timezone, stored as a timezone-agnostic timestamp. Used for timeline grouping by "local" days and months. |
-/// | `original_file_name` | [`String`] | ✓ | Original file name |
-/// | `original_mime_type` | [`String`] |  | Original MIME type |
-/// | `original_path` | [`String`] | ✓ | Original file path |
+/// | `library_id` | [`LibraryId`] |  | Library ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `live_photo_video_id` | [`String`](::std::string::String) |  | Live photo video ID |
+/// | `local_date_time` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | The local date and time when the photo/video was taken, derived from EXIF metadata. This represents the photographer's local time regardless of timezone, stored as a timezone-agnostic timestamp. Used for timeline grouping by "local" days and months. |
+/// | `original_file_name` | [`String`](::std::string::String) | ✓ | Original file name |
+/// | `original_mime_type` | [`String`](::std::string::String) |  | Original MIME type |
+/// | `original_path` | [`String`](::std::string::String) | ✓ | Original file path |
 /// | `owner` | [`UserResponseDTO`] |  |  |
-/// | `owner_id` | [`UserId`](crate::id::UserId) | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `owner_id` | [`UserId`] | ✓ | Owner user ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `people` | [`Vec<PersonResponseDTO>`](crate::assets::PersonResponseDTO) |  |  |
-/// | `resized` | `bool` |  | Is resized |
 /// | `stack` | [`AssetStackResponseDTO`] |  |  |
 /// | `tags` | [`Vec<TagResponseDTO>`](crate::assets::TagResponseDTO) |  |  |
-/// | `thumbhash` | [`String`] | ✓ | Thumbhash for thumbnail generation (base64) also used as the c query param for thumbnail cache busting. |
+/// | `thumbhash` | [`String`](::std::string::String) | ✓ | Thumbhash for thumbnail generation (base64) also used as the c query param for thumbnail cache busting. |
 /// | `type_` | [`AssetTypeEnum`] | ✓ |  |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | The UTC timestamp when the asset record was last updated in the database. This is automatically maintained by the database and reflects when any field in the asset was last modified. |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | The UTC timestamp when the asset record was last updated in the database. This is automatically maintained by the database and reflects when any field in the asset was last modified. |
 /// | `visibility` | [`AssetVisibility`] | ✓ |  |
 /// | `width` | `i64` | ✓ | Asset width |
 ///
@@ -2199,9 +2226,6 @@ pub struct AssetResponseDTO {
     pub owner_id: UserId,
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub people: Vec<PersonResponseDTO>,
-    /// Is resized
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub resized: Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub stack: Option<AssetStackResponseDTO>,
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -2269,7 +2293,6 @@ impl AssetResponseDTO {
             owner: None,
             owner_id: owner_id.into(),
             people: Vec::new(),
-            resized: None,
             stack: None,
             tags: Vec::new(),
             thumbhash: None,
@@ -2471,18 +2494,6 @@ impl AssetResponseDTO {
         self.people = value.into_iter().collect();
         self
     }
-    /// Sets `resized`.
-    #[must_use]
-    pub fn resized(mut self, value: bool) -> Self {
-        self.resized = Some(value);
-        self
-    }
-    /// Sets or clears `resized`.
-    #[must_use]
-    pub fn set_resized(mut self, value: Option<bool>) -> Self {
-        self.resized = value;
-        self
-    }
     /// Sets `stack`.
     #[must_use]
     pub fn stack(mut self, value: AssetStackResponseDTO) -> Self {
@@ -2550,8 +2561,8 @@ impl AssetResponseDTO {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `asset_count` | `i64` | ✓ | Number of assets in stack |
-/// | `id` | [`StackId`](crate::id::StackId) | ✓ | Stack ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `primary_asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Primary asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `id` | [`StackId`] | ✓ | Stack ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `primary_asset_id` | [`AssetId`] | ✓ | Primary asset ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 ///
 /// See: <https://api.immich.app/models/AssetStackResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2975,9 +2986,9 @@ impl<'de> ::serde::Deserialize<'de> for AssetVisibility {
 #[non_exhaustive]
 pub struct CropParameters {
     /// Height of the crop (required)
-    pub height: ::std::num::NonZeroU64,
+    pub height: i64,
     /// Width of the crop (required)
-    pub width: ::std::num::NonZeroU64,
+    pub width: i64,
     /// Top-Left X coordinate of crop (required)
     pub x: i64,
     /// Top-Left Y coordinate of crop (required)
@@ -2988,18 +2999,18 @@ impl CropParameters {
     /// Creates a new [`CropParameters`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(height: ::std::num::NonZeroU64, width: ::std::num::NonZeroU64, x: i64, y: i64) -> Self {
+    pub fn new(height: i64, width: i64, x: i64, y: i64) -> Self {
         Self { height, width, x, y }
     }
     /// Sets `height`.
     #[must_use]
-    pub fn height(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn height(mut self, value: i64) -> Self {
         self.height = value;
         self
     }
     /// Sets `width`.
     #[must_use]
-    pub fn width(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn width(mut self, value: i64) -> Self {
         self.width = value;
         self
     }
@@ -3021,28 +3032,28 @@ impl CropParameters {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `city` | [`String`] |  | City name |
-/// | `country` | [`String`] |  | Country name |
-/// | `date_time_original` | [`DateTime`](::chrono::DateTime) |  | Original date/time |
-/// | `description` | [`String`] |  | Image description |
+/// | `city` | [`String`](::std::string::String) |  | City name |
+/// | `country` | [`String`](::std::string::String) |  | Country name |
+/// | `date_time_original` | [`DateTime<Utc>`](::chrono::DateTime) |  | Original date/time |
+/// | `description` | [`String`](::std::string::String) |  | Image description |
 /// | `exif_image_height` | `i64` |  | Image height in pixels |
 /// | `exif_image_width` | `i64` |  | Image width in pixels |
-/// | `exposure_time` | [`String`] |  | Exposure time |
+/// | `exposure_time` | [`String`](::std::string::String) |  | Exposure time |
 /// | `f_number` | `f64` |  | F-number (aperture) |
 /// | `file_size_in_byte` | `i64` |  | File size in bytes |
 /// | `focal_length` | `f64` |  | Focal length in mm |
 /// | `iso` | `i64` |  | ISO sensitivity |
 /// | `latitude` | `f64` |  | GPS latitude |
-/// | `lens_model` | [`String`] |  | Lens model |
+/// | `lens_model` | [`String`](::std::string::String) |  | Lens model |
 /// | `longitude` | `f64` |  | GPS longitude |
-/// | `make` | [`String`] |  | Camera make |
-/// | `model` | [`String`] |  | Camera model |
-/// | `modify_date` | [`DateTime`](::chrono::DateTime) |  | Modification date/time |
-/// | `orientation` | [`String`] |  | Image orientation |
-/// | `projection_type` | [`String`] |  | Projection type |
+/// | `make` | [`String`](::std::string::String) |  | Camera make |
+/// | `model` | [`String`](::std::string::String) |  | Camera model |
+/// | `modify_date` | [`DateTime<Utc>`](::chrono::DateTime) |  | Modification date/time |
+/// | `orientation` | [`String`](::std::string::String) |  | Image orientation |
+/// | `projection_type` | [`String`](::std::string::String) |  | Projection type |
 /// | `rating` | `i64` |  | Rating |
-/// | `state` | [`String`] |  | State/province name |
-/// | `time_zone` | [`String`] |  | Time zone |
+/// | `state` | [`String`](::std::string::String) |  | State/province name |
+/// | `time_zone` | [`String`](::std::string::String) |  | Time zone |
 ///
 /// See: <https://api.immich.app/models/ExifResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, PartialEq, PartialOrd)]
@@ -3107,7 +3118,7 @@ pub struct ExifResponseDTO {
     pub projection_type: Option<String>,
     /// Rating
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<::std::num::NonZeroU64>,
+    pub rating: Option<i64>,
     /// State/province name
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub state: Option<String>,
@@ -3376,13 +3387,13 @@ impl ExifResponseDTO {
     }
     /// Sets `rating`.
     #[must_use]
-    pub fn rating(mut self, value: ::std::num::NonZeroU64) -> Self {
+    pub fn rating(mut self, value: i64) -> Self {
         self.rating = Some(value);
         self
     }
     /// Sets or clears `rating`.
     #[must_use]
-    pub fn set_rating(mut self, value: Option<::std::num::NonZeroU64>) -> Self {
+    pub fn set_rating(mut self, value: Option<i64>) -> Self {
         self.rating = value;
         self
     }
@@ -3546,11 +3557,11 @@ impl MirrorParameters {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] | ✓ |  |
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `name` | [`String`] | ✓ | User name |
-/// | `profile_changed_at` | [`DateTime`](::chrono::DateTime) | ✓ | Profile change date |
-/// | `profile_image_path` | [`String`] | ✓ | Profile image path |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
+/// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Profile change date |
+/// | `profile_image_path` | [`String`](::std::string::String) | ✓ | Profile image path |
 /// | `role` | [`PersonUserRole`] | ✓ | Access role |
 ///
 /// See: <https://api.immich.app/models/PeopleUserResponseDto>
@@ -3565,13 +3576,13 @@ pub struct PeopleUserResponseDTO {
     /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: UserId,
     /// User name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// Profile change date (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Profile image path (required)
     #[serde(rename = "profileImagePath")]
-    pub profile_image_path: String,
+    pub profile_image_path: Option<String>,
     /// Access role (required)
     pub role: PersonUserRole,
 }
@@ -3584,18 +3595,16 @@ impl PeopleUserResponseDTO {
         avatar_color: UserAvatarColor,
         email: impl Into<String>,
         id: impl Into<UserId>,
-        name: impl Into<String>,
         profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        profile_image_path: impl Into<String>,
         role: PersonUserRole,
     ) -> Self {
         Self {
             avatar_color,
             email: email.into(),
             id: id.into(),
-            name: name.into(),
+            name: None,
             profile_changed_at,
-            profile_image_path: profile_image_path.into(),
+            profile_image_path: None,
             role,
         }
     }
@@ -3620,7 +3629,13 @@ impl PeopleUserResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `profile_changed_at`.
@@ -3632,7 +3647,13 @@ impl PeopleUserResponseDTO {
     /// Sets `profile_image_path`.
     #[must_use]
     pub fn profile_image_path(mut self, value: impl Into<String>) -> Self {
-        self.profile_image_path = value.into();
+        self.profile_image_path = Some(value.into());
+        self
+    }
+    /// Sets or clears `profile_image_path`.
+    #[must_use]
+    pub fn set_profile_image_path(mut self, value: Option<String>) -> Self {
+        self.profile_image_path = value;
         self
     }
     /// Sets `role`.
@@ -3647,10 +3668,10 @@ impl PeopleUserResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `birth_date` | [`String`] | ✓ |  |
-/// | `name` | [`String`] | ✓ |  |
+/// | `birth_date` | [`String`](::std::string::String) | ✓ |  |
+/// | `name` | [`String`](::std::string::String) | ✓ |  |
 /// | `role` | [`PersonUserRole`] | ✓ |  |
-/// | `shared_by_id` | [`UserId`](crate::id::UserId) | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$` |
+/// | `shared_by_id` | [`UserId`] | ✓ | Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$` |
 ///
 /// See: <https://api.immich.app/models/PersonOtherResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -3660,7 +3681,7 @@ pub struct PersonOtherResponseDTO {
     #[serde(rename = "birthDate")]
     pub birth_date: Option<String>,
     /// (required)
-    pub name: String,
+    pub name: Option<String>,
     /// (required)
     pub role: PersonUserRole,
     /// Pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$` (required)
@@ -3672,10 +3693,10 @@ impl PersonOtherResponseDTO {
     /// Creates a new [`PersonOtherResponseDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(name: impl Into<String>, role: PersonUserRole, shared_by_id: impl Into<UserId>) -> Self {
+    pub fn new(role: PersonUserRole, shared_by_id: impl Into<UserId>) -> Self {
         Self {
             birth_date: None,
-            name: name.into(),
+            name: None,
             role,
             shared_by_id: shared_by_id.into(),
         }
@@ -3695,7 +3716,13 @@ impl PersonOtherResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `role`.
@@ -3716,17 +3743,17 @@ impl PersonOtherResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `birth_date` | [`String`] | ✓ | Person date of birth |
-/// | `color` | [`String`] |  | Person color (hex) |
-/// | `id` | [`PersonId`](crate::id::PersonId) | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `birth_date` | `NaiveDate` | ✓ | Person date of birth |
+/// | `color` | [`String`](::std::string::String) |  | Person color (hex) |
+/// | `id` | [`PersonId`] | ✓ | Person ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `is_favorite` | `bool` |  | Is favorite |
 /// | `is_hidden` | `bool` | ✓ | Is hidden |
-/// | `name` | [`String`] | ✓ | Person name |
+/// | `name` | [`String`](::std::string::String) | ✓ | Person name |
 /// | `other_people` | [`Vec<PersonOtherResponseDTO>`](crate::assets::PersonOtherResponseDTO) | ✓ |  |
 /// | `shared_by` | [`Vec<PeopleUserResponseDTO>`](crate::assets::PeopleUserResponseDTO) | ✓ | Users that gave the current user access to this person |
 /// | `shared_with` | [`Vec<PeopleUserResponseDTO>`](crate::assets::PeopleUserResponseDTO) | ✓ | Users the current user gave access to this person |
-/// | `thumbnail_path` | [`String`] | ✓ | Thumbnail path |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) |  | Last update date |
+/// | `thumbnail_path` | [`String`](::std::string::String) | ✓ | Thumbnail path |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) |  | Last update date |
 ///
 /// See: <https://api.immich.app/models/PersonResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -3751,7 +3778,7 @@ pub struct PersonResponseDTO {
     #[serde(rename = "isHidden")]
     pub is_hidden: bool,
     /// Person name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// (required)
     #[serde(rename = "otherPeople")]
     pub other_people: Vec<PersonOtherResponseDTO>,
@@ -3763,7 +3790,7 @@ pub struct PersonResponseDTO {
     pub shared_with: Vec<PeopleUserResponseDTO>,
     /// Thumbnail path (required)
     #[serde(rename = "thumbnailPath")]
-    pub thumbnail_path: String,
+    pub thumbnail_path: Option<String>,
     /// Last update date
     #[serde(
         rename = "updatedAt",
@@ -3780,11 +3807,9 @@ impl PersonResponseDTO {
     pub fn new(
         id: impl Into<PersonId>,
         is_hidden: bool,
-        name: impl Into<String>,
         other_people: impl IntoIterator<Item = PersonOtherResponseDTO>,
         shared_by: impl IntoIterator<Item = PeopleUserResponseDTO>,
         shared_with: impl IntoIterator<Item = PeopleUserResponseDTO>,
-        thumbnail_path: impl Into<String>,
     ) -> Self {
         Self {
             birth_date: None,
@@ -3792,11 +3817,11 @@ impl PersonResponseDTO {
             id: id.into(),
             is_favorite: None,
             is_hidden,
-            name: name.into(),
+            name: None,
             other_people: other_people.into_iter().collect(),
             shared_by: shared_by.into_iter().collect(),
             shared_with: shared_with.into_iter().collect(),
-            thumbnail_path: thumbnail_path.into(),
+            thumbnail_path: None,
             updated_at: None,
         }
     }
@@ -3851,7 +3876,13 @@ impl PersonResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `other_people`.
@@ -3875,7 +3906,13 @@ impl PersonResponseDTO {
     /// Sets `thumbnail_path`.
     #[must_use]
     pub fn thumbnail_path(mut self, value: impl Into<String>) -> Self {
-        self.thumbnail_path = value.into();
+        self.thumbnail_path = Some(value.into());
+        self
+    }
+    /// Sets or clears `thumbnail_path`.
+    #[must_use]
+    pub fn set_thumbnail_path(mut self, value: Option<String>) -> Self {
+        self.thumbnail_path = value;
         self
     }
     /// Sets `updated_at`.
@@ -4029,13 +4066,13 @@ impl RotateParameters {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `color` | [`String`] |  | Tag color (hex) |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date |
-/// | `id` | [`TagId`](crate::id::TagId) | ✓ | Tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `name` | [`String`] | ✓ | Tag name |
-/// | `parent_id` | [`String`] |  | Parent tag ID |
-/// | `updated_at` | [`DateTime`](::chrono::DateTime) | ✓ | Last update date |
-/// | `value` | [`String`] | ✓ | Tag value (full path) |
+/// | `color` | [`String`](::std::string::String) |  | Tag color (hex) |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date |
+/// | `id` | [`TagId`] | ✓ | Tag ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `name` | [`String`](::std::string::String) | ✓ | Tag name |
+/// | `parent_id` | [`String`](::std::string::String) |  | Parent tag ID |
+/// | `updated_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Last update date |
+/// | `value` | [`String`](::std::string::String) | ✓ | Tag value (full path) |
 ///
 /// See: <https://api.immich.app/models/TagResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -4142,11 +4179,11 @@ impl TagResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `date_time_original` | [`String`] |  | Original date and time |
-/// | `description` | [`String`] |  | Asset description |
+/// | `date_time_original` | [`String`](::std::string::String) |  | Original date and time |
+/// | `description` | [`String`](::std::string::String) |  | Asset description |
 /// | `is_favorite` | `bool` |  | Mark as favorite |
 /// | `latitude` | `f64` |  | Latitude coordinate |
-/// | `live_photo_video_id` | [`AssetId`](crate::id::AssetId) |  | Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `live_photo_video_id` | [`AssetId`] |  | Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `longitude` | `f64` |  | Longitude coordinate |
 /// | `rating` | `i64` |  | Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated) |
 /// | `visibility` | [`AssetVisibility`] |  |  |
@@ -4163,8 +4200,12 @@ pub struct UpdateAssetDTO {
     )]
     pub date_time_original: Option<String>,
     /// Asset description
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub description: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub description: Option<Option<String>>,
     /// Mark as favorite
     #[serde(
         rename = "isFavorite",
@@ -4176,14 +4217,23 @@ pub struct UpdateAssetDTO {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub latitude: Option<f64>,
     /// Live photo video ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`)
-    #[serde(rename = "livePhotoVideoId", skip_serializing_if = "::std::option::Option::is_none")]
-    pub live_photo_video_id: Option<AssetId>,
+    #[serde(
+        rename = "livePhotoVideoId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub live_photo_video_id: Option<Option<AssetId>>,
     /// Longitude coordinate
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub longitude: Option<f64>,
     /// Rating in range \[1-5\] (starred), -1 (rejected), or null (unrated)
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub rating: Option<i64>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_helpers::double_option"
+    )]
+    pub rating: Option<Option<i64>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub visibility: Option<AssetVisibility>,
 }
@@ -4219,13 +4269,19 @@ impl UpdateAssetDTO {
     /// Sets `description`.
     #[must_use]
     pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+        self.description = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `description`.
+    /// Sets `description`, or leaves it out of the request when `None`. Use [`description_null`](Self::description_null) to send `null`.
     #[must_use]
     pub fn set_description(mut self, value: Option<String>) -> Self {
-        self.description = value;
+        self.description = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `description`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn description_null(mut self) -> Self {
+        self.description = Some(None);
         self
     }
     /// Sets `is_favorite`.
@@ -4255,13 +4311,19 @@ impl UpdateAssetDTO {
     /// Sets `live_photo_video_id`.
     #[must_use]
     pub fn live_photo_video_id(mut self, value: impl Into<AssetId>) -> Self {
-        self.live_photo_video_id = Some(value.into());
+        self.live_photo_video_id = Some(Some(value.into()));
         self
     }
-    /// Sets or clears `live_photo_video_id`.
+    /// Sets `live_photo_video_id`, or leaves it out of the request when `None`. Use [`live_photo_video_id_null`](Self::live_photo_video_id_null) to send `null`.
     #[must_use]
     pub fn set_live_photo_video_id(mut self, value: Option<AssetId>) -> Self {
-        self.live_photo_video_id = value;
+        self.live_photo_video_id = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `live_photo_video_id`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn live_photo_video_id_null(mut self) -> Self {
+        self.live_photo_video_id = Some(None);
         self
     }
     /// Sets `longitude`.
@@ -4279,13 +4341,19 @@ impl UpdateAssetDTO {
     /// Sets `rating`.
     #[must_use]
     pub fn rating(mut self, value: i64) -> Self {
-        self.rating = Some(value);
+        self.rating = Some(Some(value));
         self
     }
-    /// Sets or clears `rating`.
+    /// Sets `rating`, or leaves it out of the request when `None`. Use [`rating_null`](Self::rating_null) to send `null`.
     #[must_use]
     pub fn set_rating(mut self, value: Option<i64>) -> Self {
-        self.rating = value;
+        self.rating = value.map(Some);
+        self
+    }
+    /// Sends an explicit `null` for `rating`, which clears it (or matches unset values in search filters).
+    #[must_use]
+    pub fn rating_null(mut self) -> Self {
+        self.rating = Some(None);
         self
     }
     /// Sets `visibility`.

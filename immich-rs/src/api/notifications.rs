@@ -1,13 +1,13 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `notifications`.
 
 use immich_models::id::NotificationId;
 use immich_models::notifications::{
-    NotificationDTO, NotificationDeleteAllDTO, NotificationLevel, NotificationType, NotificationUpdateAllDTO,
-    NotificationUpdateDTO,
+    AppriseTagsResponseDTO, NotificationDTO, NotificationDeleteAllDTO, NotificationLevel, NotificationType,
+    NotificationUpdateAllDTO, NotificationUpdateDTO,
 };
 
 /// Fluent request builder for [`Notifications::delete_notification`].
@@ -120,6 +120,64 @@ impl DeleteNotificationsBuilder<'_> {
 
 impl<'a> std::future::IntoFuture for DeleteNotificationsBuilder<'a> {
     type Output = Result<(), crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+/// Fluent request builder for [`Notifications::get_apprise_tags`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct GetAppriseTagsBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+}
+
+impl GetAppriseTagsBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<AppriseTagsResponseDTO, crate::Error> {
+        tracing::trace!(
+            module = "notifications",
+            method = "GET",
+            path = "/notifications/apprise/tags",
+            "HTTP request"
+        );
+        let mut request = self
+            .client
+            .prepare_request(reqwest::Method::GET, "/notifications/apprise/tags")?;
+        request = self.request_config.apply(request)?;
+        let response = self
+            .client
+            .execute::<AppriseTagsResponseDTO>("notifications", request)
+            .await?;
+        Ok(response)
+    }
+}
+
+impl<'a> std::future::IntoFuture for GetAppriseTagsBuilder<'a> {
+    type Output = Result<AppriseTagsResponseDTO, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
@@ -482,6 +540,26 @@ impl<'a> Notifications<'a> {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
             body: body.into(),
+        }
+    }
+    /// Retrieve Apprise tags
+    ///
+    /// Retrieve the tags in the Apprise configuration set by the administrator.
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `200` |  |
+    ///
+    /// **Returns:** `AppriseTagsResponseDTO`
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn get_apprise_tags(&self) -> GetAppriseTagsBuilder<'a> {
+        GetAppriseTagsBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
         }
     }
     /// Get a notification

@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `activities`.
 
@@ -10,9 +10,9 @@ pub use crate::id::{ActivityId, AlbumId, AssetId, UserId};
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `album_id` | [`AlbumId`](crate::id::AlbumId) | ✓ | Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) |  | Asset ID (if activity is for an asset) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `comment` | [`String`] |  | Comment text (required if type is comment) |
+/// | `album_id` | [`AlbumId`] | ✓ | Album ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `asset_id` | [`AssetId`] |  | Asset ID (if activity is for an asset) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `comment` | [`String`](::std::string::String) |  | Comment text (required if type is comment) |
 /// | `type_` | [`ReactionType`] | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/ActivityCreateDto>
@@ -87,10 +87,10 @@ impl ActivityCreateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `asset_id` | [`AssetId`](crate::id::AssetId) | ✓ | Asset ID (if activity is for an asset) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `comment` | [`String`] |  | Comment text (for comment activities) |
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
-/// | `id` | [`ActivityId`](crate::id::ActivityId) | ✓ | Activity ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `asset_id` | [`AssetId`] | ✓ | Asset ID (if activity is for an asset) (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `comment` | [`String`](::std::string::String) |  | Comment text (for comment activities) |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Creation date (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `id` | [`ActivityId`] | ✓ | Activity ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
 /// | `type_` | [`ReactionType`] | ✓ |  |
 /// | `user` | [`UserResponseDTO`] | ✓ |  |
 ///
@@ -104,7 +104,7 @@ pub struct ActivityResponseDTO {
     /// Comment text (for comment activities)
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub comment: Option<String>,
-    /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// Creation date (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "createdAt")]
     pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Activity ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -560,11 +560,11 @@ impl<'de> ::serde::Deserialize<'de> for UserAvatarColor {
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
 /// | `avatar_color` | [`UserAvatarColor`] | ✓ |  |
-/// | `email` | [`String`] | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
-/// | `id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `name` | [`String`] | ✓ | User name |
-/// | `profile_changed_at` | [`DateTime`](::chrono::DateTime) | ✓ | Profile change date |
-/// | `profile_image_path` | [`String`] | ✓ | Profile image path |
+/// | `email` | [`String`](::std::string::String) | ✓ | User email (pattern: `` ^[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{\|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?)*$ ``) |
+/// | `id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `name` | [`String`](::std::string::String) | ✓ | User name |
+/// | `profile_changed_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | Profile change date |
+/// | `profile_image_path` | [`String`](::std::string::String) | ✓ | Profile image path |
 ///
 /// See: <https://api.immich.app/models/UserResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -578,13 +578,13 @@ pub struct UserResponseDTO {
     /// User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
     pub id: UserId,
     /// User name (required)
-    pub name: String,
+    pub name: Option<String>,
     /// Profile change date (required)
     #[serde(rename = "profileChangedAt")]
     pub profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Profile image path (required)
     #[serde(rename = "profileImagePath")]
-    pub profile_image_path: String,
+    pub profile_image_path: Option<String>,
 }
 
 impl UserResponseDTO {
@@ -595,17 +595,15 @@ impl UserResponseDTO {
         avatar_color: UserAvatarColor,
         email: impl Into<String>,
         id: impl Into<UserId>,
-        name: impl Into<String>,
         profile_changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        profile_image_path: impl Into<String>,
     ) -> Self {
         Self {
             avatar_color,
             email: email.into(),
             id: id.into(),
-            name: name.into(),
+            name: None,
             profile_changed_at,
-            profile_image_path: profile_image_path.into(),
+            profile_image_path: None,
         }
     }
     /// Sets `avatar_color`.
@@ -629,7 +627,13 @@ impl UserResponseDTO {
     /// Sets `name`.
     #[must_use]
     pub fn name(mut self, value: impl Into<String>) -> Self {
-        self.name = value.into();
+        self.name = Some(value.into());
+        self
+    }
+    /// Sets or clears `name`.
+    #[must_use]
+    pub fn set_name(mut self, value: Option<String>) -> Self {
+        self.name = value;
         self
     }
     /// Sets `profile_changed_at`.
@@ -641,7 +645,13 @@ impl UserResponseDTO {
     /// Sets `profile_image_path`.
     #[must_use]
     pub fn profile_image_path(mut self, value: impl Into<String>) -> Self {
-        self.profile_image_path = value.into();
+        self.profile_image_path = Some(value.into());
+        self
+    }
+    /// Sets or clears `profile_image_path`.
+    #[must_use]
+    pub fn set_profile_image_path(mut self, value: Option<String>) -> Self {
+        self.profile_image_path = value;
         self
     }
 }

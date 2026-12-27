@@ -34,7 +34,7 @@ fn client_identity_from_pem_bundle_rejects_empty_input() {
 fn client_identity_debug_always_redacts_private_key() {
     let pair = ClientIdentity::from_pem_pair(TEST_CLIENT_CERT_PEM, TEST_CLIENT_KEY_PEM).expect("valid pair");
     let debug_pair = format!("{pair:?}");
-    assert_eq!(debug_pair, "Pem(<redacted>)");
+    assert_eq!(debug_pair, "Pem([REDACTED])");
     assert!(!debug_pair.contains("PRIVATE KEY"));
 
     let mut bundle_bytes = TEST_CLIENT_CERT_PEM.to_vec();
@@ -42,7 +42,7 @@ fn client_identity_debug_always_redacts_private_key() {
     bundle_bytes.extend_from_slice(TEST_CLIENT_KEY_PEM);
     let bundle = ClientIdentity::from_pem_bundle(&bundle_bytes).expect("valid bundle");
     let debug_bundle = format!("{bundle:?}");
-    assert_eq!(debug_bundle, "CombinedPem(<redacted>)");
+    assert_eq!(debug_bundle, "CombinedPem([REDACTED])");
     assert!(!debug_bundle.contains("PRIVATE KEY"));
 }
 

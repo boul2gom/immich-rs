@@ -69,6 +69,7 @@
 
 - [💭 Why immich-rs?](#-why-immich-rs)
 - [✨ Key Highlights](#-key-highlights)
+- [🔗 Compatibility](#-compatibility)
 - [📥 How to get it](#-how-to-get-it)
 - [🔌 Optional features](#-optional-features)
 - [🚀 Quick Start](#-quick-start)
@@ -90,6 +91,7 @@
   - [11. Real-time Events with Socket.IO](#11-real-time-events-with-socketio)
   - [12. Safe `OpenAPI` Forward Compatibility](#12-safe-openapi-forward-compatibility)
   - [13. Zero-Network Test Mocking](#13-zero-network-test-mocking)
+  - [14. Resumable Uploads](#14-resumable-uploads)
 - [🌐 WebAssembly (WASM) & Browser Support](#-webassembly-wasm--browser-support)
 - [🛠️ Examples Walkthrough](#️-examples-walkthrough)
 - [💡 Features coming soon](#-features-coming-soon)
@@ -104,24 +106,35 @@
 
 `immich-rs` solves this by providing:
 - **Zero API drift**: All models and client bindings are generated from official `OpenAPI` specifications with lossless unknown enum handling (`Unknown(String)`).
-- **Compile-time safety**: Transparent newtypes for 20 domain IDs (`AssetId`, `AlbumId`, `UserId`, etc.) ensure you never pass an asset ID where an album ID was expected.
+- **Compile-time safety**: Transparent newtypes for 22 domain IDs (`AssetId`, `AlbumId`, `UserId`, etc.) ensure you never pass an asset ID where an album ID was expected.
 - **Enterprise-grade resilience**: Token-bucket rate limiting, jittered exponential backoff, RFC 9110 `Retry-After` parsing, and method-idempotence checks.
-- **Zero credential leaks**: All keys and tokens are strictly masked in `Debug` implementations and OpenTelemetry/tracing spans.
+- **Masked credentials**: API keys, tokens and passwords are masked in `Debug` output, in transport errors and in the SDK's own tracing spans.
 - **Universal deployment**: Native multi-threaded Tokio support and complete browser WASM support (`wasm32-unknown-unknown`).
 
 ---
 
 ## ✨ Key Highlights
 
-- **Complete `OpenAPI` Coverage**: 100% typed bindings generated strictly from the official Immich `OpenAPI` specification (`v3.4.2`).
-- **20 `#[repr(transparent)]` Domain IDs**: Compile-time prevention of ID mixups (`AssetId`, `AlbumId`, `UserId`, `TagId`, etc.) with zero runtime overhead.
+- **Complete `OpenAPI` Coverage**: 100% typed bindings generated strictly from the official Immich `OpenAPI` specification (`v4.0.1`).
+- **22 `#[repr(transparent)]` Domain IDs**: Compile-time prevention of ID mixups (`AssetId`, `AlbumId`, `UserId`, `TagId`, etc.) with zero runtime overhead.
 - **Hierarchical API Client**: Intuitive namespacing mirroring Immich domains: `client.assets().faces()`, `client.users().admin()`, `client.system().config()`.
 - **Atomic Direct-to-Disk Transfers**: Downloads stream directly to temporary files before atomic filesystem rename, ensuring partial downloads never corrupt your disk.
 - **High-Throughput Ingestion**: Parallel bulk uploads with concurrent bounded SHA-1 checksum calculation and upstream deduplication check.
 - **Enterprise-Grade Network Layer**: Idempotence-aware retry policies (500 retried only on idempotent methods), RFC 9110 `Retry-After` parsing, and token-bucket rate limiting.
 - **Real-Time Event Streaming**: Asynchronous event streams over Socket.IO delivering asset uploads, deletions, facial updates, and custom plugin events.
-- **Zero Credential Leaks**: API keys, bearer tokens, and secrets are strictly redacted in all `Debug` implementations and tracing instrumentation.
+- **Masked Credentials**: API keys, bearer tokens, and secrets are redacted in `Debug` output, in transport errors, and in the SDK's own tracing spans; read a secret of a model with `.expose()`. One exception to know with `socketio`: at `TRACE` level, the underlying WebSocket library logs the request headers, API key included.
 - **Universal Multi-Platform**: First-class support for native Tokio platforms as well as browser environments via `wasm32-unknown-unknown`.
+
+---
+
+## 🔗 Compatibility
+
+Each major version of `immich-rs` and `immich-models` targets one major version of Immich. Choose the one that matches your server:
+
+| Immich | immich-rs | Branch | Latest release | Last update |
+|---|---|---|---|---|
+| v4 | `3.x` | [`main`](https://github.com/boul2gom/immich-rs/tree/main) | ![Latest 3.x release](https://img.shields.io/github/v/tag/boul2gom/immich-rs?filter=v3.*&label=) | ![Last commit on main](https://img.shields.io/github/last-commit/boul2gom/immich-rs/main?label=) |
+| v3 | `2.x` | [`immich-v3`](https://github.com/boul2gom/immich-rs/tree/immich-v3) | ![Latest 2.x release](https://img.shields.io/github/v/tag/boul2gom/immich-rs?filter=v2.*&label=) | ![Last commit on immich-v3](https://img.shields.io/github/last-commit/boul2gom/immich-rs/immich-v3?label=) |
 
 ---
 
@@ -131,14 +144,14 @@ Add `immich-rs` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-immich-rs = "1.2.2"
+immich-rs = "3.0.0"
 ```
 
 If you only need the `OpenAPI` data models and DTOs without network or HTTP dependencies (e.g. for event workers, webhooks, or custom clients):
 
 ```toml
 [dependencies]
-immich-models = "1.2.2"
+immich-models = "3.0.0"
 ```
 
 ---
@@ -172,7 +185,7 @@ To use `native-tls` instead of `rustls`:
 
 ```toml
 [dependencies]
-immich-rs = { version = "1.2.2", default-features = false, features = ["fs", "native-tls"] }
+immich-rs = { version = "3.0.0", default-features = false, features = ["fs", "native-tls"] }
 ```
 
 ---
@@ -219,7 +232,7 @@ async fn main() -> Result<(), immich_rs::Error> {
     .await?;
 
     let me = client.users().get_my_user().await?;
-    println!("Logged in as: {} ({})", me.name, me.email);
+    println!("Logged in as: {} ({})", me.name.unwrap_or_default(), me.email);
 
     Ok(())
 }
@@ -320,6 +333,10 @@ let _faces = client.assets().faces();
 let _stacks = client.assets().stacks();
 let _downloads = client.assets().downloads();
 let _files = client.assets().files();
+let _uploads = client.assets().uploads();
+
+// Authentication domain
+let _passkeys = client.authentication().passkeys();
 
 // System & administration
 let _config = client.system().config();
@@ -334,7 +351,7 @@ let _user_admin = client.users().admin();
 
 ### 2. Strongly Typed Domain IDs
 
-To eliminate accidental ID swapping at compile-time, all 20 Immich entity IDs are transparent newtypes (re-exported directly at the root of `immich-rs` and in `immich_rs::prelude::*`):
+To eliminate accidental ID swapping at compile-time, all 22 Immich entity IDs are transparent newtypes (re-exported directly at the root of `immich-rs` and in `immich_rs::prelude::*`):
 
 ```rust,no_run
 use immich_rs::{AlbumId, AssetId, UserId};
@@ -579,16 +596,50 @@ let client = mock_client(|req| async move {
     assert_eq!(req.url().path(), "/api/server/version");
     http::Response::builder()
         .status(200)
-        .body(reqwest::Body::from(r#"{"featureLevel":0,"major":3,"minor":3,"patch":5}"#))
+        .body(reqwest::Body::from(r#"{"featureLevel":0,"major":4,"minor":0,"patch":1}"#))
         .map(reqwest::Response::from)
         .unwrap()
 });
 
 let ver = client.server().get_server_version().await?;
-assert_eq!(ver.major, 3);
+assert_eq!(ver.major, 4);
 # Ok(())
 # }
 ```
+
+### 14. Resumable Uploads
+
+`client.assets().uploads()` sends a file in several parts, one call per part. Immich marks these routes as alpha, so `upload_asset` stays the normal way to upload:
+
+```rust,no_run
+# use immich_rs::ImmichClient;
+# async fn example(client: &ImmichClient, first: Vec<u8>, last: Vec<u8>) -> Result<(), immich_rs::Error> {
+let uploads = client.assets().uploads();
+
+// SHA-1 of the whole file, in base64
+let digest = "sha=:qZk+NkcGgWq6PiVxeFDCbJzQ2J0=:";
+let asset_data = r#"original-file-name="clip.mp4", file-created-at="2024-07-14T09:30:00Z", file-modified-at="2024-07-14T09:30:00Z""#;
+
+let started = uploads
+    .start_upload(digest, asset_data, first)
+    .upload_complete("?0") // more parts will follow
+    .upload_length(8_000_000) // size of the whole file
+    .await?;
+
+// No ID when the server already has the file: `started.asset` is then the duplicate
+if let Some(id) = started.upload_id {
+    let status = uploads.get_upload_status(id).await?;
+    // `last` is the file from this offset to its end
+    if let Some(offset) = status.offset {
+        let done = uploads.resume_upload(id, "?1", offset, last).await?;
+        println!("Uploaded: {:?}", done.asset);
+    }
+}
+# Ok(())
+# }
+```
+
+Keep the first part small and save its `upload_id`: without it, an interrupted upload restarts from zero. The documentation of `start_upload` describes the header values, the retries and the interruptions.
 
 ---
 
@@ -627,7 +678,7 @@ Explore complete executable scripts in the [`immich-rs/examples`](immich-rs/exam
 
 ## 💡 Features coming soon
 
-- [ ] **Resumable Chunked Uploads**: TUS or custom chunked upload protocol support for huge multi-gigabyte video files.
+- [ ] **Resumable Upload Helper**: Splitting, sending and resuming a huge file in one call, on top of the `/uploads` routes.
 - [ ] **CLI Tool (`immich-cli`)**: Standalone binary for command-line backup, sync, and album management.
 - [ ] **Client Caching**: Optional cache middleware for thumbnail images and repeated immutable asset queries.
 - [ ] **OpenTelemetry Tracing Middleware**: Distributed tracing propagation via W3C `TraceContext` headers.

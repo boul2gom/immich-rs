@@ -35,5 +35,5 @@ fn wasm_dto_roundtrip_serialization() {
     let back: CreateAlbumDTO = serde_json::from_str(&json).expect("deserialize DTO");
 
     assert_eq!(back.album_name, "WASM Album");
-    assert_eq!(back.description.as_deref(), Some("Created in browser"));
+    assert_eq!(back.description, Some(Some("Created in browser".to_string())));
 }

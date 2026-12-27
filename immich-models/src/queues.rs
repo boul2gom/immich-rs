@@ -1,10 +1,11 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `queues`.
 
 pub use crate::jobs::{QueueName, QueueStatisticsDTO};
+pub use crate::redact::Redact;
 
 /// Job name
 ///
@@ -27,6 +28,8 @@ pub enum JobName {
     AssetFileMigration,
     AssetGenerateThumbnailsQueueAll,
     AssetGenerateThumbnails,
+    AssetUploadCleanup,
+    AssetUploadCleanupQueueAll,
     AuditTableCleanup,
     AuthChallengeCleanup,
     DatabaseBackup,
@@ -37,8 +40,6 @@ pub enum JobName {
     LibraryDeleteCheck,
     LibraryDelete,
     LibraryRemoveAsset,
-    LibraryScanAssetsQueueAll,
-    LibrarySyncAssets,
     LibrarySyncFilesQueueAll,
     LibrarySyncFiles,
     LibraryScanQueueAll,
@@ -57,6 +58,7 @@ pub enum JobName {
     PersonGenerateThumbnail,
     SessionCleanup,
     SendMail,
+    SendApprise,
     SidecarQueueAll,
     SidecarCheck,
     SidecarWrite,
@@ -103,6 +105,8 @@ impl JobName {
             Self::AssetFileMigration => "AssetFileMigration",
             Self::AssetGenerateThumbnailsQueueAll => "AssetGenerateThumbnailsQueueAll",
             Self::AssetGenerateThumbnails => "AssetGenerateThumbnails",
+            Self::AssetUploadCleanup => "AssetUploadCleanup",
+            Self::AssetUploadCleanupQueueAll => "AssetUploadCleanupQueueAll",
             Self::AuditTableCleanup => "AuditTableCleanup",
             Self::AuthChallengeCleanup => "AuthChallengeCleanup",
             Self::DatabaseBackup => "DatabaseBackup",
@@ -113,8 +117,6 @@ impl JobName {
             Self::LibraryDeleteCheck => "LibraryDeleteCheck",
             Self::LibraryDelete => "LibraryDelete",
             Self::LibraryRemoveAsset => "LibraryRemoveAsset",
-            Self::LibraryScanAssetsQueueAll => "LibraryScanAssetsQueueAll",
-            Self::LibrarySyncAssets => "LibrarySyncAssets",
             Self::LibrarySyncFilesQueueAll => "LibrarySyncFilesQueueAll",
             Self::LibrarySyncFiles => "LibrarySyncFiles",
             Self::LibraryScanQueueAll => "LibraryScanQueueAll",
@@ -133,6 +135,7 @@ impl JobName {
             Self::PersonGenerateThumbnail => "PersonGenerateThumbnail",
             Self::SessionCleanup => "SessionCleanup",
             Self::SendMail => "SendMail",
+            Self::SendApprise => "SendApprise",
             Self::SidecarQueueAll => "SidecarQueueAll",
             Self::SidecarCheck => "SidecarCheck",
             Self::SidecarWrite => "SidecarWrite",
@@ -184,6 +187,8 @@ impl From<&str> for JobName {
             "AssetFileMigration" => Self::AssetFileMigration,
             "AssetGenerateThumbnailsQueueAll" => Self::AssetGenerateThumbnailsQueueAll,
             "AssetGenerateThumbnails" => Self::AssetGenerateThumbnails,
+            "AssetUploadCleanup" => Self::AssetUploadCleanup,
+            "AssetUploadCleanupQueueAll" => Self::AssetUploadCleanupQueueAll,
             "AuditTableCleanup" => Self::AuditTableCleanup,
             "AuthChallengeCleanup" => Self::AuthChallengeCleanup,
             "DatabaseBackup" => Self::DatabaseBackup,
@@ -194,8 +199,6 @@ impl From<&str> for JobName {
             "LibraryDeleteCheck" => Self::LibraryDeleteCheck,
             "LibraryDelete" => Self::LibraryDelete,
             "LibraryRemoveAsset" => Self::LibraryRemoveAsset,
-            "LibraryScanAssetsQueueAll" => Self::LibraryScanAssetsQueueAll,
-            "LibrarySyncAssets" => Self::LibrarySyncAssets,
             "LibrarySyncFilesQueueAll" => Self::LibrarySyncFilesQueueAll,
             "LibrarySyncFiles" => Self::LibrarySyncFiles,
             "LibraryScanQueueAll" => Self::LibraryScanQueueAll,
@@ -214,6 +217,7 @@ impl From<&str> for JobName {
             "PersonGenerateThumbnail" => Self::PersonGenerateThumbnail,
             "SessionCleanup" => Self::SessionCleanup,
             "SendMail" => Self::SendMail,
+            "SendApprise" => Self::SendApprise,
             "SidecarQueueAll" => Self::SidecarQueueAll,
             "SidecarCheck" => Self::SidecarCheck,
             "SidecarWrite" => Self::SidecarWrite,
@@ -259,6 +263,8 @@ impl From<String> for JobName {
             "AssetFileMigration" => Self::AssetFileMigration,
             "AssetGenerateThumbnailsQueueAll" => Self::AssetGenerateThumbnailsQueueAll,
             "AssetGenerateThumbnails" => Self::AssetGenerateThumbnails,
+            "AssetUploadCleanup" => Self::AssetUploadCleanup,
+            "AssetUploadCleanupQueueAll" => Self::AssetUploadCleanupQueueAll,
             "AuditTableCleanup" => Self::AuditTableCleanup,
             "AuthChallengeCleanup" => Self::AuthChallengeCleanup,
             "DatabaseBackup" => Self::DatabaseBackup,
@@ -269,8 +275,6 @@ impl From<String> for JobName {
             "LibraryDeleteCheck" => Self::LibraryDeleteCheck,
             "LibraryDelete" => Self::LibraryDelete,
             "LibraryRemoveAsset" => Self::LibraryRemoveAsset,
-            "LibraryScanAssetsQueueAll" => Self::LibraryScanAssetsQueueAll,
-            "LibrarySyncAssets" => Self::LibrarySyncAssets,
             "LibrarySyncFilesQueueAll" => Self::LibrarySyncFilesQueueAll,
             "LibrarySyncFiles" => Self::LibrarySyncFiles,
             "LibraryScanQueueAll" => Self::LibraryScanQueueAll,
@@ -289,6 +293,7 @@ impl From<String> for JobName {
             "PersonGenerateThumbnail" => Self::PersonGenerateThumbnail,
             "SessionCleanup" => Self::SessionCleanup,
             "SendMail" => Self::SendMail,
+            "SendApprise" => Self::SendApprise,
             "SidecarQueueAll" => Self::SidecarQueueAll,
             "SidecarCheck" => Self::SidecarCheck,
             "SidecarWrite" => Self::SidecarWrite,
@@ -406,8 +411,8 @@ impl QueueDeleteDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `data` | `object` | ✓ | Job data payload |
-/// | `id` | [`String`] |  | Job ID |
+/// | `data` | [`Redact<Map<String, Value>>`](crate::redact::Redact) | ✓ | Job data payload |
+/// | `id` | [`String`](::std::string::String) |  | Job ID |
 /// | `name` | [`JobName`] | ✓ |  |
 /// | `timestamp` | `i64` | ✓ | Job creation timestamp |
 ///
@@ -416,7 +421,7 @@ impl QueueDeleteDTO {
 #[non_exhaustive]
 pub struct QueueJobResponseDTO {
     /// Job data payload (required)
-    pub data: ::serde_json::Map<String, ::serde_json::Value>,
+    pub data: Redact<::serde_json::Map<String, ::serde_json::Value>>,
     /// Job ID
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub id: Option<String>,
@@ -432,7 +437,7 @@ impl QueueJobResponseDTO {
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(data: ::serde_json::Map<String, ::serde_json::Value>, name: JobName, timestamp: i64) -> Self {
         Self {
-            data,
+            data: Redact::new(data),
             id: None,
             name,
             timestamp,
@@ -441,7 +446,7 @@ impl QueueJobResponseDTO {
     /// Sets `data`.
     #[must_use]
     pub fn data(mut self, value: ::serde_json::Map<String, ::serde_json::Value>) -> Self {
-        self.data = value;
+        self.data = Redact::new(value);
         self
     }
     /// Sets `id`.
@@ -481,7 +486,6 @@ pub enum QueueJobStatus {
     Completed,
     Delayed,
     Waiting,
-    Paused,
     /// Unknown value returned by a newer version of the Immich server.
     Unknown(String),
 }
@@ -496,7 +500,6 @@ impl QueueJobStatus {
             Self::Completed => "completed",
             Self::Delayed => "delayed",
             Self::Waiting => "waiting",
-            Self::Paused => "paused",
             Self::Unknown(s) => s.as_str(),
         }
     }
@@ -516,7 +519,6 @@ impl From<&str> for QueueJobStatus {
             "completed" => Self::Completed,
             "delayed" => Self::Delayed,
             "waiting" => Self::Waiting,
-            "paused" => Self::Paused,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -530,7 +532,6 @@ impl From<String> for QueueJobStatus {
             "completed" => Self::Completed,
             "delayed" => Self::Delayed,
             "waiting" => Self::Waiting,
-            "paused" => Self::Paused,
             _ => Self::Unknown(value),
         }
     }

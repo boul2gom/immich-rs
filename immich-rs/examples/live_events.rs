@@ -9,7 +9,7 @@
 
 #![allow(clippy::print_stdout)]
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use immich_rs::{ImmichClient, ServerEvent};
 
 #[tokio::main]
@@ -19,7 +19,10 @@ async fn main() -> Result<()> {
     let client = ImmichClient::from_env()
         .context("Failed to initialize ImmichClient from IMMICH_INSTANCE_URL and IMMICH_API_KEY")?;
 
-    println!("⚡ Connecting to Immich real-time events at {}", client.base_url());
+    println!(
+        "⚡ Connecting to Immich real-time events at {}",
+        client.base_url().host_str().unwrap_or("unknown host")
+    );
     let mut subscription = client
         .subscribe_events()
         .await
@@ -55,7 +58,7 @@ async fn main() -> Result<()> {
                     _ => {}
                 }
             }
-        } => {}
+        } => bail!("The server closed the event stream (is the API key valid?)"),
         _ = tokio::signal::ctrl_c() => {
             println!("\n🛑 Interrupted by user. Disconnecting...");
             subscription.disconnect().await?;

@@ -1,14 +1,16 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `authentication`.
 
+pub mod passkeys;
+
 use immich_models::authentication::{
-    AuthStatusResponseDTO, ChangePasswordDTO, LoginCredentialDTO, LoginResponseDTO, LogoutResponseDTO,
-    OAuthAuthorizeResponseDTO, OAuthBackchannelLogoutDTO, OAuthCallbackDTO, OAuthConfigDTO, PinCodeChangeDTO,
-    PinCodeResetDTO, PinCodeSetupDTO, SessionUnlockDTO, SignUpDTO, UserAdminResponseDTO,
-    ValidateAccessTokenResponseDTO,
+    AuthCodeCreateDTO, AuthCodeExchangeDTO, AuthCodeResponseDTO, AuthStatusResponseDTO, ChangePasswordDTO,
+    LoginCredentialDTO, LoginResponseDTO, LogoutResponseDTO, OAuthAuthorizeResponseDTO, OAuthBackchannelLogoutDTO,
+    OAuthCallbackDTO, OAuthConfigDTO, PinCodeChangeDTO, PinCodeResetDTO, PinCodeSetupDTO, SessionUnlockDTO, SignUpDTO,
+    UserAdminResponseDTO, ValidateAccessTokenResponseDTO,
 };
 
 /// Fluent request builder for [`Authentication::change_password`].
@@ -120,6 +122,122 @@ impl ChangePinCodeBuilder<'_> {
 
 impl<'a> std::future::IntoFuture for ChangePinCodeBuilder<'a> {
     type Output = Result<(), crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+/// Fluent request builder for [`Authentication::create_auth_code`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct CreateAuthCodeBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+    body: AuthCodeCreateDTO,
+}
+
+impl CreateAuthCodeBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<AuthCodeResponseDTO, crate::Error> {
+        tracing::trace!(
+            module = "authentication",
+            method = "POST",
+            path = "/auth/code",
+            "HTTP request"
+        );
+        let mut request = self.client.prepare_request(reqwest::Method::POST, "/auth/code")?;
+        request = self.request_config.apply(request)?;
+        request = request.json(&self.body);
+        let response = self
+            .client
+            .execute::<AuthCodeResponseDTO>("authentication", request)
+            .await?;
+        Ok(response)
+    }
+}
+
+impl<'a> std::future::IntoFuture for CreateAuthCodeBuilder<'a> {
+    type Output = Result<AuthCodeResponseDTO, crate::Error>;
+    type IntoFuture = crate::BoxFuture<'a, Self::Output>;
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+/// Fluent request builder for [`Authentication::exchange_auth_code`].
+#[derive(Debug, Clone)]
+#[must_use = "request builders are lazy and do nothing unless awaited or sent"]
+pub struct ExchangeAuthCodeBuilder<'a> {
+    client: &'a crate::ImmichClient,
+    request_config: crate::core::RequestConfig,
+    body: AuthCodeExchangeDTO,
+}
+
+impl ExchangeAuthCodeBuilder<'_> {
+    /// Overrides or sets the timeout for this specific request.
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.request_config.set_timeout(timeout);
+        self
+    }
+    /// Adds a custom HTTP header to this specific request.
+    ///
+    /// Invalid header names or values are recorded and surfaced as [`Error::Validation`](crate::Error::Validation)
+    /// when the request is sent.
+    pub fn header(
+        mut self,
+        key: impl TryInto<reqwest::header::HeaderName>,
+        value: impl TryInto<reqwest::header::HeaderValue>,
+    ) -> Self {
+        self.request_config.insert_header(key, value);
+        self
+    }
+    /// Sends the HTTP request and awaits the server response.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
+    pub async fn send(self) -> Result<LoginResponseDTO, crate::Error> {
+        tracing::trace!(
+            module = "authentication",
+            method = "POST",
+            path = "/auth/exchange",
+            "HTTP request"
+        );
+        let mut request = self.client.prepare_request(reqwest::Method::POST, "/auth/exchange")?;
+        request = self.request_config.apply(request)?;
+        request = request.json(&self.body);
+        let response = self
+            .client
+            .execute::<LoginResponseDTO>("authentication", request)
+            .await?;
+        Ok(response)
+    }
+}
+
+impl<'a> std::future::IntoFuture for ExchangeAuthCodeBuilder<'a> {
+    type Output = Result<LoginResponseDTO, crate::Error>;
     type IntoFuture = crate::BoxFuture<'a, Self::Output>;
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
@@ -1048,6 +1166,11 @@ impl<'a> Authentication<'a> {
     pub(crate) const fn new(client: &'a crate::ImmichClient) -> Self {
         Self { client }
     }
+    /// Returns a sub-client handle for [`passkeys::Passkeys`] endpoints.
+    #[must_use]
+    pub const fn passkeys(&self) -> passkeys::Passkeys<'a> {
+        passkeys::Passkeys::new(self.client)
+    }
     /// Change password
     ///
     /// Change the password of the current user.
@@ -1095,6 +1218,60 @@ impl<'a> Authentication<'a> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
     pub fn change_pin_code(&self, body: impl Into<PinCodeChangeDTO>) -> ChangePinCodeBuilder<'a> {
         ChangePinCodeBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
+            body: body.into(),
+        }
+    }
+    /// Create app login code
+    ///
+    /// Create a one-time code that the mobile app exchanges for a session.
+    ///
+    /// ### Parameters
+    ///
+    /// | Name | Type | Required | Description |
+    /// |------|------|:--------:|-------------|
+    /// | `body` | `AuthCodeCreateDTO` | ✓ | JSON request body |
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `201` |  |
+    ///
+    /// **Returns:** `AuthCodeResponseDTO`
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn create_auth_code(&self, body: impl Into<AuthCodeCreateDTO>) -> CreateAuthCodeBuilder<'a> {
+        CreateAuthCodeBuilder {
+            client: self.client,
+            request_config: crate::core::RequestConfig::default(),
+            body: body.into(),
+        }
+    }
+    /// Exchange app login code
+    ///
+    /// Exchange a one-time code and its code verifier for a session.
+    ///
+    /// ### Parameters
+    ///
+    /// | Name | Type | Required | Description |
+    /// |------|------|:--------:|-------------|
+    /// | `body` | `AuthCodeExchangeDTO` | ✓ | JSON request body |
+    ///
+    /// ### Responses
+    ///
+    /// | Code | Description |
+    /// |------|-------------|
+    /// | `201` |  |
+    ///
+    /// **Returns:** `LoginResponseDTO`
+    ///
+    /// # Errors
+    /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
+    pub fn exchange_auth_code(&self, body: impl Into<AuthCodeExchangeDTO>) -> ExchangeAuthCodeBuilder<'a> {
+        ExchangeAuthCodeBuilder {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
             body: body.into(),

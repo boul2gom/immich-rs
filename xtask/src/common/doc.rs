@@ -69,9 +69,10 @@ fn escape_non_link_brackets(line: &str) -> String {
             continue;
         }
         if code_delim_len == 0 && b == b'\\' && i + 1 < bytes.len() {
+            let escaped = line[i + 1..].chars().next().unwrap();
             out.push('\\');
-            out.push(bytes[i + 1] as char);
-            i += 2;
+            out.push(escaped);
+            i += 1 + escaped.len_utf8();
             continue;
         }
         if code_delim_len == 0

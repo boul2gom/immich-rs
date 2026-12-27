@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `database`.
 
@@ -8,7 +8,7 @@
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `backups` | [`Vec<String>`](::std::vec::Vec) | ✓ | Backup filenames to delete |
+/// | `backups` | [`Vec<String>`](::std::string::String) | ✓ | Backup filenames to delete |
 ///
 /// See: <https://api.immich.app/models/DatabaseBackupDeleteDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -39,9 +39,9 @@ impl DatabaseBackupDeleteDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `filename` | [`String`] | ✓ | Backup filename |
+/// | `filename` | [`String`](::std::string::String) | ✓ | Backup filename |
 /// | `filesize` | `i64` | ✓ | Backup file size |
-/// | `timezone` | [`String`] | ✓ | Backup timezone |
+/// | `timezone` | [`String`](::std::string::String) | ✓ | Backup timezone |
 ///
 /// See: <https://api.immich.app/models/DatabaseBackupDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -121,7 +121,7 @@ impl DatabaseBackupListResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `file` | `Vec<u8>` |  | Database backup file |
+/// | `file` | [`String`](::std::string::String) |  | Database backup file |
 ///
 /// See: <https://api.immich.app/models/DatabaseBackupUploadDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]

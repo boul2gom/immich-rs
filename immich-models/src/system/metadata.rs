@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `metadata`.
 
@@ -38,8 +38,8 @@ impl AdminOnboardingUpdateDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `last_import_file_name` | [`String`] | ✓ | Last import file name |
-/// | `last_update` | [`String`] | ✓ | Last update timestamp |
+/// | `last_import_file_name` | [`String`](::std::string::String) | ✓ | Last import file name |
+/// | `last_update` | [`String`](::std::string::String) | ✓ | Last update timestamp |
 ///
 /// See: <https://api.immich.app/models/ReverseGeocodingStateResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

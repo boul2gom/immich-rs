@@ -133,8 +133,10 @@ pub enum Error {
     },
 
     /// Network or HTTP transport error.
+    ///
+    /// Its URL keeps the host and path, without credentials or query parameters.
     #[error("Network or protocol error: {0}")]
-    Transport(#[from] reqwest::Error),
+    Transport(#[source] reqwest::Error),
 
     /// JSON serialization or deserialization failure.
     #[error("Data parsing error: {0}")]
@@ -155,6 +157,16 @@ pub enum Error {
     /// Real-time Socket.IO connection or protocol error.
     #[error("Socket.IO error: {0}")]
     SocketIo(String),
+}
+
+impl From<reqwest::Error> for Error {
+    fn from(mut err: reqwest::Error) -> Self {
+        if let Some(url) = err.url_mut() {
+            *url = crate::utils::without_userinfo(url);
+            url.set_query(None);
+        }
+        Self::Transport(err)
+    }
 }
 
 impl From<immich_models::common::error::ConversionError> for Error {
@@ -244,15 +256,29 @@ pub fn classify_error_code(status: StatusCode, message: &str, error_field: Optio
 }
 
 impl Error {
+    /// Cleans the URL of a [`Self::Transport`] that a custom connector or layer built without going through `From`.
+    pub(crate) fn without_url_secrets(self) -> Self {
+        match self {
+            Self::Transport(err) => Self::from(err),
+            other => other,
+        }
+    }
+
     pub(crate) async fn from_api_response(module: &'static str, resp: reqwest::Response) -> Self {
         let status = resp.status();
         let retry_after =
             crate::core::retry::parse_retry_after(resp.headers(), crate::core::retry::DEFAULT_MAX_RETRY_DELAY);
 
+        let header_correlation_id = resp
+            .headers()
+            .get("x-correlation-id")
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+
         let body_bytes = resp.bytes().await.unwrap_or_default();
         let body: Option<ApiErrorBody> = serde_json::from_slice(&body_bytes).ok();
 
-        let (message, correlation_id, error_field) = if let Some(b) = body {
+        let (message, body_correlation_id, error_field) = if let Some(b) = body {
             let msg = match b.message {
                 MessageField::Single(s) => s,
                 MessageField::Multiple(v) => v.join(", "),
@@ -283,7 +309,7 @@ impl Error {
             kind: status.into(),
             error_code,
             message,
-            correlation_id,
+            correlation_id: header_correlation_id.or(body_correlation_id),
             retry_after,
         };
 
@@ -366,7 +392,7 @@ impl Error {
         }
     }
 
-    /// Returns the Immich server `correlationId` for this error, if present.
+    /// Returns the ID of the failed request in the Immich server logs (from the `X-Correlation-ID` header), if present.
     #[must_use]
     pub fn correlation_id(&self) -> Option<&str> {
         self.api_details()?.correlation_id.as_deref()

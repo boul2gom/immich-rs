@@ -11,6 +11,23 @@ permissions:
   issues: write
 
 jobs:
+  maintenance:
+    name: 🌿 Run on the maintenance branches
+    # Scheduled workflows only run on the default branch.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 🌿 Start this workflow on every `immich-v*` branch
+        run: |
+          gh api "repos/$GH_REPO/git/matching-refs/heads/immich-v" --jq '.[].ref | ltrimstr("refs/heads/")' |
+            while read -r branch; do gh workflow run sync-api.yml --ref "$branch"; done
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
   sync:
     name: 🔗 Sync OpenAPI client and models
     runs-on: ubuntu-latest
@@ -21,13 +38,13 @@ jobs:
 
     steps:
       - name: 🛡️ Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
       - name: 🔐 Generate ephemeral token from GitHub App
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.CI_APP_ID }}
           private-key: ${{ secrets.CI_APP_KEY }}
@@ -44,18 +61,13 @@ jobs:
           shared-key: "immich-rs"
 
       - name: 🛠️ Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          components: clippy
+        run: rustup toolchain install
 
       - name: 🛠️ Set up nightly Rust (for rustfmt)
         uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
         with:
           toolchain: nightly
           components: rustfmt
-
-      - name: ⚙️ Set stable as default toolchain
-        run: rustup default stable
 
       - name: 🔐 Import GPG Key and setup Git
         uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
@@ -84,11 +96,12 @@ jobs:
             cargo clippy --workspace --all-targets --all-features -- -D warnings
             cargo test --workspace --all-features
 
-            git checkout -B sync-api
+            BRANCH="sync-api-$GITHUB_REF_NAME"
+            git checkout -B "$BRANCH"
             git commit -m "chore: sync OpenAPI client and models"
-            git push origin sync-api --force
+            git push origin "$BRANCH" --force
             gh label create e2e --description "Run Docker E2E suite on this PR" --force || true
-            gh pr create --title "chore: sync OpenAPI client and models" --body "Automated PR to sync models and client with the latest Immich release." --base main --head sync-api --label e2e || gh pr edit sync-api --add-label e2e
+            gh pr create --title "chore: sync OpenAPI client and models" --body "Automated PR to sync models and client with the latest Immich release." --base "$GITHUB_REF_NAME" --head "$BRANCH" --label e2e || gh pr edit "$BRANCH" --add-label e2e
           fi
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}

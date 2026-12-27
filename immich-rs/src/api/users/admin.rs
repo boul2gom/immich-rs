@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `admin`.
 
@@ -755,13 +755,13 @@ impl UpdateUserAdminBuilder<'_> {
     pub async fn send(self) -> Result<UserAdminResponseDTO, crate::Error> {
         tracing::trace!(
             module = "users/admin",
-            method = "PUT",
+            method = "PATCH",
             path = "/admin/users/{id}",
             "HTTP request"
         );
         let __seg_2 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("admin"),
                 crate::core::PathSegment::Static("users"),
@@ -822,13 +822,13 @@ impl UpdateUserPreferencesAdminBuilder<'_> {
     pub async fn send(self) -> Result<UserPreferencesResponseDTO, crate::Error> {
         tracing::trace!(
             module = "users/admin",
-            method = "PUT",
+            method = "PATCH",
             path = "/admin/users/{id}/preferences",
             "HTTP request"
         );
         let __seg_2 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("admin"),
                 crate::core::PathSegment::Static("users"),

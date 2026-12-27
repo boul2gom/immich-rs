@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `libraries`.
 
@@ -406,13 +406,13 @@ impl UpdateLibraryBuilder<'_> {
     pub async fn send(self) -> Result<LibraryResponseDTO, crate::Error> {
         tracing::trace!(
             module = "libraries",
-            method = "PUT",
+            method = "PATCH",
             path = "/libraries/{id}",
             "HTTP request"
         );
         let __seg_1 = self.id.to_string();
         let mut request = self.client.prepare_request_segments(
-            reqwest::Method::PUT,
+            reqwest::Method::PATCH,
             &[
                 crate::core::PathSegment::Static("libraries"),
                 crate::core::PathSegment::Param(__seg_1.as_str()),

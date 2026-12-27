@@ -10,8 +10,6 @@ use wiremock::{Mock, ResponseTemplate};
 fn sample_asset_json(id: &str) -> serde_json::Value {
     serde_json::json!({
         "id": id,
-        "deviceAssetId": "device-asset-1",
-        "deviceId": "test-device",
         "type": "IMAGE",
         "originalPath": "/upload/test.jpg",
         "originalFileName": "test.jpg",

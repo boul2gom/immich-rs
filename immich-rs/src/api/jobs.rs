@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! API endpoints for `jobs`.
 
@@ -212,7 +212,7 @@ impl<'a> Jobs<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "2.4.0", note = "Deprecated since Immich v2.4.0.")]
     pub fn get_queues_legacy(&self) -> GetQueuesLegacyBuilder<'a> {
         GetQueuesLegacyBuilder {
             client: self.client,
@@ -240,7 +240,7 @@ impl<'a> Jobs<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    #[deprecated(note = "Deprecated in the Immich OpenAPI specification.")]
+    #[deprecated(since = "2.4.0", note = "Deprecated since Immich v2.4.0.")]
     pub fn run_queue_command_legacy(
         &self,
         name: QueueName,

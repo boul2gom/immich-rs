@@ -3,24 +3,32 @@
 
 use std::pin::pin;
 use std::process::Command;
+use std::time::Duration;
 
 use anyhow::{Context, Result};
 use futures_util::StreamExt;
 use immich_models::activities::{ActivityCreateDTO, ReactionLevel, ReactionType};
 use immich_models::albums::{AddUsersDTO, AlbumUserAddDTO, AlbumUserRole, BulkIdsDTO, CreateAlbumDTO};
-use immich_models::api_keys::{ApiKeyCreateDTO, Permission};
+use immich_models::api_keys::{ApiKeyCreateDTO, ApiKeyUpdateDTO, Permission};
 use immich_models::assets::downloads::DownloadInfoDTO;
 use immich_models::assets::stacks::StackCreateDTO;
-use immich_models::assets::{AssetBulkDeleteDTO, AssetBulkUploadCheckDTO, AssetBulkUploadCheckItem, UpdateAssetDTO};
+use immich_models::assets::{
+    AssetBulkDeleteDTO, AssetBulkUploadCheckDTO, AssetBulkUploadCheckItem, AssetCopyDTO, AssetMediaStatus,
+    UpdateAssetDTO,
+};
 use immich_models::authentication::{LoginCredentialDTO, SignUpDTO};
+use immich_models::id::AssetId;
+use immich_models::libraries::{CreateLibraryDTO, UpdateLibraryDTO};
 use immich_models::memories::{MemoryCreateDTO, MemoryDataDTO, MemoryType};
 use immich_models::partners::PartnerCreateDTO;
 use immich_models::people::PersonCreateDTO;
-use immich_models::search::{MetadataSearchDTO, RandomSearchDTO};
-use immich_models::shared_links::{SharedLinkCreateDTO, SharedLinkType};
+use immich_models::plugins::WorkflowTrigger;
+use immich_models::search::{MetadataSearchDTO, NumberFilterNullable, RandomSearchDTO, SearchFilter};
+use immich_models::shared_links::{SharedLinkCreateDTO, SharedLinkEditDTO, SharedLinkType};
 use immich_models::tags::TagCreateDTO;
 use immich_models::users::admin::UserAdminCreateDTO;
-use immich_rs::{UploadOptions, calculate_file_checksum};
+use immich_models::workflows::{WorkflowCreateDTO, WorkflowStepDTO, WorkflowUpdateDTO};
+use immich_rs::{ImmichClient, UploadOptions, calculate_file_checksum};
 use pretty_assertions::assert_eq;
 use tempfile::tempdir;
 use testcontainers::core::{IntoContainerPort, WaitFor};
@@ -85,7 +93,7 @@ async fn start_immich_stack() -> Result<(String, Containers)> {
 
     let valkey_name = format!("valkey-{}", &uuid::Uuid::new_v4().to_string()[..8]);
     eprintln!("[e2e] Starting Valkey as '{valkey_name}'…");
-    let valkey = GenericImage::new("valkey/valkey", "8.0-alpine")
+    let valkey = GenericImage::new("valkey/valkey", "9-alpine")
         .with_wait_for(WaitFor::message_on_stdout("Ready to accept connections"))
         .with_network(&network)
         .with_container_name(&valkey_name)
@@ -96,7 +104,7 @@ async fn start_immich_stack() -> Result<(String, Containers)> {
 
     let pg_name = format!("postgres-{}", &uuid::Uuid::new_v4().to_string()[..8]);
     eprintln!("[e2e] Starting Postgres as '{pg_name}'…");
-    let postgres = GenericImage::new("ghcr.io/immich-app/postgres", "18-vectorchord1.1.1")
+    let postgres = GenericImage::new("ghcr.io/immich-app/postgres", "19-vectorchord1.5.0")
         .with_wait_for(WaitFor::message_on_stderr(
             "database system is ready to accept connections",
         ))
@@ -149,6 +157,505 @@ fn test_asset_path(filename: &str) -> std::path::PathBuf {
         .join(filename)
 }
 
+/// The name is `été.jpg`, as an RFC 9651 display string.
+const UPLOAD_ASSET_DATA: &str = concat!(
+    r#"original-file-name=%"%c3%a9t%c3%a9.jpg", "#,
+    r#"file-created-at="2024-07-14T09:30:00Z", "#,
+    r#"file-modified-at="2024-07-14T09:30:00Z""#,
+);
+
+/// An expiring, password-protected link loses both once they are set to `null`.
+async fn check_shared_link_can_be_cleared(client: &ImmichClient, asset_id: AssetId) -> Result<()> {
+    let link = client
+        .shared_links()
+        .create_shared_link(
+            SharedLinkCreateDTO::new(SharedLinkType::Individual)
+                .asset_ids(vec![asset_id])
+                .password("pw")
+                .expires_at(chrono::Utc::now() + chrono::Duration::days(1)),
+        )
+        .await
+        .context("create protected shared link")?;
+    let before = client
+        .shared_links()
+        .get_shared_link_by_id(link.id)
+        .await
+        .context("read protected shared link")?;
+    assert!(before.password.is_some(), "the link starts with a password");
+    assert!(before.expires_at.is_some(), "the link starts with an expiration date");
+
+    client
+        .shared_links()
+        .update_shared_link(link.id, SharedLinkEditDTO::new().password_null().expires_at_null())
+        .await
+        .context("clear shared link protection")?;
+
+    let after = client
+        .shared_links()
+        .get_shared_link_by_id(link.id)
+        .await
+        .context("read cleared shared link")?;
+    assert_eq!((after.password, after.expires_at), (None, None));
+    eprintln!("[e2e] ✓ shared link: password and expiration cleared");
+    Ok(())
+}
+
+async fn rating_of(client: &ImmichClient, asset_id: AssetId) -> Result<Option<i64>> {
+    let asset = client
+        .assets()
+        .get_asset_info(asset_id)
+        .await
+        .context("read asset rating")?;
+    Ok(asset.exif_info.and_then(|exif| exif.rating))
+}
+
+async fn is_found_as_unrated(client: &ImmichClient, asset_id: AssetId) -> Result<bool> {
+    let unrated = SearchFilter::new().rating(NumberFilterNullable::new().eq_null());
+    let found = client
+        .search()
+        .search_assets(MetadataSearchDTO::new().filter(unrated))
+        .await
+        .context("search unrated assets")?;
+    Ok(found.assets.items.iter().any(|asset| asset.id == asset_id))
+}
+
+/// A rejected photo (`-1`) can be read back, and is only found as unrated once its rating is cleared.
+async fn check_rating_round_trip(client: &ImmichClient, asset_id: AssetId) -> Result<()> {
+    client
+        .assets()
+        .update_asset(asset_id, UpdateAssetDTO::new().rating(-1))
+        .await
+        .context("reject asset")?;
+    assert_eq!(rating_of(client, asset_id).await?, Some(-1));
+    // Without this, a `null` lost on the way would go unnoticed: the search would return every photo.
+    assert!(
+        !is_found_as_unrated(client, asset_id).await?,
+        "a rejected photo is not unrated"
+    );
+
+    client
+        .assets()
+        .update_asset(asset_id, UpdateAssetDTO::new().rating_null())
+        .await
+        .context("clear asset rating")?;
+    tokio::time::timeout(Duration::from_secs(30), async {
+        while !is_found_as_unrated(client, asset_id).await? {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        anyhow::Ok(())
+    })
+    .await
+    .context("the photo is found as unrated within 30 seconds")??;
+    assert_eq!(rating_of(client, asset_id).await?, None);
+    eprintln!("[e2e] ✓ rating: -1 read back, cleared, then found by the unrated search");
+    Ok(())
+}
+
+async fn check_library_lists_can_be_emptied(client: &ImmichClient) -> Result<()> {
+    let owner = client.users().get_my_user().await.context("get library owner")?;
+    let library = client
+        .libraries()
+        .create_library(CreateLibraryDTO::new(owner.id).exclusion_patterns(["**/*.tmp"]))
+        .await
+        .context("create_library")?;
+    assert_eq!(library.exclusion_patterns, ["**/*.tmp"]);
+
+    client
+        .libraries()
+        .update_library(
+            library.id,
+            UpdateLibraryDTO::new().exclusion_patterns(Vec::<String>::new()),
+        )
+        .await
+        .context("empty library patterns")?;
+
+    let library = client
+        .libraries()
+        .get_library(library.id)
+        .await
+        .context("get_library")?;
+    assert_eq!(library.exclusion_patterns, Vec::<String>::new());
+
+    // The server only accepts folders that exist in its container.
+    let library = client
+        .libraries()
+        .update_library(library.id, UpdateLibraryDTO::new().import_paths(["/tmp"]))
+        .await
+        .context("set library import paths")?;
+    assert_eq!(library.import_paths, ["/tmp"]);
+    client
+        .libraries()
+        .update_library(library.id, UpdateLibraryDTO::new().import_paths(Vec::<String>::new()))
+        .await
+        .context("empty library import paths")?;
+
+    let library = client
+        .libraries()
+        .get_library(library.id)
+        .await
+        .context("get_library")?;
+    assert_eq!(library.import_paths, Vec::<String>::new());
+    eprintln!("[e2e] ✓ library: exclusion patterns and import paths emptied");
+    Ok(())
+}
+
+async fn check_workflow_steps_can_be_emptied(client: &ImmichClient) -> Result<()> {
+    const METHOD: &str = "immich-plugin-core#assetArchive";
+
+    // The server imports its built-in plugin in the background, a few seconds after it starts.
+    tokio::time::timeout(Duration::from_secs(60), async {
+        while !client
+            .plugins()
+            .search_plugin_methods()
+            .await
+            .context("search_plugin_methods")?
+            .iter()
+            .any(|method| method.key == METHOD)
+        {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        anyhow::Ok(())
+    })
+    .await
+    .context("the built-in plugin is imported within 60 seconds")??;
+
+    let workflow = client
+        .workflows()
+        .create_workflow(
+            WorkflowCreateDTO::new(WorkflowTrigger::AssetCreate)
+                .enabled(false)
+                .steps([WorkflowStepDTO::new(METHOD)]),
+        )
+        .await
+        .context("create_workflow")?;
+    // Read again: the server's answer to the creation leaves the steps out.
+    let before = client
+        .workflows()
+        .get_workflow(workflow.id)
+        .await
+        .context("get_workflow")?;
+    assert_eq!(before.steps.len(), 1);
+
+    client
+        .workflows()
+        .update_workflow(
+            workflow.id,
+            WorkflowUpdateDTO::new().steps(Vec::<WorkflowStepDTO>::new()),
+        )
+        .await
+        .context("empty workflow steps")?;
+
+    let after = client
+        .workflows()
+        .get_workflow(workflow.id)
+        .await
+        .context("get_workflow")?;
+    assert_eq!(after.steps, []);
+    eprintln!("[e2e] ✓ workflow: steps emptied");
+    Ok(())
+}
+
+/// An API key needs at least one permission: the server says so instead of ignoring the call.
+async fn check_api_key_refuses_empty_permissions(client: &ImmichClient) -> Result<()> {
+    let key = client
+        .api_keys()
+        .create_api_key(ApiKeyCreateDTO::new(vec![Permission::AssetRead]).name("empty-permissions"))
+        .await
+        .context("create API key")?
+        .api_key;
+
+    let refused = client
+        .api_keys()
+        .update_api_key(key.id, ApiKeyUpdateDTO::new().permissions(Vec::<Permission>::new()))
+        .await;
+    assert!(
+        matches!(&refused, Err(immich_rs::Error::Api { details, .. }) if details.status == 400),
+        "empty permissions should be refused, got: {refused:?}"
+    );
+
+    let key = client.api_keys().get_api_key(key.id).await.context("get_api_key")?;
+    assert_eq!(key.permissions, [Permission::AssetRead]);
+    eprintln!("[e2e] ✓ API key: empty permissions refused, permissions kept");
+    Ok(())
+}
+
+/// The list may be empty, since no machine learning container runs: the server accepting the ID is the check.
+async fn check_faces_accept_an_asset_id(client: &ImmichClient, asset_id: AssetId) -> Result<()> {
+    let faces = client
+        .assets()
+        .faces()
+        .get_faces(asset_id)
+        .await
+        .context("get_faces with an asset ID")?;
+    eprintln!("[e2e] ✓ faces: asset ID accepted, {} face(s)", faces.len());
+    Ok(())
+}
+
+async fn check_memories_pagination_ends(client: &ImmichClient, asset_id: AssetId) -> Result<()> {
+    let memory = client
+        .memories()
+        .create_memory(
+            MemoryCreateDTO::new(MemoryDataDTO::new(2023), chrono::Utc::now(), MemoryType::OnThisDay)
+                .asset_ids(vec![asset_id]),
+        )
+        .await
+        .context("create paginated memory")?;
+
+    let memories = tokio::time::timeout(
+        Duration::from_secs(30),
+        client.memories().search_memories().into_paginator().items().collect(),
+    )
+    .await
+    .context("the memories paginator ends within 30 seconds")?
+    .context("paginate memories")?;
+
+    assert_eq!(memories.iter().filter(|m| m.id == memory.id).count(), 1);
+    eprintln!("[e2e] ✓ memories: paginator ended with {} item(s)", memories.len());
+    Ok(())
+}
+
+/// `favorite(false)` leaves the target's flag alone, which the `cleanup_duplicates` example relies on.
+async fn check_copy_asset_keeps_target_favorite(
+    client: &ImmichClient,
+    source_id: AssetId,
+    target_id: AssetId,
+) -> Result<()> {
+    client
+        .assets()
+        .update_asset(target_id, UpdateAssetDTO::new().is_favorite(true))
+        .await
+        .context("make target favorite")?;
+    client
+        .assets()
+        .copy_asset(AssetCopyDTO::new(source_id, target_id).favorite(false))
+        .await
+        .context("copy_asset")?;
+
+    let source = client.assets().get_asset_info(source_id).await.context("read source")?;
+    let target = client.assets().get_asset_info(target_id).await.context("read target")?;
+    assert_eq!((source.is_favorite, target.is_favorite), (false, true));
+    eprintln!("[e2e] ✓ copy_asset: favorite(false) kept the target's favorite");
+    Ok(())
+}
+
+async fn description_of(client: &ImmichClient, asset_id: AssetId) -> Result<Option<String>> {
+    let asset = client
+        .assets()
+        .get_asset_info(asset_id)
+        .await
+        .context("read asset description")?;
+    Ok(asset.exif_info.and_then(|exif| exif.description))
+}
+
+async fn check_description_can_be_cleared(client: &ImmichClient, asset_id: AssetId) -> Result<()> {
+    client
+        .assets()
+        .update_asset(asset_id, UpdateAssetDTO::new().description("Sunset"))
+        .await
+        .context("set asset description")?;
+    assert_eq!(description_of(client, asset_id).await?.as_deref(), Some("Sunset"));
+
+    client
+        .assets()
+        .update_asset(asset_id, UpdateAssetDTO::new().description_null())
+        .await
+        .context("clear asset description")?;
+    let cleared = description_of(client, asset_id).await?;
+    // Immich v4 may still answer with an empty string, and announces `null` for v5.
+    assert_eq!(cleared.as_deref().unwrap_or_default(), "");
+    eprintln!("[e2e] ✓ description: set, then cleared (read back as {cleared:?})");
+    Ok(())
+}
+
+/// `asset_ids` are all the assets of the server.
+async fn check_metadata_search_pages(client: &ImmichClient, asset_ids: &[AssetId]) -> Result<()> {
+    let search = MetadataSearchDTO::new().size(std::num::NonZeroU64::MIN);
+    let pages = tokio::time::timeout(
+        Duration::from_secs(30),
+        client.search().search_assets(search).into_paginator().pages().collect(),
+    )
+    .await
+    .context("the search paginator ends within 30 seconds")?
+    .context("paginate search_assets")?;
+
+    assert!(pages.iter().all(|page| page.len() <= 1), "the page size is respected");
+    let mut found: Vec<AssetId> = pages.iter().flatten().map(|asset| asset.id).collect();
+    let mut expected = asset_ids.to_vec();
+    found.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(found, expected, "each asset is found once");
+    eprintln!("[e2e] ✓ search: {} pages of one asset, none repeated", pages.len());
+    Ok(())
+}
+
+async fn check_passkeys_answer(client: &ImmichClient) -> Result<()> {
+    let passkeys = client
+        .authentication()
+        .passkeys()
+        .search_passkeys()
+        .await
+        .context("search_passkeys")?;
+    eprintln!("[e2e] ✓ passkeys: {} found", passkeys.len());
+    Ok(())
+}
+
+/// Sends a photo in two parts, with the first one repeated in between as after a lost answer.
+async fn check_resumable_upload(client: &ImmichClient) -> Result<()> {
+    // SHA-1 of `dummy_6.jpg` in base64.
+    const CHECKSUM: &str = "VbHaUB5e8cTN1UZni7DJuENjDsI=";
+
+    let uploads = client.assets().uploads();
+    let options = uploads.get_upload_options().await.context("get_upload_options")?;
+    let limit = options.limit.context("the server gives its upload limits")?;
+    eprintln!("[e2e] Upload limits: {limit}");
+
+    let photo = std::fs::read(test_asset_path("dummy_6.jpg")).context("read test photo")?;
+    let (first, _) = photo.split_at(photo.len() / 2);
+    let first_len = i64::try_from(first.len())?;
+
+    let started = uploads
+        .start_upload(format!("sha=:{CHECKSUM}:"), UPLOAD_ASSET_DATA, first.to_vec())
+        .upload_complete("?0")
+        .upload_length(i64::try_from(photo.len())?)
+        .await
+        .context("start_upload")?;
+    assert_eq!((started.complete, &started.asset), (Some(false), &None));
+    let upload_id = started.upload_id.context("the server gives the upload ID")?;
+
+    let conflict = uploads
+        .resume_upload(upload_id, "?0", 0, first.to_vec())
+        .await
+        .expect_err("a part sent again must be refused");
+    assert!(conflict.is_conflict(), "expected a 409, got: {conflict:?}");
+
+    let status = uploads
+        .get_upload_status(upload_id)
+        .await
+        .context("get_upload_status")?;
+    assert_eq!((status.offset, status.complete), (Some(first_len), Some(false)));
+    let offset = status.offset.context("the server gives the offset")?;
+
+    let done = uploads
+        .resume_upload(upload_id, "?1", offset, photo[usize::try_from(offset)?..].to_vec())
+        .await
+        .context("send the last part")?;
+    assert_eq!(done.complete, Some(true));
+    let uploaded = done.asset.context("the last part gives the asset")?;
+    assert_eq!(uploaded.status, AssetMediaStatus::Created);
+
+    let asset = client
+        .assets()
+        .get_asset_info(uploaded.id)
+        .await
+        .context("read the resumed asset")?;
+    assert_eq!(
+        (asset.checksum.as_str(), asset.original_file_name.as_str()),
+        (CHECKSUM, "été.jpg")
+    );
+    eprintln!("[e2e] ✓ resumable upload: 409 on a repeated part, then completed as été.jpg");
+    Ok(())
+}
+
+async fn check_cancelled_upload_is_gone(client: &ImmichClient) -> Result<()> {
+    let uploads = client.assets().uploads();
+    // The server only compares the checksum once the upload is complete.
+    let started = uploads
+        .start_upload(
+            "sha=:AAAAAAAAAAAAAAAAAAAAAAAAAAA=:",
+            UPLOAD_ASSET_DATA,
+            vec![0xFF, 0xD8],
+        )
+        .upload_complete("?0")
+        .upload_length(1_000)
+        .await
+        .context("start the upload to cancel")?;
+    let upload_id = started.upload_id.context("the server gives the upload ID")?;
+    uploads
+        .get_upload_status(upload_id)
+        .await
+        .context("the upload exists before it is cancelled")?;
+
+    uploads.cancel_upload(upload_id).await.context("cancel_upload")?;
+
+    let status = uploads.get_upload_status(upload_id).await;
+    assert!(
+        matches!(&status, Err(error) if error.is_not_found()),
+        "a cancelled upload is not found, got: {status:?}"
+    );
+    eprintln!("[e2e] ✓ cancelled upload: its status is a 404");
+    Ok(())
+}
+
+#[cfg(feature = "socketio")]
+async fn check_live_events(client: &ImmichClient) -> Result<()> {
+    use std::io::Write;
+
+    use immich_rs::ServerEvent;
+
+    let mut events = client.subscribe_events().await.context("subscribe_events")?;
+
+    // Bytes after the end of the image change its SHA-1, so the server has never seen this photo.
+    let dir = tempdir()?;
+    let photo = dir.path().join("live_event.jpg");
+    std::fs::copy(test_asset_path("dummy_6.jpg"), &photo).context("copy test photo")?;
+    std::fs::OpenOptions::new()
+        .append(true)
+        .open(&photo)
+        .context("open test photo")?
+        .write_all(uuid::Uuid::new_v4().as_bytes())
+        .context("make test photo unique")?;
+
+    let started = tokio::time::Instant::now();
+    let uploaded = tokio::time::timeout(Duration::from_secs(60), async {
+        // The server sends its version once the client has joined its user's room; earlier events would be lost.
+        while !matches!(
+            events.next_event().await.context("stream ended before the upload")?,
+            ServerEvent::ServerVersion(_)
+        ) {}
+        let uploaded = client
+            .upload_asset(UploadOptions::new(&photo))
+            .await
+            .context("upload live event photo")?;
+        let id = serde_json::json!(uploaded.id);
+        loop {
+            // Photos uploaded earlier may still be reported here.
+            if let ServerEvent::UploadSuccess(asset) = events.next_event().await.context("stream ended")?
+                && asset["id"] == id
+            {
+                return anyhow::Ok(uploaded);
+            }
+        }
+    })
+    .await
+    .context("UploadSuccess arrives within 60 seconds")??;
+    eprintln!(
+        "[e2e] ✓ live events: UploadSuccess for {} after {:?}",
+        uploaded.id,
+        started.elapsed()
+    );
+    events.disconnect().await.context("disconnect live events")?;
+
+    let refused = ImmichClient::builder()
+        .base_url(client.base_url().as_str())
+        .api_key("refused-key")
+        .build()
+        .context("build client with a refused key")?;
+    let mut events = refused
+        .subscribe_events()
+        .await
+        .context("subscribe with a refused key")?;
+    let started = tokio::time::Instant::now();
+    tokio::time::timeout(Duration::from_secs(30), async {
+        while let Some(event) = events.next_event().await {
+            eprintln!("[e2e] Event before the refusal: {event:?}");
+        }
+    })
+    .await
+    .context("the stream of a refused key ends within 30 seconds")?;
+    eprintln!("[e2e] ✓ live events: refused key ended after {:?}", started.elapsed());
+    Ok(())
+}
+
 /// Complete E2E "Seeded Demo Instance" validation across all Immich API domains:
 /// 1. Seed initial demo instance (Admin + Second User + Single & Bulk Uploads + SHA-1 check)
 /// 2. Auth, Users, Sessions & API Keys
@@ -158,6 +665,8 @@ fn test_asset_path(filename: &str) -> std::path::PathBuf {
 /// 6. Tags, Memories, Partners & Shared Links
 /// 7. Search, Timeline & People (Paginated Streams)
 /// 8. Server, System Config, Queues & Trash
+///
+/// The `check_*` functions run between steps 7 and 8.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "requires Docker (run with --ignored)"]
 #[allow(clippy::too_many_lines)]
@@ -197,7 +706,7 @@ async fn full_user_workflow() -> Result<()> {
     // ── 1 & 2. Seed Admin + Second User + Auth + Sessions + API Keys ──────────
     let signup = unauth
         .authentication()
-        .sign_up_admin(SignUpDTO::new("admin@e2e.local", "E2E Admin", "e2e-password-123"))
+        .sign_up_admin(SignUpDTO::new("admin@e2e.local", "e2e-password-123").name("E2E Admin"))
         .await
         .context("admin signup")?;
     assert!(!signup.id.is_nil());
@@ -210,7 +719,7 @@ async fn full_user_workflow() -> Result<()> {
 
     let bearer = immich_rs::ImmichClient::builder()
         .base_url(&base_url)
-        .bearer_token(login.access_token.into_inner())
+        .bearer_token(login.access_token)
         .build()
         .context("build bearer client")?;
 
@@ -252,7 +761,7 @@ async fn full_user_workflow() -> Result<()> {
 
     let client = immich_rs::ImmichClient::builder()
         .base_url(&base_url)
-        .api_key(api_key.secret.into_inner())
+        .api_key(api_key.secret)
         .build()
         .context("build API-key client")?;
 
@@ -263,11 +772,11 @@ async fn full_user_workflow() -> Result<()> {
     let second_user = client
         .users()
         .admin()
-        .create_user_admin(UserAdminCreateDTO::new(
-            "user@e2e.local",
-            "Second User",
-            "user-password-123",
-        ))
+        .create_user_admin(
+            UserAdminCreateDTO::new("user@e2e.local")
+                .name("Second User")
+                .password("user-password-123"),
+        )
         .await
         .context("create_user_admin")?;
     assert!(!second_user.id.is_nil());
@@ -291,20 +800,13 @@ async fn full_user_workflow() -> Result<()> {
     // ── 3. Seed Assets (Single + Bulk + SHA-1 check + Download) ───────────────
     let dummy_1_sha1 = calculate_file_checksum(&dummy_1).await?;
     let asset_1 = client
-        .upload_asset(
-            UploadOptions::new(&dummy_1)
-                .device_id("immich-rs-e2e")
-                .checksum(&dummy_1_sha1),
-        )
+        .upload_asset(UploadOptions::new(&dummy_1).checksum(&dummy_1_sha1))
         .await
         .context("upload_asset dummy_1")?;
     let asset_1_id = asset_1.id;
 
     let bulk_paths: Vec<std::path::PathBuf> = (2..=5).map(|i| test_asset_path(&format!("dummy_{i}.jpg"))).collect();
-    let bulk_items: Vec<UploadOptions<'_>> = bulk_paths
-        .iter()
-        .map(|p| UploadOptions::new(p).device_id("immich-rs-e2e"))
-        .collect();
+    let bulk_items: Vec<UploadOptions<'_>> = bulk_paths.iter().map(|p| UploadOptions::new(p)).collect();
     let mut bulk_stream = pin!(client.upload_bulk(bulk_items).concurrency(2).into_stream());
     let mut all_asset_ids = vec![asset_1_id];
     while let Some(res) = bulk_stream.next().await {
@@ -545,7 +1047,7 @@ async fn full_user_workflow() -> Result<()> {
         .get_person(created_person.id)
         .await
         .context("get_person")?;
-    assert_eq!(person_info.name, "Demo Person");
+    assert_eq!(person_info.name.as_deref(), Some("Demo Person"));
 
     let mut people_stream = pin!(
         client
@@ -558,6 +1060,25 @@ async fn full_user_workflow() -> Result<()> {
     while let Some(page) = people_stream.next().await {
         let _ = page.context("get_all_people page")?;
     }
+
+    check_shared_link_can_be_cleared(&client, asset_1_id).await?;
+    check_rating_round_trip(&client, all_asset_ids[3]).await?;
+    check_library_lists_can_be_emptied(&client).await?;
+    check_workflow_steps_can_be_emptied(&client).await?;
+    check_api_key_refuses_empty_permissions(&client).await?;
+    check_faces_accept_an_asset_id(&client, asset_1_id).await?;
+    check_memories_pagination_ends(&client, asset_1_id).await?;
+    check_copy_asset_keeps_target_favorite(&client, all_asset_ids[3], all_asset_ids[4]).await?;
+    check_description_can_be_cleared(&client, asset_1_id).await?;
+    check_passkeys_answer(&client).await?;
+    // Before the checks that upload other assets.
+    check_metadata_search_pages(&client, &all_asset_ids).await?;
+    check_resumable_upload(&client).await?;
+    check_cancelled_upload_is_gone(&client).await?;
+    #[cfg(feature = "socketio")]
+    check_live_events(&client).await?;
+    #[cfg(not(feature = "socketio"))]
+    eprintln!("[e2e] Skipped the live events check: add `--features socketio` to run it");
 
     // ── 8. Server, System Config, Queues & Trash Cleanup ─────────────────────
     let about = client.server().get_about_info().await.context("get_about_info")?;

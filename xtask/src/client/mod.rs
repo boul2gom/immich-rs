@@ -21,7 +21,7 @@ pub fn run_with_spec(
     let endpoints = openapi::extract_endpoints(spec)?;
     println!("[xtask] Extracted {} endpoints", endpoints.len());
 
-    let by_module = modules::split_endpoints(endpoints);
+    let by_module = modules::split_endpoints(endpoints)?;
     let out_dir = workspace_root.join("immich-rs/src/api");
 
     io::write_modules(&out_dir, by_module, model_index)?;

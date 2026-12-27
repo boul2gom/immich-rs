@@ -21,7 +21,7 @@ on:
           - major
         default: 'auto'
       target_crate:
-        description: 'Target crate for manual release level (applies to all by default)'
+        description: 'Informational only: both crates are version-locked, so release_type always applies to the whole workspace'
         required: false
         type: choice
         options:
@@ -30,7 +30,28 @@ on:
           - immich-models
         default: 'all'
 
+env:
+  # Overrides .cargo/config.toml: immich-rs is published seconds after the immich-models version it needs.
+  CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE: allow
+
 jobs:
+  maintenance:
+    name: 🌿 Run on the maintenance branches
+    # Scheduled workflows only run on the default branch.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 🌿 Start this workflow on every `immich-v*` branch
+        run: |
+          gh api "repos/$GH_REPO/git/matching-refs/heads/immich-v" --jq '.[].ref | ltrimstr("refs/heads/")' |
+            while read -r branch; do gh workflow run auto-release.yml --ref "$branch"; done
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
   check_updates:
     name: ✅ Check update commits
     runs-on: ubuntu-latest
@@ -44,7 +65,7 @@ jobs:
 
     steps:
       - name: 🛡️ Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -76,9 +97,10 @@ jobs:
 
       - name: ✅ Check unreleased commits
         id: check_commits
-        uses: boul2gom/actions/unreleased-commits@057b63de22235493468b5d4b45f309fd89f01b53 # v1.0.19
+        uses: boul2gom/actions/unreleased-commits@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.ref_name }}
           force_release: ${{ inputs.force_release || (inputs.release_type != 'auto' && inputs.release_type != '') || false }}
           exclude_patterns: "[Github Actions],chore(actions):,chore(actions)!:,[skip ci]"
           sub_projects: |
@@ -94,17 +116,17 @@ jobs:
 
     steps:
       - name: 🛡️ Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
       - name: ✅ Check CI status
         id: check_ci
-        uses: boul2gom/actions/ci-status@057b63de22235493468b5d4b45f309fd89f01b53 # v1.0.19
+        uses: boul2gom/actions/ci-status@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           workflow_id: ci.yml
-          branch: main
+          branch: ${{ github.ref_name }}
 
   semver_gate:
     name: 🔖 Semver compatibility gate
@@ -119,7 +141,7 @@ jobs:
 
     steps:
       - name: 🛡️ Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -132,25 +154,61 @@ jobs:
           prefix-key: rust-semver-
 
       - name: 🛠️ Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        run: rustup toolchain install
 
-      - name: 🚀 Check Semver compatibility (immich-rs)
+      - name: 📌 Install cargo-semver-checks
+        if: ${{ needs.check_updates.outputs.has_updates == 'true' || needs.check_updates.outputs.has_models_updates == 'true' }}
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-semver-checks
+
+      - name: 🚀 Classify SemVer change (immich-rs)
         id: semver
-        continue-on-error: true
         if: ${{ needs.check_updates.outputs.has_updates == 'true' }}
-        uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
-        with:
-          package: immich-rs
-          feature-group: all-features
+        run: |
+          # cargo-semver-checks exit codes: 0 = compatible, 100 = lint failure (SemVer violation), anything else = operational error.
+          # Operational errors (network, rustdoc format lag, ...) must FAIL the job and never be mistaken for a breaking change.
+          set +e
+          cargo semver-checks check-release -p immich-rs --all-features --release-type patch
+          RC=$?
+          if [ "$RC" -eq 0 ]; then
+            BUMP=patch
+          elif [ "$RC" -eq 100 ]; then
+            cargo semver-checks check-release -p immich-rs --all-features --release-type minor
+            RC=$?
+            if [ "$RC" -eq 0 ]; then BUMP=minor
+            elif [ "$RC" -eq 100 ]; then BUMP=major
+            else echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"; exit 1
+            fi
+          else
+            echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"
+            exit 1
+          fi
+          echo "Required SemVer bump for immich-rs: $BUMP"
+          echo "bump=$BUMP" >> "$GITHUB_OUTPUT"
 
-      - name: 🚀 Check Semver compatibility (immich-models)
+      - name: 🚀 Classify SemVer change (immich-models)
         id: semver_models
-        continue-on-error: true
         if: ${{ needs.check_updates.outputs.has_models_updates == 'true' }}
-        uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
-        with:
-          package: immich-models
-          feature-group: default-features
+        run: |
+          set +e
+          cargo semver-checks check-release -p immich-models --default-features --release-type patch
+          RC=$?
+          if [ "$RC" -eq 0 ]; then
+            BUMP=patch
+          elif [ "$RC" -eq 100 ]; then
+            cargo semver-checks check-release -p immich-models --default-features --release-type minor
+            RC=$?
+            if [ "$RC" -eq 0 ]; then BUMP=minor
+            elif [ "$RC" -eq 100 ]; then BUMP=major
+            else echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"; exit 1
+            fi
+          else
+            echo "::error::cargo-semver-checks failed with exit code $RC (not a SemVer violation)"
+            exit 1
+          fi
+          echo "Required SemVer bump for immich-models: $BUMP"
+          echo "bump=$BUMP" >> "$GITHUB_OUTPUT"
 
       - name: 🔍 Resolve release type (immich-rs)
         id: resolve
@@ -170,12 +228,23 @@ jobs:
           elif [[ ("${{ github.event.inputs.target_crate }}" == "all" || "${{ github.event.inputs.target_crate }}" == "immich-rs" || -z "${{ github.event.inputs.target_crate }}") && "${{ github.event.inputs.release_type }}" == "patch" ]]; then
             echo "📌 Forced patch release for immich-rs"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          elif [[ "${{ steps.semver.outcome }}" == "success" ]]; then
+          elif [[ "${{ steps.semver.outputs.bump }}" == "patch" ]]; then
             echo "✅ No breaking changes detected — releasing as patch"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          else
-            echo "⚠️ Breaking changes detected — releasing as minor"
+          elif [[ "${{ steps.semver.outputs.bump }}" == "minor" ]]; then
+            echo "✨ Additive changes detected — releasing as minor"
             echo "resolved_type=minor" >> $GITHUB_OUTPUT
+          elif [[ "${{ steps.semver.outputs.bump }}" == "major" ]]; then
+            if [[ "${RS_VER%%.*}" == "0" ]]; then
+              echo "⚠️ Breaking changes detected (0.x) — releasing as minor"
+              echo "resolved_type=minor" >> $GITHUB_OUTPUT
+            else
+              echo "⚠️ Breaking changes detected — releasing as major"
+              echo "resolved_type=major" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "::error::Unable to determine the SemVer bump for immich-rs"
+            exit 1
           fi
 
       - name: 🔍 Resolve release type (immich-models)
@@ -196,22 +265,48 @@ jobs:
           elif [[ ("${{ github.event.inputs.target_crate }}" == "all" || "${{ github.event.inputs.target_crate }}" == "immich-models" || -z "${{ github.event.inputs.target_crate }}") && "${{ github.event.inputs.release_type }}" == "patch" ]]; then
             echo "📌 Forced patch release for immich-models"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          elif [[ "${{ steps.semver_models.outcome }}" == "success" ]]; then
+          elif [[ "${{ steps.semver_models.outputs.bump }}" == "patch" ]]; then
             echo "✅ No breaking changes detected — releasing immich-models as patch"
             echo "resolved_type=patch" >> $GITHUB_OUTPUT
-          else
-            echo "⚠️ Breaking changes detected — releasing immich-models as minor"
+          elif [[ "${{ steps.semver_models.outputs.bump }}" == "minor" ]]; then
+            echo "✨ Additive changes detected — releasing immich-models as minor"
             echo "resolved_type=minor" >> $GITHUB_OUTPUT
+          elif [[ "${{ steps.semver_models.outputs.bump }}" == "major" ]]; then
+            if [[ "${MODELS_VER%%.*}" == "0" ]]; then
+              echo "⚠️ Breaking changes detected (0.x) — releasing immich-models as minor"
+              echo "resolved_type=minor" >> $GITHUB_OUTPUT
+            else
+              echo "⚠️ Breaking changes detected — releasing immich-models as major"
+              echo "resolved_type=major" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "::error::Unable to determine the SemVer bump for immich-models"
+            exit 1
           fi
 
       - name: 🔄 Harmonize workspace release type
         id: harmonize
-        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' && needs.check_updates.outputs.has_updates == 'true' }}
+        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' || needs.check_updates.outputs.has_updates == 'true' }}
         run: |
           RS_TYPE="${{ steps.resolve.outputs.resolved_type }}"
           MODELS_TYPE="${{ steps.resolve_models.outputs.resolved_type }}"
+          MANUAL_TYPE="${{ github.event.inputs.release_type }}"
 
-          if [ -n "$RS_TYPE" ] && [ -n "$MODELS_TYPE" ]; then
+          # Both crates share `version.workspace = true`: they must always be released in lockstep.
+          if [[ -n "$MANUAL_TYPE" && "$MANUAL_TYPE" != "auto" && ( -n "$RS_TYPE" || -n "$MODELS_TYPE" ) ]]; then
+            echo "Manual release level '$MANUAL_TYPE' applies to the whole workspace"
+            echo "final_type=$MANUAL_TYPE" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          if [[ "${{ steps.resolve.outcome }}" == "success" && "${{ steps.resolve_models.outcome }}" == "success" ]]; then
+            if { [ -z "$RS_TYPE" ] && [ -n "$MODELS_TYPE" ]; } || { [ -n "$RS_TYPE" ] && [ -z "$MODELS_TYPE" ]; }; then
+              echo "::error::Partial publish state detected (immich-rs='$RS_TYPE', immich-models='$MODELS_TYPE'): one crate is unpublished at the current workspace version while the other is not. Resolve manually before releasing."
+              exit 1
+            fi
+          fi
+
+          if [ -n "$RS_TYPE" ] || [ -n "$MODELS_TYPE" ]; then
             if [[ "$RS_TYPE" == "major" || "$MODELS_TYPE" == "major" ]]; then
               FINAL_TYPE="major"
             elif [[ "$RS_TYPE" == "minor" || "$MODELS_TYPE" == "minor" ]]; then
@@ -222,6 +317,12 @@ jobs:
             echo "Harmonizing workspace release bump to $FINAL_TYPE"
             echo "final_type=$FINAL_TYPE" >> $GITHUB_OUTPUT
           fi
+
+      - name: 🛑 Refuse a major release on a maintenance branch
+        if: ${{ startsWith(github.ref_name, 'immich-v') && steps.harmonize.outputs.final_type == 'major' }}
+        run: |
+          echo "::error::$GITHUB_REF_NAME contains a breaking change. The next major version belongs to the default branch."
+          exit 1
 
   create_release:
     name: 🔖 Create a new release
@@ -235,13 +336,13 @@ jobs:
 
     steps:
       - name: 🛡️ Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
       - name: 🔐 Generate ephemeral token from GitHub App
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.CI_APP_ID }}
           private-key: ${{ secrets.CI_APP_KEY }}
@@ -258,10 +359,10 @@ jobs:
           prefix-key: rust-toolchain-
 
       - name: 🛠️ Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        run: rustup toolchain install
 
       - name: 📌 Install cargo-release
-        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
           tool: cargo-release
 
@@ -279,7 +380,7 @@ jobs:
           git_committer_email: "actions-bot@boul2gom.com"
 
       - name: 🚀 Publish immich-models to crates.io
-        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' }}
+        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' || needs.semver_gate.outputs.resolved_models_type != '' }}
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
@@ -303,7 +404,7 @@ jobs:
           fi
 
       - name: ⏳ Wait for crates.io index propagation
-        if: ${{ needs.check_updates.outputs.has_models_updates == 'true' && needs.check_updates.outputs.has_updates == 'true' }}
+        if: ${{ (needs.check_updates.outputs.has_models_updates == 'true' || needs.semver_gate.outputs.resolved_models_type != '') && needs.check_updates.outputs.has_updates == 'true' }}
         run: |
           MODELS_VER=$(grep -m 1 "^version = " Cargo.toml | cut -d '"' -f 2)
           echo "Waiting for immich-models $MODELS_VER to appear on crates.io..."
@@ -352,20 +453,22 @@ jobs:
       - name: 📝 Generate release notes
         if: ${{ needs.check_updates.outputs.has_updates == 'true' }}
         id: generate_release_notes
-        uses: boul2gom/actions/release-notes@057b63de22235493468b5d4b45f309fd89f01b53 # v1.0.19
+        uses: boul2gom/actions/release-notes@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.ref_name }}
           version: ${{ steps.get_version.outputs.version }}
           sub_projects: |
             immich-models:immich-models/
 
       - name: 📝 Create GitHub Release
         if: ${{ needs.check_updates.outputs.has_updates == 'true' }}
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           token: ${{ steps.app-token.outputs.token }}
           tag_name: v${{ steps.get_version.outputs.version }}
           name: 🔖 v${{ steps.get_version.outputs.version }}
           draft: false
           prerelease: false
+          make_latest: ${{ !startsWith(github.ref_name, 'immich-v') }}
           body: ${{ steps.generate_release_notes.outputs.release_notes }}

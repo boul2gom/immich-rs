@@ -28,10 +28,6 @@ use crate::utils::mime::get_mime_type_for_file;
 pub struct UploadBytesOptions<'a> {
     /// File name with extension (e.g. `"photo.jpg"`).
     pub file_name: Cow<'a, str>,
-    /// Device identifier (`None` defaults to `"immich-rs"`).
-    pub device_id: Option<Cow<'a, str>>,
-    /// Unique device asset ID (`None` defaults to `"{file_name}-{byte_len}"`).
-    pub device_asset_id: Option<Cow<'a, str>>,
     /// File creation timestamp (`None` defaults to current UTC time).
     pub file_created_at: Option<DateTime<Utc>>,
     /// File modification timestamp (`None` defaults to `file_created_at` or current UTC time).
@@ -50,28 +46,12 @@ impl<'a> UploadBytesOptions<'a> {
     pub fn new(file_name: impl Into<Cow<'a, str>>) -> Self {
         Self {
             file_name: file_name.into(),
-            device_id: None,
-            device_asset_id: None,
             file_created_at: None,
             file_modified_at: None,
             is_favorite: false,
             mime_type: None,
             checksum: None,
         }
-    }
-
-    /// Sets the device identifier.
-    #[must_use]
-    pub fn device_id(mut self, device_id: impl Into<Cow<'a, str>>) -> Self {
-        self.device_id = Some(device_id.into());
-        self
-    }
-
-    /// Sets the unique device asset ID.
-    #[must_use]
-    pub fn device_asset_id(mut self, device_asset_id: impl Into<Cow<'a, str>>) -> Self {
-        self.device_asset_id = Some(device_asset_id.into());
-        self
     }
 
     /// Sets the file creation timestamp.
@@ -117,10 +97,6 @@ impl<'a> UploadBytesOptions<'a> {
 pub struct UploadOptions<'a> {
     /// Path to the file to upload.
     pub path: &'a Path,
-    /// Unique device asset ID (`None` defaults to `"{file_name}-{byte_len}"`).
-    pub device_asset_id: Option<Cow<'a, str>>,
-    /// Device identifier (`None` defaults to `"immich-rs"`).
-    pub device_id: Option<Cow<'a, str>>,
     /// File creation timestamp (`None` resolves from OS metadata).
     pub file_created_at: Option<DateTime<Utc>>,
     /// File modification timestamp (`None` resolves from OS metadata).
@@ -147,8 +123,6 @@ impl<'a> UploadOptions<'a> {
     pub const fn new(path: &'a Path) -> Self {
         Self {
             path,
-            device_asset_id: None,
-            device_id: None,
             file_created_at: None,
             file_modified_at: None,
             is_favorite: false,
@@ -157,20 +131,6 @@ impl<'a> UploadOptions<'a> {
             sidecar_path: None,
             live_photo_video_id: None,
         }
-    }
-
-    /// Sets the unique device asset ID.
-    #[must_use]
-    pub fn device_asset_id(mut self, device_asset_id: impl Into<Cow<'a, str>>) -> Self {
-        self.device_asset_id = Some(device_asset_id.into());
-        self
-    }
-
-    /// Sets the device identifier.
-    #[must_use]
-    pub fn device_id(mut self, device_id: impl Into<Cow<'a, str>>) -> Self {
-        self.device_id = Some(device_id.into());
-        self
     }
 
     /// Sets the file creation timestamp.
@@ -253,12 +213,6 @@ impl ImmichClient {
         let created_str = created_dt.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
         let modified_str = modified_dt.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
 
-        let bytes_len = bytes.len();
-        let resolved_device_asset_id = options
-            .device_asset_id
-            .unwrap_or_else(|| Cow::Owned(format!("{}-{bytes_len}", options.file_name)));
-        let resolved_device_id = options.device_id.unwrap_or(Cow::Borrowed("immich-rs"));
-
         let mime = options
             .mime_type
             .unwrap_or_else(|| Cow::Owned(get_mime_type_for_file(options.file_name.as_ref())));
@@ -272,8 +226,6 @@ impl ImmichClient {
                 .map_err(|e| Error::Validation(format!("invalid MIME type: {e}")))?;
 
             let form = Form::new()
-                .text("deviceAssetId", resolved_device_asset_id.to_string())
-                .text("deviceId", resolved_device_id.to_string())
                 .text("fileCreatedAt", created_str.clone())
                 .text("fileModifiedAt", modified_str.clone())
                 .text("isFavorite", is_fav_str)
@@ -337,10 +289,6 @@ impl ImmichClient {
             .file_created_at
             .unwrap_or(default_created)
             .to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
-        let resolved_device_asset_id = options
-            .device_asset_id
-            .unwrap_or_else(|| Cow::Owned(format!("{file_name}-{}", metadata.len())));
-        let resolved_device_id = options.device_id.unwrap_or(Cow::Borrowed("immich-rs"));
 
         let file_len = metadata.len();
         let mime_type = get_mime_type_for_file(options.path);
@@ -359,8 +307,6 @@ impl ImmichClient {
                 .map_err(|e| Error::Validation(format!("invalid MIME type: {e}")))?;
 
             let mut form = Form::new()
-                .text("deviceAssetId", resolved_device_asset_id.to_string())
-                .text("deviceId", resolved_device_id.to_string())
                 .text("fileCreatedAt", resolved_created.clone())
                 .text("fileModifiedAt", resolved_modified.clone())
                 .text("isFavorite", is_fav_str)

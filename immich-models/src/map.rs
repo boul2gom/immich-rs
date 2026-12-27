@@ -1,19 +1,19 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `map`.
 
-pub use crate::common::{PasskeyAuthenticationOptionsDTO, PasskeyRegistrationOptionsDTO};
+pub use crate::authentication::passkeys::{PasskeyAuthenticationOptionsDTO, PasskeyRegistrationOptionsDTO};
 pub use crate::sync::{SyncAckV1, SyncCompleteV1, SyncResetV1};
 
 /// `MapReverseGeocodeResponseDTO`
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `city` | [`String`] | ✓ | City name |
-/// | `country` | [`String`] | ✓ | Country name |
-/// | `state` | [`String`] | ✓ | State/Province name |
+/// | `city` | [`String`](::std::string::String) | ✓ | City name |
+/// | `country` | [`String`](::std::string::String) | ✓ | Country name |
+/// | `state` | [`String`](::std::string::String) | ✓ | State/Province name |
 ///
 /// See: <https://api.immich.app/models/MapReverseGeocodeResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

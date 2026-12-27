@@ -8,6 +8,7 @@ use anyhow::Result;
 use futures_util::StreamExt;
 use immich_models::admin::maintenance::IntegrityReport;
 use immich_models::albums::CreateAlbumDTO;
+use immich_models::assets::downloads::DownloadArchiveDTO;
 use immich_rs::{UploadOptions, calculate_file_checksum};
 use pretty_assertions::assert_eq;
 use tempfile::tempdir;
@@ -166,10 +167,6 @@ async fn upload_asset_auto_resolves_metadata_and_retries_on_503() -> Result<()> 
     let last = requests.last().expect("at least one request");
     let body = String::from_utf8_lossy(&last.body);
     for needle in [
-        "name=\"deviceAssetId\"",
-        "photo.jpg-15",
-        "name=\"deviceId\"",
-        "immich-rs",
         "name=\"fileCreatedAt\"",
         "name=\"fileModifiedAt\"",
         "name=\"isFavorite\"",
@@ -205,8 +202,6 @@ async fn upload_asset_explicit_metadata_overrides_auto_resolution() -> Result<()
         .await;
 
     let options = UploadOptions::new(&file_path)
-        .device_asset_id("custom-asset-id")
-        .device_id("custom-device")
         .file_created_at(
             chrono::DateTime::parse_from_rfc3339("2020-01-02T03:04:05.000Z")
                 .unwrap()
@@ -222,14 +217,77 @@ async fn upload_asset_explicit_metadata_overrides_auto_resolution() -> Result<()
     let requests = server.received_requests().await.expect("recording enabled");
     let body = String::from_utf8_lossy(&requests[0].body);
     for needle in [
-        "custom-asset-id",
-        "custom-device",
         "2020-01-02T03:04:05.000Z",
         "2021-02-03T04:05:06.000Z",
         "video/quicktime",
     ] {
         assert!(body.contains(needle), "multipart body misses {needle:?}");
     }
+    Ok(())
+}
+
+/// Names of the `multipart/form-data` parts of a recorded request.
+fn form_part_names(request: &wiremock::Request) -> Vec<String> {
+    let body = String::from_utf8_lossy(&request.body);
+    let mut names: Vec<String> = body
+        .split("form-data; name=\"")
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next().map(str::to_owned))
+        .collect();
+    names.sort();
+    names
+}
+
+#[tokio::test]
+async fn upload_forms_hold_exactly_the_expected_parts() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    Mock::given(method("POST"))
+        .and(path("/assets"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(serde_json::json!({
+            "id": "00000000-0000-0000-0000-000000000079",
+            "status": "created"
+        })))
+        .expect(2)
+        .mount(&server)
+        .await;
+
+    let dir = tempdir()?;
+    let photo = dir.path().join("photo.jpg");
+    let sidecar = dir.path().join("photo.jpg.xmp");
+    tokio::fs::write(&photo, b"jpeg").await?;
+    tokio::fs::write(&sidecar, b"<xmp/>").await?;
+    let video = uuid::Uuid::parse_str("00000000-0000-0000-0000-000000000080")?;
+    client
+        .upload_asset(
+            UploadOptions::new(&photo)
+                .sidecar_path(&sidecar)
+                .live_photo_video_id(video),
+        )
+        .await?;
+    client
+        .upload_asset_bytes(b"jpeg".to_vec(), immich_rs::UploadBytesOptions::new("photo.jpg"))
+        .await?;
+
+    let requests = server.received_requests().await.expect("recording enabled");
+    assert_eq!(requests.len(), 2);
+    let from_disk = form_part_names(&requests[0]);
+    let from_bytes = form_part_names(&requests[1]);
+
+    assert_eq!(
+        from_disk,
+        [
+            "assetData",
+            "fileCreatedAt",
+            "fileModifiedAt",
+            "isFavorite",
+            "livePhotoVideoId",
+            "sidecarData"
+        ]
+    );
+    assert_eq!(
+        from_bytes,
+        ["assetData", "fileCreatedAt", "fileModifiedAt", "isFavorite"]
+    );
     Ok(())
 }
 
@@ -314,9 +372,9 @@ async fn upload_bulk_returns_distinct_results_and_isolates_failures() -> Result<
     }
 
     let items = vec![
-        UploadOptions::new(&file1).device_id("bulk-test"),
-        UploadOptions::new(&missing).device_id("bulk-test"),
-        UploadOptions::new(&file2).device_id("bulk-test"),
+        UploadOptions::new(&file1),
+        UploadOptions::new(&missing),
+        UploadOptions::new(&file2),
     ];
     let mut stream = pin!(
         client
@@ -456,8 +514,8 @@ async fn page_based_paginator_streams_until_has_next_page_is_false() -> Result<(
     }
 
     assert_eq!(collected.len(), 2);
-    assert_eq!(collected[0].name, "Alice");
-    assert_eq!(collected[1].name, "Bob");
+    assert_eq!(collected[0].name.as_deref(), Some("Alice"));
+    assert_eq!(collected[1].name.as_deref(), Some("Bob"));
     Ok(())
 }
 
@@ -520,7 +578,7 @@ async fn page_based_paginator_items_stream_flattens_items_directly() -> Result<(
         names.push(person?.name);
     }
 
-    assert_eq!(names, vec!["Alice", "Bob"]);
+    assert_eq!(names, [Some("Alice".to_string()), Some("Bob".to_string())]);
     Ok(())
 }
 
@@ -615,7 +673,7 @@ fn forward_compatible_enums_and_dto_constructors_work() {
     // 2. DTO constructor + fluent setter
     let dto = CreateAlbumDTO::new("Summer Trip").description("Photos from vacation");
     assert_eq!(dto.album_name, "Summer Trip");
-    assert_eq!(dto.description.as_deref(), Some("Photos from vacation"));
+    assert_eq!(dto.description, Some(Some("Photos from vacation".to_string())));
     assert_eq!(dto.asset_ids.len(), 0);
 }
 
@@ -642,7 +700,7 @@ fn enums_parse_known_values_and_reject_unknown_ones() {
 #[test]
 fn builders_expose_set_option_variants_and_accept_string_slices() {
     let dto = CreateAlbumDTO::new("Holidays").description("Summer");
-    assert_eq!(dto.description.as_deref(), Some("Summer"));
+    assert_eq!(dto.description, Some(Some("Summer".to_string())));
     let cleared = dto.set_description(None);
     assert_eq!(cleared.description, None);
 }
@@ -677,57 +735,60 @@ async fn optional_query_array_is_repeated_per_value_in_builder_requests() -> Res
     Ok(())
 }
 
+fn search_asset_json(id: &str) -> serde_json::Value {
+    serde_json::json!({
+        "id": id,
+        "checksum": "c",
+        "createdAt": "2024-01-01T00:00:00.000Z",
+        "duration": 0,
+        "fileCreatedAt": "2024-01-01T00:00:00.000Z",
+        "fileModifiedAt": "2024-01-01T00:00:00.000Z",
+        "hasMetadata": true,
+        "height": 100,
+        "width": 100,
+        "isArchived": false,
+        "isEdited": false,
+        "isFavorite": false,
+        "isOffline": false,
+        "isTrashed": false,
+        "localDateTime": "2024-01-01T00:00:00.000Z",
+        "originalFileName": "a.jpg",
+        "originalPath": "/a.jpg",
+        "ownerId": "00000000-0000-0000-0000-000000000001",
+        "thumbhash": null,
+        "type": "IMAGE",
+        "updatedAt": "2024-01-01T00:00:00.000Z",
+        "visibility": "timeline"
+    })
+}
+
+/// A search response; the ids are the last character of an all-zero UUID.
+fn search_page_json(ids: &[&str], next_cursor: Option<&str>, next_page: Option<&str>) -> serde_json::Value {
+    let items: Vec<_> = ids
+        .iter()
+        .map(|id| search_asset_json(&format!("00000000-0000-0000-0000-00000000000{id}")))
+        .collect();
+    serde_json::json!({
+        "albums": {"count": 0, "facets": [], "items": [], "total": 0},
+        "assets": {
+            "count": items.len(), "facets": [], "items": items,
+            "nextCursor": next_cursor,
+            "nextPage": next_page, "total": 2
+        }
+    })
+}
+
 #[tokio::test]
 async fn search_assets_stream_follows_next_page_tokens() -> Result<()> {
     use immich_models::search::MetadataSearchDTO;
 
     let (client, server) = common::mock_client(0).await;
-    let asset = |id: &str| {
-        serde_json::json!({
-            "id": id,
-            "checksum": "c",
-            "createdAt": "2024-01-01T00:00:00.000Z",
-            "deviceAssetId": "d",
-            "deviceId": "dev",
-            "duration": 0,
-            "fileCreatedAt": "2024-01-01T00:00:00.000Z",
-            "fileModifiedAt": "2024-01-01T00:00:00.000Z",
-            "hasMetadata": true,
-            "height": 100,
-            "width": 100,
-            "isArchived": false,
-            "isEdited": false,
-            "isFavorite": false,
-            "isOffline": false,
-            "isTrashed": false,
-            "localDateTime": "2024-01-01T00:00:00.000Z",
-            "originalFileName": "a.jpg",
-            "originalPath": "/a.jpg",
-            "ownerId": "00000000-0000-0000-0000-000000000001",
-            "thumbhash": null,
-            "type": "IMAGE",
-            "updatedAt": "2024-01-01T00:00:00.000Z",
-            "visibility": "timeline"
-        })
-    };
-    let page = |items: Vec<serde_json::Value>, next: Option<&str>| {
-        serde_json::json!({
-            "albums": {"count": 0, "facets": [], "items": [], "total": 0},
-            "assets": {
-                "count": items.len(), "facets": [], "items": items,
-                "nextCursor": null,
-                "nextPage": next, "total": 2
-            }
-        })
-    };
 
     // 1. More specific mock for page 2 must be mounted first
     Mock::given(method("POST"))
         .and(path("/search/metadata"))
         .and(wiremock::matchers::body_partial_json(serde_json::json!({"page": 2})))
-        .respond_with(
-            ResponseTemplate::new(200).set_body_json(page(vec![asset("00000000-0000-0000-0000-0000000000b2")], None)),
-        )
+        .respond_with(ResponseTemplate::new(200).set_body_json(search_page_json(&["2"], None, None)))
         .expect(1)
         .mount(&server)
         .await;
@@ -735,10 +796,7 @@ async fn search_assets_stream_follows_next_page_tokens() -> Result<()> {
     // 2. Initial request (page 1) fallback
     Mock::given(method("POST"))
         .and(path("/search/metadata"))
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_body_json(page(vec![asset("00000000-0000-0000-0000-0000000000b1")], Some("2"))),
-        )
+        .respond_with(ResponseTemplate::new(200).set_body_json(search_page_json(&["1"], None, Some("2"))))
         .expect(1)
         .mount(&server)
         .await;
@@ -752,9 +810,207 @@ async fn search_assets_stream_follows_next_page_tokens() -> Result<()> {
     assert_eq!(
         ids,
         vec![
-            "00000000-0000-0000-0000-0000000000b1".to_owned(),
-            "00000000-0000-0000-0000-0000000000b2".to_owned()
+            "00000000-0000-0000-0000-000000000001".to_owned(),
+            "00000000-0000-0000-0000-000000000002".to_owned()
         ]
     );
     Ok(())
+}
+
+/// Runs the cursor pagination scenarios against one search route.
+macro_rules! search_cursor_tests {
+    ($module:ident, $route:literal, $dto:ty, $call:ident) => {
+        mod $module {
+            use pretty_assertions::assert_eq;
+
+            use super::{Mock, ResponseTemplate, Result, StreamExt, common, method, path, pin, search_page_json};
+
+            /// Mounts the given responses in order, one request each, and returns every request body received.
+            async fn run(
+                responses: Vec<serde_json::Value>,
+                body: $dto,
+            ) -> Result<(Vec<String>, Vec<serde_json::Value>)> {
+                let (client, server) = common::mock_client(0).await;
+                for response in responses {
+                    Mock::given(method("POST"))
+                        .and(path($route))
+                        .respond_with(ResponseTemplate::new(200).set_body_json(response))
+                        .up_to_n_times(1)
+                        .mount(&server)
+                        .await;
+                }
+                let mut pages = pin!(client.search().$call(body).into_paginator().pages());
+                let mut ids = Vec::new();
+                while let Some(items) = pages.next().await {
+                    ids.extend(items?.into_iter().map(|a| a.id.to_string()));
+                }
+                let requests = server.received_requests().await.expect("recording enabled");
+                let bodies = requests
+                    .iter()
+                    .map(|r| r.body_json().expect("JSON body"))
+                    .collect();
+                Ok((ids, bodies))
+            }
+
+            #[tokio::test]
+            async fn page_two_is_requested_with_the_cursor_and_without_page() -> Result<()> {
+                let (ids, bodies) = run(
+                    vec![
+                        search_page_json(&["1"], Some("c2"), Some("2")),
+                        search_page_json(&["2"], None, None),
+                    ],
+                    <$dto>::new().page(std::num::NonZeroU64::MIN),
+                )
+                .await?;
+
+                assert_eq!(ids.len(), 2);
+                assert_eq!(bodies.len(), 2);
+                assert_eq!(bodies[0]["page"], 1, "a page set by the caller is sent as is");
+                assert_eq!(bodies[0].get("cursor"), None);
+                assert_eq!(bodies[1]["cursor"], "c2");
+                assert_eq!(bodies[1].get("page"), None);
+                Ok(())
+            }
+
+            #[tokio::test]
+            async fn stream_ends_when_next_cursor_and_next_page_are_null() -> Result<()> {
+                let (ids, bodies) = run(vec![search_page_json(&["1"], None, None)], <$dto>::new()).await?;
+
+                assert_eq!((ids.len(), bodies.len()), (1, 1));
+                Ok(())
+            }
+
+            #[tokio::test]
+            async fn stream_ends_on_an_empty_page_even_with_a_next_cursor() -> Result<()> {
+                let (ids, bodies) = run(vec![search_page_json(&[], Some("c2"), Some("2"))], <$dto>::new()).await?;
+
+                assert_eq!((ids.len(), bodies.len()), (0, 1));
+                Ok(())
+            }
+
+            #[tokio::test]
+            async fn next_page_is_the_fallback_when_there_is_no_next_cursor() -> Result<()> {
+                let (ids, bodies) = run(
+                    vec![
+                        search_page_json(&["1"], None, Some("2")),
+                        search_page_json(&["2"], None, None),
+                    ],
+                    <$dto>::new(),
+                )
+                .await?;
+
+                assert_eq!(ids.len(), 2);
+                assert_eq!(bodies[1]["page"], 2);
+                assert_eq!(bodies[1].get("cursor"), None);
+                Ok(())
+            }
+        }
+    };
+}
+
+search_cursor_tests!(
+    search_assets_cursor,
+    "/search/metadata",
+    immich_models::search::MetadataSearchDTO,
+    search_assets
+);
+search_cursor_tests!(
+    search_smart_cursor,
+    "/search/smart",
+    immich_models::search::SmartSearchDTO,
+    search_smart
+);
+
+fn memory_json() -> serde_json::Value {
+    serde_json::json!({
+        "id": "00000000-0000-0000-0000-000000000501",
+        "ownerId": "00000000-0000-0000-0000-000000000001",
+        "type": "on_this_day",
+        "data": { "year": 2023 },
+        "isSaved": false,
+        "assets": [],
+        "createdAt": "2024-01-01T00:00:00.000Z",
+        "updatedAt": "2024-01-01T00:00:00.000Z",
+        "memoryAt": "2023-01-01T00:00:00.000Z"
+    })
+}
+
+#[tokio::test]
+async fn memories_without_size_are_fetched_once() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    // Without `size`, the server ignores `page` and returns every memory each time.
+    Mock::given(method("GET"))
+        .and(path("/memories"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([memory_json()])))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let items = client.memories().search_memories().into_paginator().items();
+    let memories = tokio::time::timeout(std::time::Duration::from_secs(5), items.collect())
+        .await
+        .expect("the paginator must stop after the first page")?;
+
+    assert_eq!(memories.len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn memories_with_size_keep_paginating() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    for (page, body) in [("1", serde_json::json!([memory_json()])), ("2", serde_json::json!([]))] {
+        Mock::given(method("GET"))
+            .and(path("/memories"))
+            .and(query_param("page", page))
+            .and(query_param("size", "1"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(body))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+
+    let items = client
+        .memories()
+        .search_memories()
+        .into_paginator()
+        .page_size(1)
+        .items();
+    let memories = items.collect().await?;
+
+    assert_eq!(memories.len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn builder_debug_redacts_shared_link_key_and_slug_but_not_metadata_key() {
+    let (client, _server) = common::mock_client(0).await;
+    let id = uuid::Uuid::parse_str("00000000-0000-0000-0000-000000000601").unwrap();
+
+    let shared = format!(
+        "{:?}",
+        client.assets().get_asset_info(id).key("share-key").slug("share-slug")
+    );
+    assert!(shared.contains(r#"key: Some("[REDACTED]")"#), "{shared}");
+    assert!(shared.contains(r#"slug: Some("[REDACTED]")"#), "{shared}");
+    assert!(
+        !shared.contains("share-key") && !shared.contains("share-slug"),
+        "{shared}"
+    );
+    assert!(shared.contains(&id.to_string()), "{shared}");
+
+    let archive = format!(
+        "{:?}",
+        client
+            .assets()
+            .downloads()
+            .download_archive(DownloadArchiveDTO::new([id]))
+            .key("share-key")
+    );
+    assert!(archive.contains("body:") && !archive.contains("share-key"), "{archive}");
+
+    let without_key = format!("{:?}", client.assets().get_asset_info(id));
+    assert!(without_key.contains("key: None, slug: None"), "{without_key}");
+
+    let metadata = format!("{:?}", client.assets().get_asset_metadata_by_key(id, "mobile-app"));
+    assert!(metadata.contains(r#"key: "mobile-app""#), "{metadata}");
 }

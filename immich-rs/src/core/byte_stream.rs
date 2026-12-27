@@ -31,7 +31,13 @@ pub struct ByteStream {
 
 impl ByteStream {
     /// Creates a new `ByteStream` wrapping an underlying [`reqwest::Response`].
-    pub fn new(response: reqwest::Response) -> Self {
+    pub fn new(mut response: reqwest::Response) -> Self {
+        // Session cookies must not show in `Debug`, here or in the response returned by `into_inner`.
+        for (name, value) in response.headers_mut() {
+            if name == reqwest::header::SET_COOKIE {
+                value.set_sensitive(true);
+            }
+        }
         let status = response.status();
         let headers = response.headers().clone();
         let content_length = response.content_length();
@@ -82,6 +88,8 @@ impl ByteStream {
     /// Unwraps the underlying [`reqwest::Response`], if this stream has not yet been polled or consumed.
     ///
     /// Returns `None` if the response body has already transitioned to a chunk stream.
+    ///
+    /// The returned response's own `Debug` prints the full request URL, query parameters included.
     #[must_use]
     pub fn into_inner(self) -> Option<reqwest::Response> {
         match self.inner {
@@ -95,7 +103,7 @@ impl ByteStream {
             let StreamInner::Response(resp) = std::mem::replace(&mut self.inner, StreamInner::Consumed) else {
                 unreachable!()
             };
-            let stream = resp.bytes_stream().map(|res| res.map_err(Error::Transport));
+            let stream = resp.bytes_stream().map(|res| res.map_err(Error::from));
             self.inner = StreamInner::Stream(Box::pin(stream));
         }
 
@@ -122,7 +130,7 @@ impl ByteStream {
     /// Returns an error if reading the response body fails.
     pub async fn bytes(mut self) -> Result<Bytes> {
         match std::mem::replace(&mut self.inner, StreamInner::Consumed) {
-            StreamInner::Response(resp) => resp.bytes().await.map_err(Error::Transport),
+            StreamInner::Response(resp) => resp.bytes().await.map_err(Error::from),
             StreamInner::Stream(mut stream) => {
                 use futures_util::StreamExt;
                 let mut buf = match self.content_length {

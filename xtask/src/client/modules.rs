@@ -1,26 +1,28 @@
 use std::collections::BTreeMap;
 
+use anyhow::{Context, Result};
+
 use super::openapi;
 
-#[must_use]
-pub fn split_endpoints(endpoints: Vec<openapi::EndpointDef>) -> BTreeMap<String, Vec<openapi::EndpointDef>> {
+/// Groups the endpoints by the client module of their tag.
+///
+/// # Errors
+/// Returns an error if an endpoint has no tag, or one without a module.
+pub fn split_endpoints(endpoints: Vec<openapi::EndpointDef>) -> Result<BTreeMap<String, Vec<openapi::EndpointDef>>> {
     let mut by_module: BTreeMap<String, Vec<openapi::EndpointDef>> = BTreeMap::new();
     for ep in endpoints {
+        let route = format!("{} {}", ep.method, ep.path);
         let tag = ep
             .tags
             .iter()
-            .map(std::string::String::as_str)
-            .find(|&t| t != "Deprecated")
-            .or_else(|| ep.tags.first().map(std::string::String::as_str))
-            .unwrap_or("common");
-        let mut module = "common".to_string();
-        for (t, m) in crate::common::tables::TAG_MODULE {
-            if *t == tag {
-                module = (*m).to_string();
-                break;
-            }
-        }
-        by_module.entry(module).or_default().push(ep);
+            .find(|&tag| tag != "Deprecated")
+            .or_else(|| ep.tags.first())
+            .with_context(|| format!("{route}: the endpoint has no tag"))?;
+        let (_, module) = crate::common::tables::TAG_MODULE
+            .iter()
+            .find(|(known, _)| known == tag)
+            .with_context(|| format!("{route}: tag `{tag}` has no module in xtask/src/common/tables.rs"))?;
+        by_module.entry((*module).to_string()).or_default().push(ep);
     }
-    by_module
+    Ok(by_module)
 }

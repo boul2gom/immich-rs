@@ -40,6 +40,8 @@ scratch.rs
 # Runtime & Temporary outputs
 libs/
 temp/
+.codegraph/
+docs/superpowers/
 *.log
 logs/
 

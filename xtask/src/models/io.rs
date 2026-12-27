@@ -87,13 +87,19 @@ pub(super) fn write_modules(
     vfs.add_file("id", render_id_module());
     vfs.add_file("redact", REDACT_RS.to_string());
     let root_content = format!(
-        "pub use id::*;\npub use redact::Redact;\n\n/// Target Immich `OpenAPI` version from which these models were generated.\n\
+        "mod serde_helpers;\n\npub use id::*;\npub use redact::Redact;\n\n\
+         /// Target Immich `OpenAPI` version from which these models were generated.\n\
          pub const TARGET_IMMICH_VERSION: &str = \"{version}\";\n"
     );
     vfs.add_module_content("", root_content);
 
     clear_generated_dir(out_dir)?;
     vfs.write_to_disk(out_dir)?;
+    // Written directly because `VirtualFs` declares every module `pub`.
+    std::fs::write(
+        out_dir.join("serde_helpers.rs"),
+        crate::common::ast_utils::inject_unified_header(SERDE_HELPERS_RS),
+    )?;
 
     Ok(())
 }
@@ -137,75 +143,76 @@ fn replace_between(content: &str, prefix: &str, suffix: &str, replacement: &str)
     Some(out)
 }
 
-/// Source of the hand-designed `redact` module (`Redact<T>`), emitted verbatim next to `id.rs`.
-///
-/// Fields listed in [`crate::common::secrets::SECRET_FIELDS`] are rewritten to `Redact<String>`.
-const REDACT_RS: &str = r#"//! Redacting wrapper for secret values.
-//!
-//! [`Redact<T>`] holds a credential such as a password, an access token, or an API secret.
-//! Its [`Debug`](std::fmt::Debug) and [`Display`](std::fmt::Display) implementations never print the
-//! wrapped value, so secrets cannot leak through `{:?}`, `{}`, `dbg!`, panic messages, or tracing fields
-//! that format a model. Use [`Redact::expose`] to read the value on purpose.
+fn render_id_module() -> String {
+    let mut out = String::from(ID_RS_HEADER);
+    out.push('\n');
+    for (name, doc) in crate::common::id_mapping::ALL_TYPED_IDS {
+        let _ = writeln!(out, "define_id!({name}, {doc:?});");
+    }
+    out
+}
 
-use std::borrow::Cow;
+const SERDE_HELPERS_RS: &str = r"//! Serde helpers for the generated models.
+
+use serde::{Deserialize, Deserializer};
+
+/// Reads a present field as `Some`, so that an explicit `null` (`Some(None)`) differs from an absent field (`None`).
+pub(crate) fn double_option<'de, T, D>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+where
+    T: Deserialize<'de>,
+    D: Deserializer<'de>,
+{
+    Option::deserialize(deserializer).map(Some)
+}
+";
+
+const REDACT_RS: &str = r#"//! Wrapper that keeps secrets out of logs.
+
 use std::fmt;
-use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 
-/// Placeholder printed instead of a secret by [`fmt::Debug`] and [`fmt::Display`].
-pub const REDACTED: &str = "<redacted>";
-
-/// A secret value whose [`Debug`](fmt::Debug) and [`Display`](fmt::Display) output is always `<redacted>`.
+/// A password, token or other secret, which [`Debug`](fmt::Debug) prints as `[REDACTED]`.
 ///
-/// `Redact<T>` is `#[repr(transparent)]` and `#[serde(transparent)]`: it is (de)serialized exactly like
-/// `T`, so the wire format is unchanged. It also implements `Clone`, `Default`, `PartialEq`, `Eq`,
-/// `PartialOrd`, `Ord`, and `Hash` whenever `T` does.
+/// Read it with [`expose`](Self::expose) or [`into_inner`](Self::into_inner), or pass it as it is where an
+/// `impl Into<String>` is expected. It is serialized like the value it holds.
 ///
-/// There is deliberately no `Deref` implementation, so reading the secret is always explicit.
-///
-/// # Examples
+/// It does not implement [`Display`](fmt::Display): `format!("Bearer {token}")` does not compile, instead of sending a
+/// placeholder to a server.
 ///
 /// ```
 /// use immich_models::Redact;
 ///
-/// let password = Redact::new(String::from("hunter2"));
-///
-/// assert_eq!(format!("{password:?}"), "<redacted>");
-/// assert_eq!(format!("{password}"), "<redacted>");
-/// assert_eq!(password.expose().as_str(), "hunter2");
-///
-/// // Conversions from the plain value work as expected.
-/// let from_str: Redact<String> = "hunter2".into();
-/// assert_eq!(password, from_str);
+/// let password: Redact<String> = "hunter2".into();
+/// assert_eq!(format!("{password:?}"), "[REDACTED]");
+/// assert_eq!(password.expose(), "hunter2");
+/// assert!(password == "hunter2");
 /// ```
 ///
-/// # Security note
-///
-/// `Redact` keeps secrets out of logs and debug output only. [`Serialize`] still writes the real value,
-/// because requests must carry it. The wrapped value is not zeroized on drop and comparisons are
-/// not constant-time.
-#[repr(transparent)]
+/// ```compile_fail,E0277
+/// let token = immich_models::Redact::new("hunter2");
+/// format!("Bearer {token}");
+/// ```
 #[derive(Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct Redact<T>(T);
 
 impl<T> Redact<T> {
-    /// Wraps a secret value.
+    /// Wraps a secret.
     #[inline]
     #[must_use]
     pub const fn new(value: T) -> Self {
         Self(value)
     }
 
-    /// Returns a reference to the secret value. This is the only way to read it.
+    /// Returns a reference to the secret.
     #[inline]
     #[must_use]
     pub const fn expose(&self) -> &T {
         &self.0
     }
 
-    /// Unwraps and returns the secret value.
+    /// Unwraps and returns the secret.
     #[inline]
     #[must_use]
     pub fn into_inner(self) -> T {
@@ -214,16 +221,8 @@ impl<T> Redact<T> {
 }
 
 impl<T> fmt::Debug for Redact<T> {
-    #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(REDACTED)
-    }
-}
-
-impl<T> fmt::Display for Redact<T> {
-    #[inline]
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(REDACTED)
+        f.write_str("[REDACTED]")
     }
 }
 
@@ -241,45 +240,27 @@ impl From<&str> for Redact<String> {
     }
 }
 
-impl From<&String> for Redact<String> {
+impl From<Redact<String>> for String {
     #[inline]
-    fn from(value: &String) -> Self {
-        Self(value.clone())
+    fn from(secret: Redact<String>) -> Self {
+        secret.0
     }
 }
 
-impl From<Cow<'_, str>> for Redact<String> {
+impl PartialEq<str> for Redact<String> {
     #[inline]
-    fn from(value: Cow<'_, str>) -> Self {
-        Self(value.into_owned())
+    fn eq(&self, other: &str) -> bool {
+        self.0 == other
     }
 }
 
-impl From<Box<str>> for Redact<String> {
+impl PartialEq<&str> for Redact<String> {
     #[inline]
-    fn from(value: Box<str>) -> Self {
-        Self(value.into_string())
-    }
-}
-
-impl<T: FromStr> FromStr for Redact<T> {
-    type Err = T::Err;
-
-    #[inline]
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        s.parse().map(Self)
+    fn eq(&self, other: &&str) -> bool {
+        self.0 == *other
     }
 }
 "#;
-
-fn render_id_module() -> String {
-    let mut out = String::from(ID_RS_HEADER);
-    out.push('\n');
-    for (name, doc) in crate::common::id_mapping::ALL_TYPED_IDS {
-        let _ = writeln!(out, "define_id!({name}, {doc:?});");
-    }
-    out
-}
 
 const ID_RS_HEADER: &str = r"//! Strongly typed entity identifiers for Immich.
 //!

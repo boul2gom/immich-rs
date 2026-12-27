@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! `OpenAPI` data models for `server`.
 
@@ -12,8 +12,8 @@ pub use crate::redact::Redact;
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `activation_key` | [`String`] | ✓ | Activation key |
-/// | `license_key` | [`String`] | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
+/// | `activation_key` | [`Redact<String>`](crate::redact::Redact) | ✓ | Activation key |
+/// | `license_key` | [`Redact<String>`](crate::redact::Redact) | ✓ | License key (format: /^IM(SV\|CL)(-\[\dA-Za-z\]{4}){8}$/) (pattern: `^IM(SV\|CL)(-[\dA-Za-z]{4}){8}$`) |
 ///
 /// See: <https://api.immich.app/models/LicenseKeyDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -31,22 +31,22 @@ impl LicenseKeyDTO {
     /// Creates a new [`LicenseKeyDTO`].
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
-    pub fn new(activation_key: impl Into<Redact<String>>, license_key: impl Into<Redact<String>>) -> Self {
+    pub fn new(activation_key: impl Into<String>, license_key: impl Into<String>) -> Self {
         Self {
-            activation_key: activation_key.into(),
-            license_key: license_key.into(),
+            activation_key: Redact::new(activation_key.into()),
+            license_key: Redact::new(license_key.into()),
         }
     }
     /// Sets `activation_key`.
     #[must_use]
-    pub fn activation_key(mut self, value: impl Into<Redact<String>>) -> Self {
-        self.activation_key = value.into();
+    pub fn activation_key(mut self, value: impl Into<String>) -> Self {
+        self.activation_key = Redact::new(value.into());
         self
     }
     /// Sets `license_key`.
     #[must_use]
-    pub fn license_key(mut self, value: impl Into<Redact<String>>) -> Self {
-        self.license_key = value.into();
+    pub fn license_key(mut self, value: impl Into<String>) -> Self {
+        self.license_key = Redact::new(value.into());
         self
     }
 }
@@ -75,7 +75,7 @@ impl From<UserLicense> for LicenseResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `checked_at` | [`String`] | ✓ | When the server last checked for a latest version. As an ISO timestamp |
+/// | `checked_at` | [`String`](::std::string::String) | ✓ | When the server last checked for a latest version. As an ISO timestamp |
 /// | `is_available` | `bool` | ✓ | Whether a new version is available |
 /// | `release_version` | [`ServerVersionResponseDTO`] | ✓ |  |
 /// | `server_version` | [`ServerVersionResponseDTO`] | ✓ |  |
@@ -282,27 +282,27 @@ impl<'de> ::serde::Deserialize<'de> for ReleaseType {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `build` | [`String`] |  | Build identifier |
-/// | `build_image` | [`String`] |  | Build image name |
-/// | `build_image_url` | [`String`] |  | Build image URL |
-/// | `build_url` | [`String`] |  | Build URL |
-/// | `exiftool` | [`String`] |  | `ExifTool` version |
-/// | `ffmpeg` | [`String`] |  | `FFmpeg` version |
-/// | `imagemagick` | [`String`] |  | `ImageMagick` version |
-/// | `libvips` | [`String`] |  | libvips version |
+/// | `build` | [`String`](::std::string::String) |  | Build identifier |
+/// | `build_image` | [`String`](::std::string::String) |  | Build image name |
+/// | `build_image_url` | [`String`](::std::string::String) |  | Build image URL |
+/// | `build_url` | [`String`](::std::string::String) |  | Build URL |
+/// | `exiftool` | [`String`](::std::string::String) |  | `ExifTool` version |
+/// | `ffmpeg` | [`String`](::std::string::String) |  | `FFmpeg` version |
+/// | `imagemagick` | [`String`](::std::string::String) |  | `ImageMagick` version |
+/// | `libvips` | [`String`](::std::string::String) |  | libvips version |
 /// | `licensed` | `bool` | ✓ | Whether the server is licensed |
-/// | `nodejs` | [`String`] |  | Node.js version |
-/// | `repository` | [`String`] |  | Repository name |
-/// | `repository_url` | [`String`] |  | Repository URL |
-/// | `source_commit` | [`String`] |  | Source commit hash |
-/// | `source_ref` | [`String`] |  | Source reference (branch/tag) |
-/// | `source_url` | [`String`] |  | Source URL |
-/// | `third_party_bug_feature_url` | [`String`] |  | Third-party bug/feature URL |
-/// | `third_party_documentation_url` | [`String`] |  | Third-party documentation URL |
-/// | `third_party_source_url` | [`String`] |  | Third-party source URL |
-/// | `third_party_support_url` | [`String`] |  | Third-party support URL |
-/// | `version` | [`String`] | ✓ | Server version |
-/// | `version_url` | [`String`] | ✓ | URL to version information |
+/// | `nodejs` | [`String`](::std::string::String) |  | Node.js version |
+/// | `repository` | [`String`](::std::string::String) |  | Repository name |
+/// | `repository_url` | [`String`](::std::string::String) |  | Repository URL |
+/// | `source_commit` | [`String`](::std::string::String) |  | Source commit hash |
+/// | `source_ref` | [`String`](::std::string::String) |  | Source reference (branch/tag) |
+/// | `source_url` | [`String`](::std::string::String) |  | Source URL |
+/// | `third_party_bug_feature_url` | [`String`](::std::string::String) |  | Third-party bug/feature URL |
+/// | `third_party_documentation_url` | [`String`](::std::string::String) |  | Third-party documentation URL |
+/// | `third_party_source_url` | [`String`](::std::string::String) |  | Third-party source URL |
+/// | `third_party_support_url` | [`String`](::std::string::String) |  | Third-party support URL |
+/// | `version` | [`String`](::std::string::String) | ✓ | Server version |
+/// | `version_url` | [`String`](::std::string::String) | ✓ | URL to version information |
 ///
 /// See: <https://api.immich.app/models/ServerAboutResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -680,10 +680,10 @@ impl ServerAboutResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `arm64v8a` | [`String`] | ✓ | APK download link for ARM64 v8a architecture |
-/// | `armeabiv7a` | [`String`] | ✓ | APK download link for ARM EABI v7a architecture |
-/// | `universal` | [`String`] | ✓ | APK download link for universal architecture |
-/// | `x86_64` | [`String`] | ✓ | APK download link for `x86_64` architecture |
+/// | `arm64v8a` | [`String`](::std::string::String) | ✓ | APK download link for ARM64 v8a architecture |
+/// | `armeabiv7a` | [`String`](::std::string::String) | ✓ | APK download link for ARM EABI v7a architecture |
+/// | `universal` | [`String`](::std::string::String) | ✓ | APK download link for universal architecture |
+/// | `x86_64` | [`String`](::std::string::String) | ✓ | APK download link for `x86_64` architecture |
 ///
 /// See: <https://api.immich.app/models/ServerApkLinksDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -746,16 +746,16 @@ impl ServerApkLinksDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `external_domain` | [`String`] | ✓ | External domain URL |
+/// | `external_domain` | [`String`](::std::string::String) | ✓ | External domain URL |
 /// | `is_initialized` | `bool` | ✓ | Whether the server has been initialized |
 /// | `is_onboarded` | `bool` | ✓ | Whether the admin has completed onboarding |
-/// | `login_page_message` | [`String`] | ✓ | Login page message |
+/// | `login_page_message` | [`String`](::std::string::String) | ✓ | Login page message |
 /// | `maintenance_mode` | `bool` | ✓ | Whether maintenance mode is active |
-/// | `map_dark_style_url` | [`String`] | ✓ | Map dark style URL |
-/// | `map_light_style_url` | [`String`] | ✓ | Map light style URL |
+/// | `map_dark_style_url` | [`String`](::std::string::String) | ✓ | Map dark style URL |
+/// | `map_light_style_url` | [`String`](::std::string::String) | ✓ | Map light style URL |
 /// | `min_faces` | `i64` | ✓ | People min faces server default |
-/// | `oauth_account_management_url` | [`String`] |  | `OAuth` account management URL |
-/// | `oauth_button_text` | [`String`] | ✓ | `OAuth` button text |
+/// | `oauth_account_management_url` | [`String`](::std::string::String) |  | `OAuth` account management URL |
+/// | `oauth_button_text` | [`String`](::std::string::String) | ✓ | `OAuth` button text |
 /// | `public_users` | `bool` | ✓ | Whether public user registration is enabled |
 /// | `trash_days` | `i64` | ✓ | Number of days before trashed assets are permanently deleted |
 /// | `user_delete_delay` | `i64` | ✓ | Delay in days before deleted users are permanently removed |
@@ -926,9 +926,17 @@ impl ServerConfigDTO {
 /// Server feature level
 ///
 /// See: <https://api.immich.app/models/ServerFeatureLevel>
-#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct ServerFeatureLevel(pub i64);
+
+impl ServerFeatureLevel {
+    pub const FEATURE_LEVEL: Self = Self(1);
+    pub const PASSKEYS: Self = Self(2);
+    pub const SYNC_PENDING_RESET: Self = Self(3);
+    pub const ALBUM_PINNING: Self = Self(4);
+    pub const RESUMABLE_UPLOADS: Self = Self(5);
+}
 
 impl ::std::ops::Deref for ServerFeatureLevel {
     type Target = i64;
@@ -943,14 +951,9 @@ impl From<ServerFeatureLevel> for i64 {
     }
 }
 
-impl TryFrom<i64> for ServerFeatureLevel {
-    type Error = crate::common::error::ConversionError;
-    fn try_from(value: i64) -> Result<Self, crate::common::error::ConversionError> {
-        if [1_i64, 2_i64].contains(&value) {
-            Ok(Self(value))
-        } else {
-            Err(format!("invalid value for {}: {}", "ServerFeatureLevel", value).into())
-        }
+impl From<i64> for ServerFeatureLevel {
+    fn from(value: i64) -> Self {
+        Self(value)
     }
 }
 
@@ -961,22 +964,9 @@ impl ::std::fmt::Display for ServerFeatureLevel {
 }
 
 impl ::std::str::FromStr for ServerFeatureLevel {
-    type Err = crate::common::error::ConversionError;
-    fn from_str(value: &str) -> Result<Self, crate::common::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
-
-impl<'de> ::serde::Deserialize<'de> for ServerFeatureLevel {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: ::serde::Deserializer<'de>,
-    {
-        Self::try_from(<i64>::deserialize(deserializer)?)
-            .map_err(|e| <D::Error as ::serde::de::Error>::custom(e.to_string()))
+    type Err = <i64 as ::std::str::FromStr>::Err;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Ok(Self(value.parse()?))
     }
 }
 
@@ -984,7 +974,6 @@ impl<'de> ::serde::Deserialize<'de> for ServerFeatureLevel {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `backups` | `bool` | ✓ | Whether the backups feature is enabled |
 /// | `config_file` | `bool` | ✓ | Whether config file is available |
 /// | `duplicate_detection` | `bool` | ✓ | Whether duplicate detection is enabled |
 /// | `email` | `bool` | ✓ | Whether email notifications are enabled |
@@ -1006,8 +995,6 @@ impl<'de> ::serde::Deserialize<'de> for ServerFeatureLevel {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerFeaturesDTO {
-    /// Whether the backups feature is enabled (required)
-    pub backups: bool,
     /// Whether config file is available (required)
     #[serde(rename = "configFile")]
     pub config_file: bool,
@@ -1056,7 +1043,6 @@ impl ServerFeaturesDTO {
     #[must_use]
     #[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools, clippy::similar_names)]
     pub fn new(
-        backups: bool,
         config_file: bool,
         duplicate_detection: bool,
         email: bool,
@@ -1075,7 +1061,6 @@ impl ServerFeaturesDTO {
         trash: bool,
     ) -> Self {
         Self {
-            backups,
             config_file,
             duplicate_detection,
             email,
@@ -1093,12 +1078,6 @@ impl ServerFeaturesDTO {
             smart_search,
             trash,
         }
-    }
-    /// Sets `backups`.
-    #[must_use]
-    pub fn backups(mut self, value: bool) -> Self {
-        self.backups = value;
-        self
     }
     /// Sets `config_file`.
     #[must_use]
@@ -1202,9 +1181,9 @@ impl ServerFeaturesDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `image` | [`Vec<String>`](::std::vec::Vec) | ✓ | Supported image MIME types |
-/// | `sidecar` | [`Vec<String>`](::std::vec::Vec) | ✓ | Supported sidecar MIME types |
-/// | `video` | [`Vec<String>`](::std::vec::Vec) | ✓ | Supported video MIME types |
+/// | `image` | [`Vec<String>`](::std::string::String) | ✓ | Supported image MIME types |
+/// | `sidecar` | [`Vec<String>`](::std::string::String) | ✓ | Supported sidecar MIME types |
+/// | `video` | [`Vec<String>`](::std::string::String) | ✓ | Supported video MIME types |
 ///
 /// See: <https://api.immich.app/models/ServerMediaTypesResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1257,7 +1236,7 @@ impl ServerMediaTypesResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `res` | [`String`] | ✓ |  |
+/// | `res` | [`String`](::std::string::String) | ✓ |  |
 ///
 /// See: <https://api.immich.app/models/ServerPingResponse>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1377,12 +1356,12 @@ impl ServerStatsResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `disk_available` | [`String`] | ✓ | Available disk space (human-readable format) |
+/// | `disk_available` | [`String`](::std::string::String) | ✓ | Available disk space (human-readable format) |
 /// | `disk_available_raw` | `i64` | ✓ | Available disk space in bytes |
-/// | `disk_size` | [`String`] | ✓ | Total disk size (human-readable format) |
+/// | `disk_size` | [`String`](::std::string::String) | ✓ | Total disk size (human-readable format) |
 /// | `disk_size_raw` | `i64` | ✓ | Total disk size in bytes |
 /// | `disk_usage_percentage` | `f64` | ✓ | Disk usage percentage (0-100) |
-/// | `disk_use` | [`String`] | ✓ | Used disk space (human-readable format) |
+/// | `disk_use` | [`String`](::std::string::String) | ✓ | Used disk space (human-readable format) |
 /// | `disk_use_raw` | `i64` | ✓ | Used disk space in bytes |
 ///
 /// See: <https://api.immich.app/models/ServerStorageResponseDto>
@@ -1483,15 +1462,15 @@ impl ServerStorageResponseDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `created_at` | [`DateTime`](::chrono::DateTime) | ✓ | When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
+/// | `created_at` | [`DateTime<Utc>`](::chrono::DateTime) | ✓ | When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]\|\d\d[13579][26]\|\d\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\d\|30)\|(?:02)-(?:0[1-9]\|1\d\|2[0-8])))T(?:(?:[01]\d\|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z\|([+-](?:[01]\d\|2[0-3]):[0-5]\d)))$`) |
 /// | `id` | [`Uuid`](::uuid::Uuid) | ✓ | Version history entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `version` | [`String`] | ✓ | Version string |
+/// | `version` | [`String`](::std::string::String) | ✓ | Version string |
 ///
 /// See: <https://api.immich.app/models/ServerVersionHistoryResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[non_exhaustive]
 pub struct ServerVersionHistoryResponseDTO {
-    /// When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
+    /// When this version was first seen (pattern: `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`) (required)
     #[serde(rename = "createdAt")]
     pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
     /// Version history entry ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) (required)
@@ -1622,8 +1601,8 @@ impl ServerVersionResponseDTO {
 /// | `usage` | `i64` | ✓ | Total storage usage in bytes |
 /// | `usage_photos` | `i64` | ✓ | Storage usage for photos in bytes |
 /// | `usage_videos` | `i64` | ✓ | Storage usage for videos in bytes |
-/// | `user_id` | [`UserId`](crate::id::UserId) | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
-/// | `user_name` | [`String`] | ✓ | User name |
+/// | `user_id` | [`UserId`] | ✓ | User ID (pattern: `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) |
+/// | `user_name` | [`String`](::std::string::String) | ✓ | User name |
 /// | `videos` | `i64` | ✓ | Number of videos |
 ///
 /// See: <https://api.immich.app/models/UsageByUserDto>
@@ -1737,8 +1716,8 @@ impl UsageByUserDTO {
 ///
 /// | Field | Type | Required | Description |
 /// |-------|------|:--------:|-------------|
-/// | `checked_at` | [`String`] | ✓ | Last check timestamp |
-/// | `release_version` | [`String`] | ✓ | Release version |
+/// | `checked_at` | [`String`](::std::string::String) | ✓ | Last check timestamp |
+/// | `release_version` | [`String`](::std::string::String) | ✓ | Release version |
 ///
 /// See: <https://api.immich.app/models/VersionCheckStateResponseDto>
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

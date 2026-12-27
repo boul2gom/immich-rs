@@ -1,22 +1,23 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
-//! API endpoints for `common`.
+//! API endpoints for `passkeys`.
 
 use immich_models::authentication::LoginResponseDTO;
-use immich_models::common::{
+use immich_models::authentication::passkeys::{
     PasskeyAuthenticationFinishDTO, PasskeyAuthenticationOptionsDTO, PasskeyRegistrationFinishDTO,
     PasskeyRegistrationOptionsDTO, PasskeyResponseDTO, PasskeyUpdateDTO,
 };
+use immich_models::id::PasskeyId;
 
-/// Fluent request builder for [`Common::delete_passkey`].
+/// Fluent request builder for [`Passkeys::delete_passkey`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct DeletePasskeyBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
-    id: uuid::Uuid,
+    id: PasskeyId,
 }
 
 impl DeletePasskeyBuilder<'_> {
@@ -44,7 +45,7 @@ impl DeletePasskeyBuilder<'_> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<(), crate::Error> {
         tracing::trace!(
-            module = "common",
+            module = "authentication/passkeys",
             method = "DELETE",
             path = "/passkeys/{id}",
             "HTTP request"
@@ -58,7 +59,7 @@ impl DeletePasskeyBuilder<'_> {
             ],
         )?;
         request = self.request_config.apply(request)?;
-        self.client.execute_unit("common", request).await?;
+        self.client.execute_unit("authentication/passkeys", request).await?;
         Ok(())
     }
 }
@@ -71,7 +72,7 @@ impl<'a> std::future::IntoFuture for DeletePasskeyBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Common::finish_authentication`].
+/// Fluent request builder for [`Passkeys::finish_authentication`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct FinishAuthenticationBuilder<'a> {
@@ -105,7 +106,7 @@ impl FinishAuthenticationBuilder<'_> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<LoginResponseDTO, crate::Error> {
         tracing::trace!(
-            module = "common",
+            module = "authentication/passkeys",
             method = "POST",
             path = "/passkeys/authentication/finish",
             "HTTP request"
@@ -115,7 +116,10 @@ impl FinishAuthenticationBuilder<'_> {
             .prepare_request(reqwest::Method::POST, "/passkeys/authentication/finish")?;
         request = self.request_config.apply(request)?;
         request = request.json(&self.body);
-        let response = self.client.execute::<LoginResponseDTO>("common", request).await?;
+        let response = self
+            .client
+            .execute::<LoginResponseDTO>("authentication/passkeys", request)
+            .await?;
         Ok(response)
     }
 }
@@ -128,7 +132,7 @@ impl<'a> std::future::IntoFuture for FinishAuthenticationBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Common::finish_registration`].
+/// Fluent request builder for [`Passkeys::finish_registration`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct FinishRegistrationBuilder<'a> {
@@ -162,7 +166,7 @@ impl FinishRegistrationBuilder<'_> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<PasskeyResponseDTO, crate::Error> {
         tracing::trace!(
-            module = "common",
+            module = "authentication/passkeys",
             method = "POST",
             path = "/passkeys/registration/finish",
             "HTTP request"
@@ -172,7 +176,10 @@ impl FinishRegistrationBuilder<'_> {
             .prepare_request(reqwest::Method::POST, "/passkeys/registration/finish")?;
         request = self.request_config.apply(request)?;
         request = request.json(&self.body);
-        let response = self.client.execute::<PasskeyResponseDTO>("common", request).await?;
+        let response = self
+            .client
+            .execute::<PasskeyResponseDTO>("authentication/passkeys", request)
+            .await?;
         Ok(response)
     }
 }
@@ -185,13 +192,13 @@ impl<'a> std::future::IntoFuture for FinishRegistrationBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Common::get_passkey`].
+/// Fluent request builder for [`Passkeys::get_passkey`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct GetPasskeyBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
-    id: uuid::Uuid,
+    id: PasskeyId,
 }
 
 impl GetPasskeyBuilder<'_> {
@@ -219,7 +226,7 @@ impl GetPasskeyBuilder<'_> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<PasskeyResponseDTO, crate::Error> {
         tracing::trace!(
-            module = "common",
+            module = "authentication/passkeys",
             method = "GET",
             path = "/passkeys/{id}",
             "HTTP request"
@@ -233,7 +240,10 @@ impl GetPasskeyBuilder<'_> {
             ],
         )?;
         request = self.request_config.apply(request)?;
-        let response = self.client.execute::<PasskeyResponseDTO>("common", request).await?;
+        let response = self
+            .client
+            .execute::<PasskeyResponseDTO>("authentication/passkeys", request)
+            .await?;
         Ok(response)
     }
 }
@@ -246,13 +256,13 @@ impl<'a> std::future::IntoFuture for GetPasskeyBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Common::search_passkeys`].
+/// Fluent request builder for [`Passkeys::search_passkeys`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct SearchPasskeysBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
-    id: Option<uuid::Uuid>,
+    id: Option<PasskeyId>,
 }
 
 impl SearchPasskeysBuilder<'_> {
@@ -274,12 +284,12 @@ impl SearchPasskeysBuilder<'_> {
         self
     }
     /// Filter by passkey ID
-    pub fn id(mut self, value: uuid::Uuid) -> Self {
-        self.id = Some(value);
+    pub fn id(mut self, value: impl Into<PasskeyId>) -> Self {
+        self.id = Some(value.into());
         self
     }
     /// Sets or clears `id`.
-    pub fn set_id(mut self, value: Option<uuid::Uuid>) -> Self {
+    pub fn set_id(mut self, value: Option<PasskeyId>) -> Self {
         self.id = value;
         self
     }
@@ -292,16 +302,21 @@ impl SearchPasskeysBuilder<'_> {
         #[derive(serde::Serialize)]
         struct QueryParams<'b> {
             #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
-            id: Option<&'b uuid::Uuid>,
+            id: Option<&'b PasskeyId>,
         }
-        tracing::trace!(module = "common", method = "GET", path = "/passkeys", "HTTP request");
+        tracing::trace!(
+            module = "authentication/passkeys",
+            method = "GET",
+            path = "/passkeys",
+            "HTTP request"
+        );
         let mut request = self.client.prepare_request(reqwest::Method::GET, "/passkeys")?;
         request = self.request_config.apply(request)?;
         let query = QueryParams { id: self.id.as_ref() };
         request = request.query(&query);
         let response = self
             .client
-            .execute::<Vec<PasskeyResponseDTO>>("common", request)
+            .execute::<Vec<PasskeyResponseDTO>>("authentication/passkeys", request)
             .await?;
         Ok(response)
     }
@@ -315,7 +330,7 @@ impl<'a> std::future::IntoFuture for SearchPasskeysBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Common::start_authentication`].
+/// Fluent request builder for [`Passkeys::start_authentication`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct StartAuthenticationBuilder<'a> {
@@ -348,7 +363,7 @@ impl StartAuthenticationBuilder<'_> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<PasskeyAuthenticationOptionsDTO, crate::Error> {
         tracing::trace!(
-            module = "common",
+            module = "authentication/passkeys",
             method = "POST",
             path = "/passkeys/authentication/start",
             "HTTP request"
@@ -359,7 +374,7 @@ impl StartAuthenticationBuilder<'_> {
         request = self.request_config.apply(request)?;
         let response = self
             .client
-            .execute::<PasskeyAuthenticationOptionsDTO>("common", request)
+            .execute::<PasskeyAuthenticationOptionsDTO>("authentication/passkeys", request)
             .await?;
         Ok(response)
     }
@@ -373,7 +388,7 @@ impl<'a> std::future::IntoFuture for StartAuthenticationBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Common::start_registration`].
+/// Fluent request builder for [`Passkeys::start_registration`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct StartRegistrationBuilder<'a> {
@@ -406,7 +421,7 @@ impl StartRegistrationBuilder<'_> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<PasskeyRegistrationOptionsDTO, crate::Error> {
         tracing::trace!(
-            module = "common",
+            module = "authentication/passkeys",
             method = "POST",
             path = "/passkeys/registration/start",
             "HTTP request"
@@ -417,7 +432,7 @@ impl StartRegistrationBuilder<'_> {
         request = self.request_config.apply(request)?;
         let response = self
             .client
-            .execute::<PasskeyRegistrationOptionsDTO>("common", request)
+            .execute::<PasskeyRegistrationOptionsDTO>("authentication/passkeys", request)
             .await?;
         Ok(response)
     }
@@ -431,13 +446,13 @@ impl<'a> std::future::IntoFuture for StartRegistrationBuilder<'a> {
     }
 }
 
-/// Fluent request builder for [`Common::update_passkey`].
+/// Fluent request builder for [`Passkeys::update_passkey`].
 #[derive(Debug, Clone)]
 #[must_use = "request builders are lazy and do nothing unless awaited or sent"]
 pub struct UpdatePasskeyBuilder<'a> {
     client: &'a crate::ImmichClient,
     request_config: crate::core::RequestConfig,
-    id: uuid::Uuid,
+    id: PasskeyId,
     body: PasskeyUpdateDTO,
 }
 
@@ -466,7 +481,7 @@ impl UpdatePasskeyBuilder<'_> {
     /// Returns an [`Error`](crate::Error) if request validation fails, the API returns an HTTP 4xx/5xx status, or deserialization fails.
     pub async fn send(self) -> Result<PasskeyResponseDTO, crate::Error> {
         tracing::trace!(
-            module = "common",
+            module = "authentication/passkeys",
             method = "PATCH",
             path = "/passkeys/{id}",
             "HTTP request"
@@ -481,7 +496,10 @@ impl UpdatePasskeyBuilder<'_> {
         )?;
         request = self.request_config.apply(request)?;
         request = request.json(&self.body);
-        let response = self.client.execute::<PasskeyResponseDTO>("common", request).await?;
+        let response = self
+            .client
+            .execute::<PasskeyResponseDTO>("authentication/passkeys", request)
+            .await?;
         Ok(response)
     }
 }
@@ -494,13 +512,13 @@ impl<'a> std::future::IntoFuture for UpdatePasskeyBuilder<'a> {
     }
 }
 
-/// Client handle for `Common` endpoints.
+/// Client handle for `Passkeys` endpoints.
 #[derive(Debug, Clone, Copy)]
-pub struct Common<'a> {
+pub struct Passkeys<'a> {
     client: &'a crate::ImmichClient,
 }
 
-impl<'a> Common<'a> {
+impl<'a> Passkeys<'a> {
     #[inline]
     pub(crate) const fn new(client: &'a crate::ImmichClient) -> Self {
         Self { client }
@@ -513,7 +531,7 @@ impl<'a> Common<'a> {
     ///
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
-    /// | `id` | `uuid::Uuid` | ✓ |  |
+    /// | `id` | `PasskeyId` | ✓ |  |
     ///
     /// ### Responses
     ///
@@ -523,11 +541,11 @@ impl<'a> Common<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    pub fn delete_passkey(&self, id: uuid::Uuid) -> DeletePasskeyBuilder<'a> {
+    pub fn delete_passkey(&self, id: impl Into<PasskeyId>) -> DeletePasskeyBuilder<'a> {
         DeletePasskeyBuilder {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
-            id,
+            id: id.into(),
         }
     }
     /// Finish passkey authentication
@@ -595,7 +613,7 @@ impl<'a> Common<'a> {
     ///
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
-    /// | `id` | `uuid::Uuid` | ✓ |  |
+    /// | `id` | `PasskeyId` | ✓ |  |
     ///
     /// ### Responses
     ///
@@ -607,11 +625,11 @@ impl<'a> Common<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    pub fn get_passkey(&self, id: uuid::Uuid) -> GetPasskeyBuilder<'a> {
+    pub fn get_passkey(&self, id: impl Into<PasskeyId>) -> GetPasskeyBuilder<'a> {
         GetPasskeyBuilder {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
-            id,
+            id: id.into(),
         }
     }
     /// Search passkeys
@@ -622,7 +640,7 @@ impl<'a> Common<'a> {
     ///
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
-    /// | `id` | `uuid::Uuid` |  | Filter by passkey ID |
+    /// | `id` | `PasskeyId` |  | Filter by passkey ID |
     ///
     /// ### Responses
     ///
@@ -689,7 +707,7 @@ impl<'a> Common<'a> {
     ///
     /// | Name | Type | Required | Description |
     /// |------|------|:--------:|-------------|
-    /// | `id` | `uuid::Uuid` | ✓ |  |
+    /// | `id` | `PasskeyId` | ✓ |  |
     /// | `body` | `PasskeyUpdateDTO` | ✓ | JSON request body |
     ///
     /// ### Responses
@@ -702,11 +720,15 @@ impl<'a> Common<'a> {
     ///
     /// # Errors
     /// Returns an [`Error`](crate::Error) if request validation fails, the server returns an error status, or deserialization fails.
-    pub fn update_passkey(&self, id: uuid::Uuid, body: impl Into<PasskeyUpdateDTO>) -> UpdatePasskeyBuilder<'a> {
+    pub fn update_passkey(
+        &self,
+        id: impl Into<PasskeyId>,
+        body: impl Into<PasskeyUpdateDTO>,
+    ) -> UpdatePasskeyBuilder<'a> {
         UpdatePasskeyBuilder {
             client: self.client,
             request_config: crate::core::RequestConfig::default(),
-            id,
+            id: id.into(),
             body: body.into(),
         }
     }

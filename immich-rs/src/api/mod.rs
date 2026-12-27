@@ -1,6 +1,6 @@
 // @generated Made by @boul2gom with `immich-rs` - do not edit by hand.
 // Re-run `cargo xtask generate` to update.
-#![allow(clippy::struct_excessive_bools, clippy::too_many_lines)]
+#![allow(clippy::option_option, clippy::struct_excessive_bools, clippy::too_many_lines)]
 
 //! Generated API client endpoints for Immich.
 
@@ -11,7 +11,6 @@ pub mod api_keys;
 pub mod assets;
 pub mod authentication;
 pub mod clusters;
-pub mod common;
 pub mod duplicates;
 pub mod jobs;
 pub mod libraries;
@@ -83,13 +82,6 @@ impl crate::ImmichClient {
     #[must_use]
     pub const fn clusters(&self) -> clusters::Clusters<'_> {
         clusters::Clusters::new(self)
-    }
-
-    /// Returns an API handle for the [`common`](crate::api::common::Common) endpoints.
-    #[inline]
-    #[must_use]
-    pub const fn common(&self) -> common::Common<'_> {
-        common::Common::new(self)
     }
 
     /// Returns an API handle for the [`duplicates`](crate::api::duplicates::Duplicates) endpoints.
