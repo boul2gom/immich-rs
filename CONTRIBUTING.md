@@ -8,6 +8,8 @@ Thank you for your interest in contributing to `immich-rs`!
 - **Rust nightly** `rustfmt` (`rustup toolchain install nightly --component rustfmt`)
 - **Docker** *(optional, only required to run the full end-to-end container suite)*
 
+The minimum supported Rust version (MSRV) is `rust-version` in `Cargo.toml`, and CI checks it. It only goes up when a dependency requires it, in a minor release: change it there and in the two READMEs.
+
 ## Workspace Layout
 
 - **`immich-models/`**: Generated `OpenAPI` DTOs, forward-compatible enums, and strongly typed domain IDs (`id.rs`).

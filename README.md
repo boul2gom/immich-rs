@@ -154,6 +154,8 @@ If you only need the `OpenAPI` data models and DTOs without network or HTTP depe
 immich-models = "3.1.0"
 ```
 
+Both crates require **Rust 1.89** or newer (minimum supported Rust version, MSRV).
+
 ---
 
 ## 🔌 Optional features

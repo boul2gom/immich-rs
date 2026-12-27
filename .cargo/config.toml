@@ -4,3 +4,7 @@ xtask = "run --package xtask --"
 [registry]
 # Same waiting period as in renovate.json, for the versions that go into Cargo.lock.
 global-min-publish-age = "1 day"
+
+[resolver]
+# Always take the latest versions, even above our `rust-version`: CI then fails, and we raise it.
+incompatible-rust-versions = "allow"
