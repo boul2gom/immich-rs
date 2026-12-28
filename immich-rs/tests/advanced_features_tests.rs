@@ -347,3 +347,123 @@ async fn client_rejects_path_traversal_segments() {
         "expected validation error for traversal path, got: {err:?}"
     );
 }
+
+/// Accepts every file of a `bulk-upload-check`, whatever its size.
+fn accept_all(request: &wiremock::Request) -> ResponseTemplate {
+    let body: serde_json::Value = serde_json::from_slice(&request.body).expect("JSON body");
+    let results: Vec<_> = body["assets"]
+        .as_array()
+        .expect("assets")
+        .iter()
+        .map(|asset| serde_json::json!({ "id": asset["id"], "action": "accept" }))
+        .collect();
+    ResponseTemplate::new(200).set_body_json(serde_json::json!({ "results": results }))
+}
+
+fn write_files(dir: &std::path::Path, count: usize) -> Vec<std::path::PathBuf> {
+    (0..count)
+        .map(|index| {
+            let file = dir.join(format!("{index}.jpg"));
+            std::fs::write(&file, index.to_string()).expect("write the file");
+            file
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn upload_bulk_uploads_the_first_files_before_reading_the_last_ones() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    Mock::given(path("/assets/bulk-upload-check"))
+        .respond_with(accept_all)
+        .mount(&server)
+        .await;
+    Mock::given(path("/assets"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(serde_json::json!({
+            "id": "00000000-0000-0000-0000-000000000001", "status": "created"
+        })))
+        .mount(&server)
+        .await;
+    let dir = tempdir()?;
+    let files = write_files(dir.path(), 350);
+
+    // Counts the files taken from the list, which is lazy.
+    let taken = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = std::sync::Arc::clone(&taken);
+    let items = files.iter().map(move |file| {
+        counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        UploadOptions::new(file)
+    });
+    let mut stream = pin!(client.upload_bulk(items).into_stream());
+
+    assert!(stream.next().await.expect("one result")?.is_uploaded());
+    let taken_before_first_result = taken.load(std::sync::atomic::Ordering::SeqCst);
+    assert!(taken_before_first_result < 350, "{taken_before_first_result}");
+
+    let mut uploaded = 1;
+    while let Some(result) = stream.next().await {
+        assert!(result?.is_uploaded());
+        uploaded += 1;
+    }
+    assert_eq!(uploaded, 350);
+    let requests = server.received_requests().await.expect("recording enabled");
+    let checks = requests.iter().filter(|r| r.url.path().ends_with("check")).count();
+    assert_eq!(checks, 4);
+    Ok(())
+}
+
+#[tokio::test]
+async fn upload_bulk_stops_at_the_first_failed_check() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    Mock::given(path("/assets/bulk-upload-check"))
+        .respond_with(ResponseTemplate::new(401))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let dir = tempdir()?;
+    let files = write_files(dir.path(), 250);
+
+    let results: Vec<_> = client
+        .upload_bulk(files.iter().map(|file| UploadOptions::new(file)))
+        .into_stream()
+        .collect()
+        .await;
+
+    assert_eq!(results.len(), 1);
+    assert!(results[0].as_ref().is_err_and(Error::is_unauthorized), "{results:?}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn upload_bulk_reports_a_duplicate_found_during_the_upload() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    let existing = uuid::Uuid::from_u128(1);
+    Mock::given(path("/assets"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(serde_json::json!({ "id": existing, "status": "duplicate" })),
+        )
+        .mount(&server)
+        .await;
+    let dir = tempdir()?;
+    let files = write_files(dir.path(), 1);
+
+    let results: Vec<_> = client
+        .upload_bulk([UploadOptions::new(&files[0])])
+        .check_duplicates(false)
+        .into_stream()
+        .collect()
+        .await;
+
+    assert!(
+        matches!(&results[..], [Ok(BulkUploadResult::Duplicate { path, existing_asset_id: Some(id) })]
+            if *path == files[0] && *id == AssetId::from(existing)),
+        "{results:?}"
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn upload_bulk_stream_can_move_to_another_thread() {
+    fn assert_send<T: Send>(_: &T) {}
+    let (client, _server) = common::mock_client(0).await;
+    assert_send(&client.upload_bulk(Vec::<UploadOptions<'_>>::new()).into_stream());
+}

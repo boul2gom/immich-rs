@@ -1,12 +1,13 @@
 //! Helper for bulk uploading assets with bounded concurrency and upstream SHA-1 deduplication.
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use futures_util::stream::{self, StreamExt};
 use immich_models::assets::{
-    AssetBulkUploadCheckDTO, AssetBulkUploadCheckItem, AssetMediaResponseDTO, AssetRejectReason, AssetUploadAction,
+    AssetBulkUploadCheckDTO, AssetBulkUploadCheckItem, AssetMediaResponseDTO, AssetMediaStatus, AssetRejectReason,
+    AssetUploadAction,
 };
 use immich_models::id::AssetId;
 
@@ -23,9 +24,9 @@ pub type BulkUploadItem<'a> = UploadOptions<'a>;
 pub enum BulkUploadResult {
     /// Asset was uploaded successfully to Immich.
     Uploaded(AssetMediaResponseDTO),
-    /// Asset was skipped because it already exists on Immich according to the server's bulk check.
+    /// Asset already exists on Immich, according to the server's bulk check or to its answer to the upload.
     Duplicate {
-        /// Local path of the asset that was skipped.
+        /// Local path of the asset.
         path: PathBuf,
         /// Existing asset ID on the Immich server, if returned by the check.
         existing_asset_id: Option<AssetId>,
@@ -46,7 +47,7 @@ impl BulkUploadResult {
         matches!(self, Self::Uploaded(_))
     }
 
-    /// Returns `true` if the asset was skipped as a duplicate.
+    /// Returns `true` if the asset already exists on Immich.
     #[must_use]
     pub const fn is_duplicate(&self) -> bool {
         matches!(self, Self::Duplicate { .. })
@@ -109,120 +110,116 @@ where
     }
 
     /// Converts this builder into an asynchronous [`Stream`](futures_core::Stream) yielding [`BulkUploadResult`] items.
-    pub fn into_stream(self) -> impl futures_core::Stream<Item = Result<BulkUploadResult>> + 'a {
-        let client = self.client;
-        let concurrency = self.concurrency;
-        let check_duplicates = self.check_duplicates;
-        let items: Vec<UploadOptions<'a>> = self.assets.into_iter().collect();
+    ///
+    /// Files are read and checked in batches, so the first uploads start before the last files are read. A file that
+    /// cannot be read or uploaded yields an error, and the others continue. A check that fails ends the stream after
+    /// its error and the uploads already started.
+    pub fn into_stream(self) -> impl futures_core::Stream<Item = Result<BulkUploadResult>> + Send + 'a {
+        let Self {
+            client,
+            assets,
+            concurrency,
+            check_duplicates,
+            ..
+        } = self;
+        let steps = if check_duplicates {
+            check_in_batches(client.clone(), assets, concurrency).left_stream()
+        } else {
+            stream::iter(assets).map(Step::Upload).right_stream()
+        };
+        steps
+            .map(move |step| run_step(client.clone(), step))
+            .buffer_unordered(concurrency)
+    }
+}
 
-        async_stream::stream! {
-            if check_duplicates && !items.is_empty() {
-                let mut valid_indices = BTreeSet::new();
-                let mut computed_checksums = BTreeMap::new();
+/// Files of one duplicate check. Immich refuses a request over 10 MB, and nothing is uploaded before the first check.
+const CHECK_BATCH: usize = 100;
 
-                // Compute SHA-1 checksums concurrently across `concurrency` blocking worker tasks
-                {
-                    let checksum_tasks = items.iter().enumerate().map(|(idx, item)| {
-                        let existing = item.checksum.as_ref().map(ToString::to_string);
-                        let path = item.path.to_path_buf();
-                        async move {
-                            let cs = match existing {
-                                Some(cs) => Ok(cs),
-                                None => crate::utils::checksum::calculate_file_checksum(&path).await,
-                            };
-                            (idx, cs)
-                        }
-                    });
+/// What remains to do for a file.
+enum Step<'a> {
+    Upload(UploadOptions<'a>),
+    Done(Result<BulkUploadResult>),
+}
 
-                    let mut checksum_stream = stream::iter(checksum_tasks).buffer_unordered(concurrency);
-                    while let Some((idx, res)) = checksum_stream.next().await {
-                        match res {
-                            Ok(cs) => {
-                                computed_checksums.insert(idx, cs);
-                                valid_indices.insert(idx);
-                            }
-                            Err(e) => {
-                                yield Err(e);
-                            }
-                        }
-                    }
+async fn run_step(client: ImmichClient, step: Step<'_>) -> Result<BulkUploadResult> {
+    let item = match step {
+        Step::Upload(item) => item,
+        Step::Done(result) => return result,
+    };
+    let path = item.path;
+    let asset = client.upload_asset(item).await?;
+    if asset.status == AssetMediaStatus::Duplicate {
+        return Ok(BulkUploadResult::Duplicate {
+            path: path.to_path_buf(),
+            existing_asset_id: Some(asset.id),
+        });
+    }
+    Ok(BulkUploadResult::Uploaded(asset))
+}
+
+/// Computes the missing checksums, then asks the server which files to upload, one batch after the other.
+fn check_in_batches<'a, I>(
+    client: ImmichClient,
+    assets: I,
+    concurrency: usize,
+) -> impl futures_core::Stream<Item = Step<'a>> + Send + 'a
+where
+    I: IntoIterator<Item = UploadOptions<'a>> + Send + 'a,
+    I::IntoIter: Send,
+{
+    let hashed = stream::iter(assets).map(with_checksum).buffer_unordered(concurrency);
+    let mut batches = Box::pin(hashed.chunks(CHECK_BATCH));
+
+    async_stream::stream! {
+        while let Some(batch) = batches.next().await {
+            let mut items = Vec::with_capacity(batch.len());
+            for hashed in batch {
+                match hashed {
+                    Ok(item) => items.push(item),
+                    Err(error) => yield Step::Done(Err(error)),
                 }
+            }
+            if items.is_empty() {
+                continue;
+            }
 
-                if computed_checksums.is_empty() {
+            let checks = items.iter().enumerate().map(|(index, item)| {
+                AssetBulkUploadCheckItem::new(item.checksum.as_deref().unwrap_or_default(), index.to_string())
+            });
+            let checks = AssetBulkUploadCheckDTO::new(checks);
+            let mut results: BTreeMap<String, _> = match client.assets().check_bulk_upload(checks).await {
+                Ok(response) => response.results.into_iter().map(|result| (result.id.clone(), result)).collect(),
+                Err(error) => {
+                    yield Step::Done(Err(error));
                     return;
                 }
+            };
 
-                let check_items: Vec<AssetBulkUploadCheckItem> = computed_checksums
-                    .iter()
-                    .map(|(idx, cs)| AssetBulkUploadCheckItem::new(cs.clone(), idx.to_string()))
-                    .collect();
-
-                let check_dto = AssetBulkUploadCheckDTO::new(check_items);
-                let check_resp = match client.assets().check_bulk_upload(check_dto).await {
-                    Ok(resp) => resp,
-                    Err(e) => {
-                        yield Err(e);
-                        return;
-                    }
-                };
-
-                let results_by_id: BTreeMap<&str, _> = check_resp
-                    .results
-                    .iter()
-                    .map(|r| (r.id.as_str(), r))
-                    .collect();
-
-                let mut to_upload = Vec::new();
-                for (idx, mut item) in items.into_iter().enumerate() {
-                    if !valid_indices.contains(&idx) {
-                        continue;
-                    }
-                    if let Some(cs) = computed_checksums.remove(&idx) {
-                        item.checksum = Some(Cow::Owned(cs));
-                    }
-
-                    let idx_key = idx.to_string();
-                    if let Some(r) = results_by_id.get(idx_key.as_str())
-                        && r.action == AssetUploadAction::Reject
-                    {
-                        if r.reason == Some(AssetRejectReason::Duplicate) {
-                            yield Ok(BulkUploadResult::Duplicate {
-                                path: item.path.to_path_buf(),
-                                existing_asset_id: r.asset_id,
-                            });
+            for (index, item) in items.into_iter().enumerate() {
+                yield match results.remove(&index.to_string()) {
+                    Some(result) if result.action == AssetUploadAction::Reject => {
+                        let path = item.path.to_path_buf();
+                        Step::Done(Ok(if result.reason == Some(AssetRejectReason::Duplicate) {
+                            BulkUploadResult::Duplicate { path, existing_asset_id: result.asset_id }
                         } else {
-                            yield Ok(BulkUploadResult::Rejected {
-                                path: item.path.to_path_buf(),
-                                reason: r.reason.clone(),
-                            });
-                        }
-                        continue;
+                            BulkUploadResult::Rejected { path, reason: result.reason }
+                        }))
                     }
-                    to_upload.push(item);
-                }
-
-                let upload_stream = stream::iter(to_upload.into_iter().map(|item| {
-                    let client = client.clone();
-                    async move { client.upload_asset(item).await }
-                }))
-                .buffer_unordered(concurrency);
-
-                for await res in upload_stream {
-                    yield res.map(BulkUploadResult::Uploaded);
-                }
-            } else {
-                let upload_stream = stream::iter(items.into_iter().map(|item| {
-                    let client = client.clone();
-                    async move { client.upload_asset(item).await }
-                }))
-                .buffer_unordered(concurrency);
-
-                for await res in upload_stream {
-                    yield res.map(BulkUploadResult::Uploaded);
-                }
+                    _ => Step::Upload(item),
+                };
             }
         }
     }
+}
+
+async fn with_checksum(mut item: UploadOptions<'_>) -> Result<UploadOptions<'_>> {
+    if item.checksum.is_none() {
+        item.checksum = Some(Cow::Owned(
+            crate::utils::checksum::calculate_file_checksum(item.path).await?,
+        ));
+    }
+    Ok(item)
 }
 
 impl ImmichClient {
