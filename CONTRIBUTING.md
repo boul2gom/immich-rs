@@ -23,6 +23,8 @@ The minimum supported Rust version (MSRV) is `rust-version` in `Cargo.toml`, and
 
 When Immich publishes a new major: create `immich-vN` from the last release of `main`, then move `main` to the new major. Update the compatibility table of the README on every branch. Workflows and Renovate pick up the new branch by its name. To fix a bug on both, merge it into `main` first, then `git cherry-pick -x` it onto `immich-vN`.
 
+The previous major stays maintained for about 3 months after the new one. Its branch is then renamed to `archive/immich-vN`, which stops Renovate, CI and releases. It only comes back for a security issue or a serious bug.
+
 ## Code Generation (`cargo xtask`)
 
 Never edit `@generated` files (`immich-models/src/*` except `id.rs`, and `immich-rs/src/api/*`) by hand. Instead, update `xtask/` and regenerate:
