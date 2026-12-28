@@ -46,15 +46,16 @@
       "automerge": true
     },
     {
-      "description": "Automerge Cargo minor and patch updates for stable versions >= 1.0.0 after a 24-hour stability period",
+      "description": "Automerge Cargo minor and patch updates after a 24-hour stability period",
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["minor", "patch"],
       "minimumReleaseAge": "1 day",
       "automerge": true
     },
     {
-      "description": "Disable automerge on all 0.x.y Cargo crates as minor/patch releases can include breaking changes or new features",
+      "description": "Disable automerge on the minor updates of 0.x.y Cargo crates, which can include breaking changes",
       "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor"],
       "matchCurrentVersion": "/^v?0\\./",
       "automerge": false
     },
