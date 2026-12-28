@@ -51,7 +51,6 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 # 3. Run unit, integration, xtask snapshot, and README doctests
 cargo test --workspace --all-features
-cargo test --doc --workspace --all-features
 
 # 4. Verify WebAssembly compilation
 cargo check -p immich-models -p immich-rs --target wasm32-unknown-unknown --all-features
