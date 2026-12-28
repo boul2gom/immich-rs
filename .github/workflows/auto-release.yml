@@ -97,7 +97,7 @@ jobs:
 
       - name: ✅ Check unreleased commits
         id: check_commits
-        uses: boul2gom/actions/unreleased-commits@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
+        uses: boul2gom/actions/unreleased-commits@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ github.ref_name }}
@@ -122,7 +122,7 @@ jobs:
 
       - name: ✅ Check CI status
         id: check_ci
-        uses: boul2gom/actions/ci-status@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
+        uses: boul2gom/actions/ci-status@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           workflow_id: ci-dev.yml
@@ -443,7 +443,7 @@ jobs:
       - name: 📝 Generate release notes
         if: ${{ needs.check_updates.outputs.has_updates == 'true' }}
         id: generate_release_notes
-        uses: boul2gom/actions/release-notes@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
+        uses: boul2gom/actions/release-notes@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ github.ref_name }}

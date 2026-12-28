@@ -33,7 +33,7 @@ jobs:
     steps:
       - name: 🔍 Detect changed paths
         id: paths
-        uses: boul2gom/actions/changed-paths@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/changed-paths@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           # The READMEs are compiled as doctests, and xtask includes Markdown files.
@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: lint
 
@@ -103,7 +103,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: test
 
@@ -124,7 +124,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: xtask
 
@@ -146,7 +146,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: targets
 
@@ -180,7 +180,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: msrv
           tools: cargo-hack
@@ -204,7 +204,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: features-${{ matrix.part }}
           tools: cargo-hack
@@ -228,7 +228,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: platforms
 
@@ -288,7 +288,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: test
           save-cache: false
