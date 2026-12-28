@@ -22,6 +22,10 @@ use crate::error::{Error, Result};
 use crate::progress::{ProgressReader, ProgressSender, TransferProgress};
 use crate::utils::mime::get_mime_type_for_file;
 
+/// Size of each file read. The 4 KiB default of `ReaderStream` costs one trip to the blocking thread pool per 4 KiB.
+#[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
+const READ_BUFFER: usize = 256 * 1024;
+
 /// Options for uploading an in-memory asset (`Vec<u8>`).
 #[derive(Debug, Clone)]
 #[non_exhaustive]
@@ -206,7 +210,7 @@ impl ImmichClient {
         bytes: impl Into<Vec<u8>>,
         options: UploadBytesOptions<'_>,
     ) -> Result<AssetMediaResponseDTO> {
-        let bytes = bytes.into();
+        let bytes = bytes::Bytes::from(bytes.into());
         let now = crate::core::time::utc_now();
         let created_dt = options.file_created_at.unwrap_or(now);
         let modified_dt = options.file_modified_at.unwrap_or(created_dt);
@@ -220,7 +224,7 @@ impl ImmichClient {
         let mut attempt = 0;
 
         loop {
-            let part = Part::bytes(bytes.clone())
+            let part = Part::stream(bytes.clone())
                 .file_name(options.file_name.to_string())
                 .mime_str(mime.as_ref())
                 .map_err(|e| Error::Validation(format!("invalid MIME type: {e}")))?;
@@ -298,7 +302,7 @@ impl ImmichClient {
         loop {
             let file = File::open(options.path).await?;
             let progress_reader = ProgressReader::new(file, Some(file_len), options.progress.clone());
-            let stream = tokio_util::io::ReaderStream::new(progress_reader);
+            let stream = tokio_util::io::ReaderStream::with_capacity(progress_reader, READ_BUFFER);
             let body = reqwest::Body::wrap_stream(stream);
 
             let part = Part::stream_with_length(body, file_len)
