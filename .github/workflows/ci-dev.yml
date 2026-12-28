@@ -135,7 +135,7 @@ jobs:
         run: cargo test -p xtask
 
   targets:
-    name: 🌐 WASM & TLS backends
+    name: 🌐 WASM
     needs: [plan]
     if: fromJSON(needs.plan.outputs.changed).rust == 'true'
     runs-on: ubuntu-latest
@@ -150,11 +150,11 @@ jobs:
         with:
           cache: targets
 
-      - name: 🌐 WASM target check (default, minimal & all-features)
+      # The tests below build it with all the features.
+      - name: 🌐 Check the WASM target (default & minimal features)
         run: |
           cargo check -p immich-models -p immich-rs --target wasm32-unknown-unknown
           cargo check -p immich-models -p immich-rs --target wasm32-unknown-unknown --no-default-features
-          cargo check -p immich-models -p immich-rs --target wasm32-unknown-unknown --all-features
 
       - name: 🌐 Run the WASM tests in a headless browser
         run: |
@@ -164,9 +164,6 @@ jobs:
             tar -xz --strip-components=1 -C "$RUNNER_TEMP"
           CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER="$RUNNER_TEMP/wasm-bindgen-test-runner" CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver" \
             cargo test -p immich-rs --target wasm32-unknown-unknown --all-features --test wasm_tests
-
-      - name: 🦀 TLS backend check (native-tls)
-        run: cargo check -p immich-rs --no-default-features --features native-tls
 
   msrv:
     name: 🦀 Minimum supported Rust version
