@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **The API key could reach another server**: a redirect to another server carried the `x-api-key` header along. Such a redirect is now refused with the new `Error::Redirect`. A redirect from `http` to `https` on the same host still works.
+
+### Changed
+- **A `POST` or a `PATCH` is no longer retried after a timeout or a `504`**, because Immich may already have processed it. `Error::is_retryable()` is `false` for these errors. File uploads are still sent again, since Immich recognizes a file it already has.
+- **A redirect that would turn a `POST` into a `GET` fails** with `Error::Redirect`, instead of sending another request than yours.
+- **Bulk uploads start sooner**: files are checked in batches of 100, so the first uploads no longer wait for the whole library to be read. If a check fails, the stream ends with its error.
+- **`BulkUploadResult::Duplicate` covers every duplicate**, including those that Immich only finds during the upload.
+- **Uploads use less memory**: a file already in memory is no longer copied.
+
+### Fixed
+- **Cut connections**: a request that is safe to repeat, or a file upload, is sent again.
+- **Downloads to the same file**: two of them no longer write to the same temporary file.
+- **`ByteStream::filename`** only returns a file name, never a path.
+- **File names that are not UTF-8** keep their extension when uploaded.
+- **Large error answers**: an error keeps 64 KiB of the answer at most.
+- **Timeouts** now apply on WASM.
+- **`upload_bulk` in a spawned task**: its stream is now `Send`.
+
+## [3.1.1] - 2026-12-28
+
 ### Changed
 - **Rust 1.89 is enough**: both crates now declare it as their minimum supported version (MSRV). `immich-rs` needed Rust 1.98 before.
 
