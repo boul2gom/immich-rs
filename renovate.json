@@ -94,6 +94,13 @@
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Lock file maintenance has no single crate or version to name",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "commitMessageAction": "refresh",
+      "commitMessageTopic": "Cargo.lock",
+      "commitMessageExtra": ""
     }
   ]
 }
