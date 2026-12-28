@@ -56,7 +56,7 @@ jobs:
           fetch-depth: 0
 
       - name: 🦀 Set up Rust
-        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        uses: boul2gom/actions/rust-setup@03e33da7bda5e908a1d167f95650b33926d9bf46 # v1.1.1
         with:
           cache: xtask
           save-cache: false
