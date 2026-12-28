@@ -1627,7 +1627,7 @@ dependencies = [
 
 [[package]]
 name = "immich-models"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "chrono",
  "pretty_assertions",
@@ -1638,7 +1638,7 @@ dependencies = [
 
 [[package]]
 name = "immich-rs"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -4735,7 +4735,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "anyhow",
  "heck",
