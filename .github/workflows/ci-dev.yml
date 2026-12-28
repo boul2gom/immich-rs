@@ -1,0 +1,335 @@
+name: "🔌 Github CI - Development"
+
+on:
+  push:
+    branches: [main, 'immich-v*']
+  pull_request:
+    branches: [main, 'immich-v*']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Never cancel a run on a release branch: its result decides whether the next release may happen.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CLICOLOR: 1
+  # Debug information makes the build slower and the caches bigger. A panic still prints its file and line.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+# One cache per kind of compilation: `lint` only checks the code, `test` builds it. Jobs that share a name must build
+# the same thing with the same features, otherwise all but one of them compile every dependency again on every run.
+# The code generator (xtask) has its own job: its dependencies take longer to compile than those of the SDK.
+jobs:
+  plan:
+    name: 🔍 Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.paths.outputs.changed }}
+    steps:
+      - name: 🔍 Detect changed paths
+        id: paths
+        uses: boul2gom/actions/changed-paths@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # The READMEs are compiled as doctests, and xtask includes Markdown files.
+          filters: |
+            rust:!*.md README.md immich-models/README.md xtask/ !.github/ .github/workflows/ci-dev.yml !renovate.json !rustfmt.toml !typos.toml !deny.toml !LICENSE-MIT !LICENSE-APACHE !.gitignore
+            dependencies:Cargo.lock Cargo.toml immich-models/Cargo.toml immich-rs/Cargo.toml xtask/Cargo.toml deny.toml
+            xtask:xtask/ open-api/ Cargo.lock Cargo.toml rust-toolchain.toml .cargo/ .github/workflows/ci-dev.yml
+            sdk:open-api/ immich-models/src/ immich-rs/src/ immich-rs/tests/e2e_workflow_tests.rs immich-rs/tests/assets/
+
+  style:
+    name: 💄 Check spelling & formatting
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 📝 Check spelling
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+
+      # On the release branches, ci-fmt.yml formats the code itself.
+      - name: 🛠️ Install nightly rustfmt
+        if: github.event_name == 'pull_request'
+        run: rustup toolchain install nightly --profile minimal --component rustfmt --no-self-update
+
+      - name: 💄 Check formatting
+        if: github.event_name == 'pull_request'
+        run: cargo +nightly fmt --all -- --check
+
+  lint:
+    name: 🦀 Clippy & documentation
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).rust == 'true'
+    runs-on: ubuntu-latest
+    env:
+      # Lets the stable compiler use `doc_cfg` like docs.rs does. On the whole job, as changing it recompiles crates.
+      RUSTC_BOOTSTRAP: 1
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: lint
+
+      - name: 🦀 Check with Clippy (all targets, examples & features)
+        run: cargo clippy -p immich-models -p immich-rs --all-targets --all-features -- -D warnings
+
+      - name: 📖 Build the documentation with strict link checking
+        run: cargo doc -p immich-models -p immich-rs --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: "-D warnings --cfg docsrs"
+
+  test:
+    name: 🧪 Tests & doctests
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).rust == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: test
+
+      - name: 🧪 Run the SDK tests and doctests
+        run: cargo test -p immich-models -p immich-rs --all-features
+        env:
+          RUST_LOG: info
+
+  xtask:
+    name: ⚙️ Code generator
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).xtask == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: xtask
+
+      - name: 🦀 Check with Clippy
+        run: cargo clippy -p xtask --all-targets -- -D warnings
+
+      - name: 🧪 Run the generator tests
+        run: cargo test -p xtask
+
+  targets:
+    name: 🌐 WASM & TLS backends
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).rust == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: targets
+
+      - name: 🌐 WASM target check (default, minimal & all-features)
+        run: |
+          cargo check -p immich-models -p immich-rs --target wasm32-unknown-unknown
+          cargo check -p immich-models -p immich-rs --target wasm32-unknown-unknown --no-default-features
+          cargo check -p immich-models -p immich-rs --target wasm32-unknown-unknown --all-features
+
+      - name: 🌐 Run the WASM tests in a headless browser
+        run: |
+          # The test runner only works with the exact version of the wasm-bindgen crate.
+          VERSION=$(cargo metadata --locked --format-version 1 | jq -r '.packages[] | select(.name == "wasm-bindgen") | .version')
+          curl -fsSL --retry 5 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$VERSION/wasm-bindgen-$VERSION-x86_64-unknown-linux-musl.tar.gz" |
+            tar -xz --strip-components=1 -C "$RUNNER_TEMP"
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER="$RUNNER_TEMP/wasm-bindgen-test-runner" CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver" \
+            cargo test -p immich-rs --target wasm32-unknown-unknown --all-features --test wasm_tests
+
+      - name: 🦀 TLS backend check (native-tls)
+        run: cargo check -p immich-rs --no-default-features --features native-tls
+
+  msrv:
+    name: 🦀 Minimum supported Rust version
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).rust == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: msrv
+          tools: cargo-hack
+
+      - name: 🦀 Check the minimum supported Rust version
+        run: cargo hack check --rust-version --locked --all-features -p immich-models -p immich-rs
+
+  features:
+    name: 🧩 Feature combinations (${{ matrix.part }}/2)
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).rust == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: features-${{ matrix.part }}
+          tools: cargo-hack
+
+      - name: 🧩 Check feature powerset
+        run: cargo hack check --feature-powerset --depth 2 --partition ${{ matrix.part }}/2 --mutually-exclusive-features rustls,native-tls --at-least-one-of rustls,native-tls -p immich-rs
+
+  platforms:
+    name: 🖥️ Tests on ${{ matrix.os }}
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).rust == 'true' && (github.event_name != 'pull_request' || fromJSON(needs.plan.outputs.changed).sdk == 'true')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: platforms
+
+      - name: 🧪 Run the SDK tests
+        run: cargo test -p immich-models -p immich-rs --all-features --lib --tests --no-fail-fast
+
+  analysis:
+    name: 🔍 Static analysis
+    needs: [plan]
+    if: github.event_name != 'pull_request' || fromJSON(needs.plan.outputs.changed).rust == 'true' || fromJSON(needs.plan.outputs.changed).dependencies == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🛠️ Install cargo-deny and cargo-machete
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-deny,cargo-machete
+
+      - name: 🔐 License and source audit
+        run: cargo deny check bans licenses sources
+
+      # A new advisory is not the fault of a pull request that leaves the dependencies alone.
+      - name: 🔐 Security advisories
+        if: github.event_name != 'pull_request' || fromJSON(needs.plan.outputs.changed).dependencies == 'true'
+        run: cargo deny check advisories
+
+      - name: 🧹 Unused dependencies
+        run: cargo machete
+
+  dependency-review:
+    name: 📦 Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 📦 Review dependencies
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  e2e:
+    name: 🚀 E2E Seeded Demo Instance (Docker)
+    needs: [plan]
+    if: fromJSON(needs.plan.outputs.changed).sdk == 'true' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: 📁 Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
+        with:
+          cache: test
+          save-cache: false
+
+      - name: 🔐 Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: 🐳 Pull the Immich Docker images while the tests compile
+        run: |
+          IMMICH_VERSION=$(sed -n 's/^pub const TARGET_IMMICH_VERSION: &str = "\(.*\)";/\1/p' immich-models/src/lib.rs)
+          if [ -z "$IMMICH_VERSION" ]; then
+            echo "::error::Failed to extract TARGET_IMMICH_VERSION from immich-models/src/lib.rs"
+            exit 1
+          fi
+          echo "Resolved target Immich version: $IMMICH_VERSION"
+          echo "IMMICH_E2E_VERSION=$IMMICH_VERSION" >> "$GITHUB_ENV"
+
+          images=(
+            "valkey/valkey:9-alpine"
+            "ghcr.io/immich-app/postgres:19-vectorchord1.5.0"
+            "ghcr.io/immich-app/immich-server:${IMMICH_VERSION}"
+          )
+          printf '%s\n' "${images[@]}" | xargs -P 3 -I{} bash -c '
+            for attempt in 1 2 3; do docker pull -q "{}" && exit 0; sleep 5; done
+            echo "::error::Failed to pull {} after 3 attempts"; exit 1' &
+          cargo test -p immich-models -p immich-rs --all-features --test e2e_workflow_tests --no-run
+          wait $!
+
+      - name: 🚀 Run E2E Seeded Demo Workflow Tests
+        run: cargo test -p immich-models -p immich-rs --all-features --test e2e_workflow_tests -- --ignored --nocapture
+        env:
+          RUST_LOG: info
+          IMMICH_RUN_E2E: "1"
+          TESTCONTAINERS_RYUK_DISABLED: "true"
+
+  ci-pass:
+    name: ✅ CI is green
+    needs: [plan, style, lint, test, xtask, targets, msrv, features, platforms, analysis, dependency-review, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: ✅ Fail if a job failed or was cancelled
+        run: exit ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 1 || 0 }}

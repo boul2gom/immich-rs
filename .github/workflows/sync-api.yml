@@ -55,13 +55,11 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
 
-      - name: 📦 Cache Rust dependencies
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: 🦀 Set up Rust
+        uses: boul2gom/actions/rust-setup@f063334562f7813cbc3cc14926f53194cfb38db3 # v1.1.0
         with:
-          shared-key: "immich-rs"
-
-      - name: 🛠️ Set up Rust toolchain
-        run: rustup toolchain install
+          cache: xtask
+          save-cache: false
 
       - name: 🛠️ Set up nightly Rust (for rustfmt)
         uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly

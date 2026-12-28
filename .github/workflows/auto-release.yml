@@ -125,7 +125,7 @@ jobs:
         uses: boul2gom/actions/ci-status@0aa5b04945a64d7989293ef110b1a4d1ce38653c # v1.0.21
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          workflow_id: ci.yml
+          workflow_id: ci-dev.yml
           branch: ${{ github.ref_name }}
 
   semver_gate:
@@ -147,11 +147,6 @@ jobs:
 
       - name: 📁 Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: 📦 Cache Rust toolchain
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          prefix-key: rust-semver-
 
       - name: 🛠️ Set up Rust toolchain
         run: rustup toolchain install
@@ -352,11 +347,6 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
-
-      - name: 📦 Cache Rust toolchain
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          prefix-key: rust-toolchain-
 
       - name: 🛠️ Set up Rust toolchain
         run: rustup toolchain install

@@ -22,8 +22,8 @@
 ---
 
 <p align="center">
-  <a href="https://github.com/boul2gom/immich-rs/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/boul2gom/immich-rs/ci.yml?branch=main&label=CI&logo=github" alt="CI"/>
+  <a href="https://github.com/boul2gom/immich-rs/actions/workflows/ci-dev.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/boul2gom/immich-rs/ci-dev.yml?branch=main&label=CI&logo=github" alt="CI"/>
   </a>
   <a href="https://crates.io/crates/immich-models">
     <img src="https://img.shields.io/crates/v/immich-models?label=Release&logo=rust" alt="Release"/>
