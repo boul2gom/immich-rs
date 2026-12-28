@@ -19,7 +19,7 @@ fn resolve_inner_type<S: std::hash::BuildHasher>(
             inner_type_fqdn = format!("{mod_path}::{inner_type_fqdn}");
         }
     }
-    Some(syn::parse_str(&inner_type_fqdn).unwrap_or_else(|_| syn::parse_quote!(serde_json::Value)))
+    Some(syn::parse_str(&inner_type_fqdn).unwrap_or_else(|e| panic!("`{inner_type_fqdn}` is not a Rust type: {e}")))
 }
 
 /// Generates AWS-SDK style paginator:

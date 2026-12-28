@@ -61,14 +61,14 @@ fn deprecated_since(op: &Value) -> Option<String> {
     Some(format!("{version}{}", ".0".repeat(missing)))
 }
 
-fn parse_param(p: &Value) -> Result<Option<ParamDef>> {
+fn parse_param(p: &Value) -> Result<ParamDef> {
     let p_obj = p.as_object().context("Expected parameter to be an object")?;
     let in_str = p_obj["in"].as_str().context("Missing 'in' for parameter")?;
     let in_ = match in_str {
         "path" => ParamLocation::Path,
         "query" => ParamLocation::Query,
         "header" => ParamLocation::Header,
-        _ => return Ok(None),
+        _ => bail!("`{in_str}` parameter {} is not supported", p_obj["name"]),
     };
     let name = p_obj["name"]
         .as_str()
@@ -81,19 +81,58 @@ fn parse_param(p: &Value) -> Result<Option<ParamDef>> {
     let description = p_obj.get("description").and_then(|v| v.as_str()).map(String::from);
 
     let schema = &p_obj["schema"];
+    check_schema(schema).with_context(|| format!("parameter `{name}`"))?;
     let (mut rust_type, is_array) = resolve_rust_type(schema);
     if is_array {
         rust_type = format!("Vec<{rust_type}>");
     }
 
-    Ok(Some(ParamDef {
+    Ok(ParamDef {
         description,
         name,
         in_,
         required,
         rust_type,
         is_array,
-    }))
+    })
+}
+
+/// Refuses the schemas that [`resolve_rust_type`] would silently turn into another type.
+fn check_schema(schema: &Value) -> Result<()> {
+    let base = without_null(schema);
+    if base.get("$ref").is_some() {
+        return Ok(());
+    }
+    if let Some(keyword) = ["oneOf", "allOf", "anyOf"]
+        .into_iter()
+        .find(|key| base.get(key).is_some())
+    {
+        bail!("an inline `{keyword}` is not supported: {schema}");
+    }
+    match base_type(base) {
+        Some("string" | "integer" | "number" | "boolean") => Ok(()),
+        Some("object") if base.get("properties").is_none() => Ok(()),
+        Some("array") => {
+            let items = &base["items"];
+            if is_nullable(items) || base_type(items) == Some("array") {
+                bail!("a list of lists or of nullable items is not supported: {schema}");
+            }
+            check_schema(items)
+        }
+        _ => bail!("this inline schema is not supported: {schema}"),
+    }
+}
+
+/// Checks that every `{name}` of a path is a whole segment and a declared parameter.
+fn check_path(path: &str, params: &[ParamDef]) -> Result<()> {
+    for segment in path.split('/').filter(|segment| segment.contains(['{', '}'])) {
+        let name = segment.strip_prefix('{').and_then(|rest| rest.strip_suffix('}'));
+        let is_declared = |name| params.iter().any(|p| p.in_ == ParamLocation::Path && p.name == name);
+        if !name.is_some_and(is_declared) {
+            bail!("`{segment}` is not a declared path parameter");
+        }
+    }
+    Ok(())
 }
 
 #[doc(hidden)]
@@ -110,9 +149,7 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
         let mut path_level_params = Vec::new();
         if let Some(parameters) = methods_obj.get("parameters").and_then(|v| v.as_array()) {
             for p in parameters {
-                if let Some(parsed) = parse_param(p)? {
-                    path_level_params.push(parsed);
-                }
+                path_level_params.push(parse_param(p).with_context(|| format!("cannot read a parameter of {path}"))?);
             }
         }
 
@@ -137,18 +174,18 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
             let mut params = path_level_params.clone();
             if let Some(parameters) = op["parameters"].as_array() {
                 for p in parameters {
-                    if let Some(parsed) = parse_param(p)? {
-                        if let Some(existing) = params
-                            .iter_mut()
-                            .find(|ep| ep.name == parsed.name && ep.in_ == parsed.in_)
-                        {
-                            *existing = parsed;
-                        } else {
-                            params.push(parsed);
-                        }
+                    let parsed = parse_param(p).with_context(|| format!("{method} {path}: cannot read a parameter"))?;
+                    if let Some(existing) = params
+                        .iter_mut()
+                        .find(|ep| ep.name == parsed.name && ep.in_ == parsed.in_)
+                    {
+                        *existing = parsed;
+                    } else {
+                        params.push(parsed);
                     }
                 }
             }
+            check_path(path, &params).with_context(|| format!("{method} {path}: cannot build the URL"))?;
 
             // Body
             let mut body = None;
@@ -160,6 +197,7 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                 }
                 if let Some(json) = content.get("application/json") {
                     let schema = &json["schema"];
+                    check_schema(schema).with_context(|| format!("{method} {path}: cannot read the request body"))?;
                     let (rust_type, _) = resolve_rust_type(schema);
                     body = Some(BodyDef {
                         rust_type,
@@ -179,6 +217,9 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                         rust_type,
                         kind: BodyKind::Multipart,
                     });
+                } else {
+                    let names: Vec<_> = content.keys().collect();
+                    bail!("{method} {path}: request content type {names:?} is not supported");
                 }
             }
 
@@ -211,6 +252,8 @@ pub fn extract_endpoints(spec: &Value) -> Result<Vec<EndpointDef>> {
                             if is_nullable(schema) {
                                 bail!("{method} {path}: a nullable response is not supported");
                             }
+                            check_schema(schema)
+                                .with_context(|| format!("{method} {path}: cannot read the response"))?;
                             let (rt, is_arr) = resolve_rust_type(schema);
                             if is_arr {
                                 response_type = Some(format!("Vec<{rt}>"));
