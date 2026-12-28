@@ -160,7 +160,8 @@ api-key = "file-key"
     /// Writes `content` to `dir/name`, creating `dir`, and returns the file path.
     fn write_config(dir: &Path, name: &str, content: &str) -> PathBuf {
         std::fs::create_dir_all(dir).unwrap();
-        let path = dir.join(name);
+        // Windows accepts `/` but prints `\`: rebuilding the path makes it comparable with the one of the errors.
+        let path: PathBuf = dir.join(name).components().collect();
         std::fs::write(&path, content).unwrap();
         path
     }
@@ -197,7 +198,7 @@ api-key = "file-key"
             let home = tempdir().unwrap();
             let empty = tempdir().unwrap();
             let path = home.path().join(name);
-            write_config(
+            let bad_file = write_config(
                 path.parent().unwrap(),
                 path.file_name().unwrap().to_str().unwrap(),
                 "a: [b",
@@ -205,7 +206,7 @@ api-key = "file-key"
 
             let err = resolve_env_or_config_with(no_env, None, Some(empty.path()), Some(home.path())).unwrap_err();
 
-            assert_validation_error_names(&err, &path);
+            assert_validation_error_names(&err, &bad_file);
         }
     }
 
