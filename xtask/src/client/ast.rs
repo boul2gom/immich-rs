@@ -29,7 +29,8 @@ pub(crate) fn map_type<S: std::hash::BuildHasher>(
     ty_str: &str,
     type_map: &std::collections::HashMap<String, String, S>,
 ) -> syn::Type {
-    let mut rust_type = syn::parse_str::<syn::Type>(ty_str).unwrap_or_else(|_| syn::parse_quote!(String));
+    let mut rust_type =
+        syn::parse_str::<syn::Type>(ty_str).unwrap_or_else(|e| panic!("`{ty_str}` is not a Rust type: {e}"));
     let mut replacer = TypeReplacer { type_map };
     replacer.visit_type_mut(&mut rust_type);
     rust_type
@@ -680,6 +681,8 @@ fn emit_builder_endpoint<S: std::hash::BuildHasher>(
                         bindings.push(quote! { let #seg_var = self.#p_name.to_string(); });
                         segment_exprs.push(quote! { crate::core::PathSegment::Param(#seg_var.as_str()) });
                     }
+                } else {
+                    unreachable!("`extract_endpoints` checks the path parameters: {endpoint_path}");
                 }
             } else {
                 segment_exprs.push(quote! { crate::core::PathSegment::Static(#seg) });
