@@ -46,9 +46,9 @@
       "automerge": true
     },
     {
-      "description": "Automerge Cargo patch updates (x.y.Z) for stable versions >= 1.0.0 after a 24-hour stability period",
+      "description": "Automerge Cargo minor and patch updates for stable versions >= 1.0.0 after a 24-hour stability period",
       "matchManagers": ["cargo"],
-      "matchUpdateTypes": ["patch"],
+      "matchUpdateTypes": ["minor", "patch"],
       "minimumReleaseAge": "1 day",
       "automerge": true
     },
@@ -96,11 +96,12 @@
       "enabled": false
     },
     {
-      "description": "Lock file maintenance has no single crate or version to name",
+      "description": "Automerge lock file maintenance, which has no single crate or version to name",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "commitMessageAction": "refresh",
       "commitMessageTopic": "Cargo.lock",
-      "commitMessageExtra": ""
+      "commitMessageExtra": "",
+      "automerge": true
     }
   ]
 }
