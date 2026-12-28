@@ -11,7 +11,6 @@ use chrono::{DateTime, Utc};
 use immich_models::assets::AssetMediaResponseDTO;
 #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
 use immich_models::users::CreateProfileImageResponseDTO;
-use reqwest::Method;
 use reqwest::multipart::{Form, Part};
 #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
 use tokio::fs::File;
@@ -25,6 +24,13 @@ use crate::utils::mime::get_mime_type_for_file;
 /// Size of each file read. The 4 KiB default of `ReaderStream` costs one trip to the blocking thread pool per 4 KiB.
 #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
 const READ_BUFFER: usize = 256 * 1024;
+
+/// Name of a file as sent to the server, which reads the type of the file from its extension.
+#[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
+fn file_name_of(path: &Path, default: &str) -> String {
+    path.file_name()
+        .map_or_else(|| default.to_string(), |name| name.to_string_lossy().into_owned())
+}
 
 /// Options for uploading an in-memory asset (`Vec<u8>`).
 #[derive(Debug, Clone)]
@@ -243,7 +249,7 @@ impl ImmichClient {
             match req.send().await {
                 Ok(res) => return Ok(res),
                 Err(e) if attempt < self.inner.retry_policy.max_attempts => {
-                    if crate::core::retry::should_retry_for_method(&e, Some(&Method::POST)) {
+                    if crate::core::retry::should_retry_upload(&e) {
                         attempt += 1;
                         let delay = e
                             .retry_after()
@@ -272,12 +278,7 @@ impl ImmichClient {
     /// Returns an error if the file cannot be opened, read, or if the API request fails.
     #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
     pub async fn upload_asset(&self, options: UploadOptions<'_>) -> Result<AssetMediaResponseDTO> {
-        let file_name = options
-            .path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("upload.jpg")
-            .to_string();
+        let file_name = file_name_of(options.path, "upload.jpg");
 
         let metadata = tokio::fs::metadata(options.path).await?;
         let default_modified: DateTime<Utc> = metadata
@@ -319,11 +320,7 @@ impl ImmichClient {
             if let Some(sidecar_path) = options.sidecar_path {
                 let sidecar_metadata = tokio::fs::metadata(sidecar_path).await?;
                 let sidecar_len = sidecar_metadata.len();
-                let sidecar_name = sidecar_path
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .unwrap_or("sidecar.xmp")
-                    .to_string();
+                let sidecar_name = file_name_of(sidecar_path, "sidecar.xmp");
                 let sidecar_file = File::open(sidecar_path).await?;
                 let sidecar_mime = get_mime_type_for_file(sidecar_path);
                 let sidecar_part = Part::stream_with_length(reqwest::Body::from(sidecar_file), sidecar_len)
@@ -345,7 +342,7 @@ impl ImmichClient {
             match req.send().await {
                 Ok(res) => return Ok(res),
                 Err(e) if attempt < self.inner.retry_policy.max_attempts => {
-                    if crate::core::retry::should_retry_for_method(&e, Some(&Method::POST)) {
+                    if crate::core::retry::should_retry_upload(&e) {
                         attempt += 1;
                         let delay = e
                             .retry_after()
@@ -375,11 +372,7 @@ impl ImmichClient {
     #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
     pub async fn upload_profile_image<P: AsRef<Path>>(&self, file_path: P) -> Result<CreateProfileImageResponseDTO> {
         let path = file_path.as_ref();
-        let file_name = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("profile.jpg")
-            .to_string();
+        let file_name = file_name_of(path, "profile.jpg");
 
         let file_len = tokio::fs::metadata(path).await?.len();
         let mime_type = get_mime_type_for_file(path);
@@ -399,7 +392,7 @@ impl ImmichClient {
             match self.users().create_profile_image(form).await {
                 Ok(res) => return Ok(res),
                 Err(e) if attempt < self.inner.retry_policy.max_attempts => {
-                    if crate::core::retry::should_retry_for_method(&e, Some(&Method::POST)) {
+                    if crate::core::retry::should_retry_upload(&e) {
                         attempt += 1;
                         let delay = e
                             .retry_after()
@@ -453,3 +446,7 @@ impl ImmichClient {
         self.upload_asset(opts).await
     }
 }
+
+#[cfg(all(test, feature = "fs", not(target_arch = "wasm32")))]
+#[path = "upload_tests.rs"]
+mod tests;

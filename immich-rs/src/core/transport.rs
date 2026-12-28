@@ -32,7 +32,15 @@ impl Service<reqwest::Request> for ReqwestTransport {
 
     fn call(&mut self, req: reqwest::Request) -> Self::Future {
         let client = self.client.clone();
-        Box::pin(async move { client.execute(req).await.map_err(Error::from) })
+        Box::pin(async move {
+            #[cfg(not(target_arch = "wasm32"))]
+            let response = super::redirect::METHOD
+                .scope(req.method().clone(), client.execute(req))
+                .await;
+            #[cfg(target_arch = "wasm32")]
+            let response = client.execute(req).await;
+            response.map_err(Error::from)
+        })
     }
 }
 

@@ -42,59 +42,33 @@ fn retry_policy_delay_reaches_and_clamps_at_sixty_seconds() {
 }
 
 #[test]
-fn is_retryable_status_enforces_http_method_idempotence_for_500() {
-    for status in [
-        StatusCode::TOO_MANY_REQUESTS,
-        StatusCode::BAD_GATEWAY,
-        StatusCode::SERVICE_UNAVAILABLE,
-        StatusCode::GATEWAY_TIMEOUT,
-    ] {
-        assert!(is_retryable_status(status, None));
-        assert!(is_retryable_status(status, Some(&Method::POST)));
-        assert!(is_retryable_status(status, Some(&Method::GET)));
-    }
+fn is_retryable_status_repeats_unsafe_methods_only_when_the_request_was_not_processed() {
+    let idempotent = [Method::GET, Method::HEAD, Method::PUT, Method::DELETE, Method::OPTIONS];
+    let others = [Some(&Method::POST), Some(&Method::PATCH), None];
 
-    // 500 is retryable ONLY for idempotent methods
-    assert!(is_retryable_status(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        Some(&Method::GET)
-    ));
-    assert!(is_retryable_status(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        Some(&Method::HEAD)
-    ));
-    assert!(is_retryable_status(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        Some(&Method::PUT)
-    ));
-    assert!(is_retryable_status(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        Some(&Method::DELETE)
-    ));
-    assert!(is_retryable_status(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        Some(&Method::OPTIONS)
-    ));
-    assert!(!is_retryable_status(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        Some(&Method::POST)
-    ));
-    assert!(!is_retryable_status(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        Some(&Method::PATCH)
-    ));
-    assert!(!is_retryable_status(StatusCode::INTERNAL_SERVER_ERROR, None));
-
-    for status in [
-        StatusCode::OK,
-        StatusCode::BAD_REQUEST,
-        StatusCode::UNAUTHORIZED,
-        StatusCode::FORBIDDEN,
-        StatusCode::NOT_FOUND,
-        StatusCode::CONFLICT,
+    for (status, for_idempotent, for_others) in [
+        (StatusCode::TOO_MANY_REQUESTS, true, true),
+        (StatusCode::BAD_GATEWAY, true, true),
+        (StatusCode::SERVICE_UNAVAILABLE, true, true),
+        (StatusCode::INTERNAL_SERVER_ERROR, true, false),
+        (StatusCode::GATEWAY_TIMEOUT, true, false),
+        (StatusCode::OK, false, false),
+        (StatusCode::BAD_REQUEST, false, false),
+        (StatusCode::UNAUTHORIZED, false, false),
+        (StatusCode::FORBIDDEN, false, false),
+        (StatusCode::NOT_FOUND, false, false),
+        (StatusCode::CONFLICT, false, false),
     ] {
-        assert!(!is_retryable_status(status, Some(&Method::GET)));
-        assert!(!is_retryable_status(status, Some(&Method::POST)));
+        for method in &idempotent {
+            assert_eq!(
+                is_retryable_status(status, Some(method)),
+                for_idempotent,
+                "{status} {method}"
+            );
+        }
+        for method in others {
+            assert_eq!(is_retryable_status(status, method), for_others, "{status} {method:?}");
+        }
     }
 }
 

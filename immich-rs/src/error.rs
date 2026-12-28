@@ -138,6 +138,11 @@ pub enum Error {
     #[error("Network or protocol error: {0}")]
     Transport(#[source] reqwest::Error),
 
+    /// The server redirects to an address that the client refuses to follow: another server, which would receive the
+    /// credentials, or one where the content of the request would be lost.
+    #[error("redirect refused: {0}")]
+    Redirect(String),
+
     /// JSON serialization or deserialization failure.
     #[error("Data parsing error: {0}")]
     Serialization(#[from] serde_json::Error),
@@ -161,6 +166,11 @@ pub enum Error {
 
 impl From<reqwest::Error> for Error {
     fn from(mut err: reqwest::Error) -> Self {
+        if err.is_redirect()
+            && let Some(reason) = std::error::Error::source(&err)
+        {
+            return Self::Redirect(reason.to_string());
+        }
         if let Some(url) = err.url_mut() {
             *url = crate::utils::without_userinfo(url);
             url.set_query(None);
@@ -195,6 +205,22 @@ struct ApiErrorBody {
     error: Option<String>,
     #[serde(default, rename = "correlationId")]
     correlation_id: Option<String>,
+}
+
+/// Most of an error body that is kept: a proxy may answer with a page of any size.
+const MAX_ERROR_BODY: usize = 64 * 1024;
+
+/// Reads the start of an error body, up to where the connection fails.
+async fn read_error_body(resp: reqwest::Response) -> Vec<u8> {
+    let mut stream = crate::core::ByteStream::new(resp);
+    let mut body = Vec::new();
+    while body.len() < MAX_ERROR_BODY
+        && let Some(Ok(chunk)) = stream.next().await
+    {
+        body.extend_from_slice(&chunk);
+    }
+    body.truncate(MAX_ERROR_BODY);
+    body
 }
 
 /// Classifies HTTP status code and server error message into a structured [`ImmichErrorCode`].
@@ -266,6 +292,14 @@ impl Error {
 
     pub(crate) async fn from_api_response(module: &'static str, resp: reqwest::Response) -> Self {
         let status = resp.status();
+        // The HTTP client gives the redirect itself back when it cannot send the body again.
+        #[cfg(not(target_arch = "wasm32"))]
+        if status.is_redirection()
+            && let Some(location) = resp.headers().get(reqwest::header::LOCATION)
+            && let Some(to) = location.to_str().ok().and_then(|to| resp.url().join(to).ok())
+        {
+            return Self::Redirect(crate::core::redirect::moved(&to));
+        }
         let retry_after =
             crate::core::retry::parse_retry_after(resp.headers(), crate::core::retry::DEFAULT_MAX_RETRY_DELAY);
 
@@ -275,7 +309,7 @@ impl Error {
             .and_then(|value| value.to_str().ok())
             .map(str::to_owned);
 
-        let body_bytes = resp.bytes().await.unwrap_or_default();
+        let body_bytes = read_error_body(resp).await;
         let body: Option<ApiErrorBody> = serde_json::from_slice(&body_bytes).ok();
 
         let (message, body_correlation_id, error_field) = if let Some(b) = body {
@@ -336,6 +370,7 @@ impl Error {
             | Self::User(d)
             | Self::Api { details: d, .. } => Some(d),
             Self::Transport(_)
+            | Self::Redirect(_)
             | Self::Serialization(_)
             | Self::Io(_)
             | Self::InvalidUrl(_)
@@ -443,15 +478,16 @@ impl Error {
         }
     }
 
-    /// Returns `true` if the error is unconditionally transient and eligible for automatic retry
-    /// regardless of HTTP method (`429`, `502`, `503`, `504`, `Retry-After`, or network timeout/connect).
+    /// Returns `true` if the error is transient and eligible for automatic retry regardless of HTTP method
+    /// (`429`, `502`, `503`, `Retry-After`, or a failed connection).
     #[must_use]
     pub fn is_retryable(&self) -> bool {
         crate::core::retry::should_retry(self)
     }
 
     /// Returns `true` if the error is eligible for automatic retry under the given HTTP `method`
-    /// (treating `500 Internal Server Error` as retryable only on idempotent methods).
+    /// (treating `500 Internal Server Error`, `504 Gateway Timeout`, a timeout and a cut connection as retryable only on
+    /// idempotent methods, as the server may have processed the request).
     #[must_use]
     pub fn is_retryable_for_method(&self, method: &Method) -> bool {
         crate::core::retry::should_retry_for_method(self, Some(method))

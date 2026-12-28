@@ -449,7 +449,8 @@ let client = ImmichClient::builder()
 # Ok::<(), immich_rs::Error>(())
 ```
 
-- **Idempotence-aware**: HTTP `500 Internal Server Error` is safely retried on idempotent methods (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `TRACE`), but **never** on non-idempotent operations (`POST`, `PATCH`).
+- **Idempotence-aware**: `500 Internal Server Error`, `504 Gateway Timeout`, timeouts and cut connections are retried on idempotent methods (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `TRACE`), but **never** on non-idempotent operations (`POST`, `PATCH`), which the server may already have processed. Only file uploads are sent again after a timeout or a cut connection: Immich recognizes a file it already has.
+- **Safe redirects**: a redirect to another server, or one that would turn a `POST` into a `GET`, fails with `Error::Redirect`. Your API key is never sent to another server.
 - **RFC 9110 Compliant**: Respects `Retry-After` headers expressed either in whole seconds or RFC 9110 HTTP dates.
 - **Randomized Jitter**: Exponential backoff uses randomized jitter (±20%) to prevent thundering herd problems.
 
@@ -512,11 +513,11 @@ client.download_with_progress(asset_id, Path::new("photo.jpg"), progress).await?
 ```
 
 > [!NOTE]
-> Atomic safety: downloads are written to `photo.jpg.<asset_id>.tmp`. If the download is cancelled or fails, the temporary file is immediately removed via RAII guard while leaving any existing destination file untouched.
+> Atomic safety: downloads are written to `photo.jpg.tmp.<random number>`. If the download is cancelled or fails, the temporary file is immediately removed via RAII guard while leaving any existing destination file untouched.
 
 ### 10. High-Throughput Bulk Uploads
 
-Effortlessly upload large photo libraries with automatic SHA-1 checksumming, upstream duplicate rejection, and bounded concurrency:
+Effortlessly upload large photo libraries with automatic SHA-1 checksumming, upstream duplicate rejection, and bounded concurrency. Files are checked in batches, so uploads start without reading the whole library first:
 
 ```rust,no_run
 # use immich_rs::ImmichClient;

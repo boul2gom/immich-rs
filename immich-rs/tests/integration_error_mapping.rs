@@ -232,3 +232,20 @@ fn conversion_error_converts_into_validation_error() {
     let err: Error = conversion.into();
     assert!(matches!(err, Error::Validation(msg) if msg.contains("bad conversion")));
 }
+
+#[tokio::test]
+async fn huge_error_page_is_cut() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    mount_get(
+        &server,
+        "/tags",
+        ResponseTemplate::new(400).set_body_string(format!("start{}", "x".repeat(5_000_000))),
+    )
+    .await;
+
+    let err = client.tags().get_all_tags().await.unwrap_err();
+    let message = &err.api_details().expect("API error details").message;
+    assert!(message.starts_with("startxxx"));
+    assert!(message.len() <= 64 * 1024, "{}", message.len());
+    Ok(())
+}

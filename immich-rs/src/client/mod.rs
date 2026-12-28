@@ -30,6 +30,9 @@ pub(crate) struct ClientState {
     pub(crate) base_url: Url,
     pub(crate) auth: std::sync::Arc<arc_swap::ArcSwap<Auth>>,
     pub(crate) retry_policy: RetryPolicy,
+    /// Set on each request there: the WASM HTTP client has no timeout of its own.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) global_timeout: Option<std::time::Duration>,
     #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
     pub(crate) default_headers: reqwest::header::HeaderMap,
     /// TLS settings for live events: `None` without any, or why they cannot be applied.
