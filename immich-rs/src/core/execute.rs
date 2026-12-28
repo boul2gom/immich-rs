@@ -44,7 +44,11 @@ pub(crate) fn build_endpoint_url(base_url: &Url, segments: &[PathSegment<'_>]) -
 }
 
 impl ImmichClient {
-    fn attach_auth(&self, mut req: RequestBuilder) -> RequestBuilder {
+    fn attach_defaults(&self, mut req: RequestBuilder) -> RequestBuilder {
+        #[cfg(target_arch = "wasm32")]
+        if let Some(timeout) = self.inner.global_timeout {
+            req = req.timeout(timeout);
+        }
         let auth = self.inner.auth.load();
         match auth.as_ref() {
             crate::client::Auth::ApiKey(k) => req = req.header("x-api-key", k.clone()),
@@ -59,7 +63,7 @@ impl ImmichClient {
     /// Prepares a new HTTP request from a path.
     pub(crate) fn prepare_request(&self, method: Method, path: &str) -> Result<RequestBuilder> {
         let url = build_endpoint_url(&self.inner.base_url, &[PathSegment::Static(path)])?;
-        Ok(self.attach_auth(self.inner.raw_http.request(method, url)))
+        Ok(self.attach_defaults(self.inner.raw_http.request(method, url)))
     }
 
     /// Prepares a new HTTP request from structured static and parameter path segments.
@@ -69,7 +73,7 @@ impl ImmichClient {
         segments: &[PathSegment<'_>],
     ) -> Result<RequestBuilder> {
         let url = build_endpoint_url(&self.inner.base_url, segments)?;
-        Ok(self.attach_auth(self.inner.raw_http.request(method, url)))
+        Ok(self.attach_defaults(self.inner.raw_http.request(method, url)))
     }
 
     /// Executes an HTTP request through the Tower execution stack with `OpenTelemetry` semantic spans.

@@ -79,7 +79,9 @@ fn error_predicates_correctly_identify_status_codes() {
 
     let gateway_timeout = make_api_err(StatusCode::GATEWAY_TIMEOUT);
     assert!(gateway_timeout.is_server_error());
-    assert!(gateway_timeout.is_retryable());
+    // The server may still be processing the request: only safe to repeat for some methods.
+    assert!(!gateway_timeout.is_retryable());
+    assert!(gateway_timeout.is_retryable_for_method(&reqwest::Method::GET));
 }
 
 #[test]

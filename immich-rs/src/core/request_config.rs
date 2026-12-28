@@ -78,7 +78,6 @@ impl RequestConfig {
         if let Some(reason) = &self.invalid_header {
             return Err(Error::Validation(reason.clone()));
         }
-        #[cfg(not(target_arch = "wasm32"))]
         if let Some(timeout) = self.timeout {
             builder = builder.timeout(timeout);
         }

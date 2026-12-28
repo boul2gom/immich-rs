@@ -79,10 +79,12 @@ impl ByteStream {
     ///
     /// Supports both standard `filename="name.ext"` and RFC 5987 / RFC 6266 `filename*=UTF-8''name.ext`
     /// attributes with automatic percent-decoding.
+    ///
+    /// Only the last component of a path is returned, so the name can be joined to a folder without leading outside it.
     #[must_use]
     pub fn filename(&self) -> Option<String> {
         let val = self.headers.get(reqwest::header::CONTENT_DISPOSITION)?.to_str().ok()?;
-        parse_filename_from_disposition(val)
+        parse_filename_from_disposition(val).and_then(|name| safe_file_name(&name))
     }
 
     /// Unwraps the underlying [`reqwest::Response`], if this stream has not yet been polled or consumed.
@@ -159,13 +161,23 @@ impl ByteStream {
     /// Returns an error if creating the destination directory, writing to the file, or the network stream fails.
     #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
     pub async fn save_to_path(&mut self, path: impl AsRef<std::path::Path>) -> Result<u64> {
-        use tokio::io::AsyncWriteExt;
-
         let path = path.as_ref();
         if let Some(parent) = path.parent() {
             tokio::fs::create_dir_all(parent).await?;
         }
+        self.write_atomically(path, None).await
+    }
 
+    /// Writes the payload to a temporary file next to `path`, then renames it to `path`.
+    #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
+    pub(crate) async fn write_atomically(
+        &mut self,
+        path: &std::path::Path,
+        progress: Option<&crate::progress::ProgressSender>,
+    ) -> Result<u64> {
+        use tokio::io::AsyncWriteExt;
+
+        // Random, so that two downloads to the same file do not write to the same temporary file.
         let mut tmp_path = path.as_os_str().to_os_string();
         tmp_path.push(format!(".tmp.{}", rand::random::<u64>()));
         let tmp_path = std::path::PathBuf::from(tmp_path);
@@ -177,11 +189,19 @@ impl ByteStream {
         let file = tokio::fs::File::create(&tmp_path).await?;
         let mut writer = tokio::io::BufWriter::with_capacity(64 * 1024, file);
         let mut total_bytes = 0u64;
+        let content_length = self.content_length;
+        let report = |transferred| {
+            if let Some(progress) = progress {
+                progress.report(transferred, content_length);
+            }
+        };
+        report(0);
 
         while let Some(chunk_res) = self.next().await {
             let chunk = chunk_res?;
             writer.write_all(&chunk).await?;
             total_bytes += chunk.len() as u64;
+            report(total_bytes);
         }
 
         writer.flush().await?;
@@ -223,6 +243,18 @@ impl std::fmt::Debug for ByteStream {
             .field("content_length", &self.content_length)
             .finish_non_exhaustive()
     }
+}
+
+/// Keeps the last component of a name sent by the server, or `None` if it is not one of a file.
+fn safe_file_name(name: &str) -> Option<String> {
+    let name = name.rsplit(['/', '\\']).next().unwrap_or_default().trim();
+    // On Windows, `:` starts a drive path, such as `C:file`.
+    let name = if cfg!(windows) {
+        name.replace(':', "_")
+    } else {
+        name.to_string()
+    };
+    (!name.chars().all(|c| c == '.')).then_some(name)
 }
 
 fn parse_filename_from_disposition(header: &str) -> Option<String> {

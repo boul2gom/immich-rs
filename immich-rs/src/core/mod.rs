@@ -1,6 +1,8 @@
 pub(crate) mod byte_stream;
 pub(crate) mod execute;
 pub(crate) mod metrics;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod redirect;
 pub(crate) mod request_config;
 pub(crate) mod retry;
 pub(crate) mod time;

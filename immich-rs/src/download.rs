@@ -6,8 +6,6 @@
 use std::path::Path;
 
 use immich_models::id::AssetId;
-#[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
-use tokio::fs::File;
 use tokio::io::AsyncWriteExt;
 
 use crate::client::ImmichClient;
@@ -17,7 +15,7 @@ use crate::progress::ProgressSender;
 impl ImmichClient {
     /// Downloads an asset directly to a file on disk without loading it into RAM.
     ///
-    /// Writes to a temporary `<dest>.<asset_id>.tmp` file first and atomically renames it
+    /// Writes to a temporary `<dest>.tmp.<random number>` file first and atomically renames it
     /// to `dest` upon completion. If the transfer fails or the future is cancelled,
     /// the partial temporary file is automatically removed while leaving any existing `dest` untouched.
     ///
@@ -48,40 +46,7 @@ impl ImmichClient {
     #[cfg(all(feature = "fs", not(target_arch = "wasm32")))]
     async fn download_internal(&self, asset_id: AssetId, dest: &Path, progress: Option<ProgressSender>) -> Result<()> {
         let mut stream = self.assets().download_asset(asset_id).await?;
-        let total = stream.content_length();
-
-        let mut tmp_os = dest.as_os_str().to_os_string();
-        tmp_os.push(format!(".{asset_id}.tmp"));
-        let tmp_dest = std::path::PathBuf::from(tmp_os);
-
-        let cleanup_guard = scopeguard::guard(tmp_dest.clone(), |path| {
-            let _ = std::fs::remove_file(path);
-        });
-
-        let file = File::create(&tmp_dest).await?;
-        let mut writer = tokio::io::BufWriter::with_capacity(64 * 1024, file);
-        let mut transferred = 0u64;
-
-        if let Some(ref p) = progress {
-            p.report(0, total);
-        }
-
-        while let Some(chunk_result) = stream.next().await {
-            let chunk = chunk_result?;
-            writer.write_all(&chunk).await?;
-            transferred += chunk.len() as u64;
-            if let Some(ref p) = progress {
-                p.report(transferred, total);
-            }
-        }
-
-        writer.flush().await?;
-        let file = writer.into_inner();
-        file.sync_all().await?;
-        drop(file);
-        tokio::fs::rename(&tmp_dest, dest).await?;
-
-        scopeguard::ScopeGuard::into_inner(cleanup_guard);
+        stream.write_atomically(dest, progress.as_ref()).await?;
         Ok(())
     }
 

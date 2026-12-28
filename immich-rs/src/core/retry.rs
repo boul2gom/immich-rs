@@ -70,14 +70,14 @@ pub(crate) fn is_idempotent_method(method: &Method) -> bool {
 
 /// Returns `true` if `status` is eligible for automatic retry under `method`.
 ///
-/// - `429 Too Many Requests`, `502 Bad Gateway`, `503 Service Unavailable`, and `504 Gateway Timeout`
-///   are retryable for all replayable requests.
-/// - `500 Internal Server Error` is retryable **only** when `method` is explicitly known to be idempotent.
+/// - `429 Too Many Requests`, `502 Bad Gateway`, and `503 Service Unavailable` are retryable for all replayable requests.
+/// - `500 Internal Server Error` and `504 Gateway Timeout`, after which the server may have processed the request, are
+///   retryable **only** when `method` is explicitly known to be idempotent.
 #[must_use]
 pub(crate) fn is_retryable_status(status: StatusCode, method: Option<&Method>) -> bool {
     match status.as_u16() {
-        429 | 502 | 503 | 504 => true,
-        500 => method.is_some_and(is_idempotent_method),
+        429 | 502 | 503 => true,
+        500 | 504 => method.is_some_and(is_idempotent_method),
         _ => false,
     }
 }
@@ -86,10 +86,14 @@ pub(crate) fn is_retryable_status(status: StatusCode, method: Option<&Method>) -
 #[must_use]
 pub(crate) fn should_retry_for_method(err: &Error, method: Option<&Method>) -> bool {
     match err {
+        // Without a connection, nothing was sent. After that, the server may have processed the request.
         #[cfg(not(target_arch = "wasm32"))]
-        Error::Transport(e) => e.is_connect() || e.is_timeout(),
+        Error::Transport(e) => {
+            e.is_connect() || (method.is_some_and(is_idempotent_method) && (e.is_timeout() || e.is_request()))
+        }
+        // A browser does not say whether the request was sent.
         #[cfg(target_arch = "wasm32")]
-        Error::Transport(e) => e.is_timeout(),
+        Error::Transport(e) => method.is_some_and(is_idempotent_method) && e.is_timeout(),
         e if e.status().is_some_and(|s| is_retryable_status(s, method)) => true,
         e if e.retry_after().is_some() => true,
         _ => false,
@@ -100,6 +104,14 @@ pub(crate) fn should_retry_for_method(err: &Error, method: Option<&Method>) -> b
 #[must_use]
 pub(crate) fn should_retry(err: &Error) -> bool {
     should_retry_for_method(err, None)
+}
+
+/// Returns `true` if a file whose upload failed with `err` can be sent again: Immich recognizes a file it already has, so
+/// this is also safe when the server may have processed the first attempt.
+#[must_use]
+pub(crate) fn should_retry_upload(err: &Error) -> bool {
+    let refused = err.status() == Some(StatusCode::INTERNAL_SERVER_ERROR);
+    should_retry(err) || (!refused && should_retry_for_method(err, Some(&Method::PUT)))
 }
 
 /// A Tower [`Layer`] that automatically retries transient network errors and eligible 5xx/429 responses.

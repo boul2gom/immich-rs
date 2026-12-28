@@ -179,6 +179,9 @@ impl ImmichClientBuilder {
     }
 
     /// Sets the base URL of the Immich instance (e.g., `https://photos.example.com/api`).
+    ///
+    /// Use the final address: a redirect to another server, or one that would lose the content of a request, is
+    /// refused with [`Error::Redirect`].
     pub fn base_url(mut self, url: impl Into<String>) -> Self {
         self.base_url = Some(url.into());
         self
@@ -484,7 +487,9 @@ impl ImmichClientBuilder {
 
         #[cfg(not(target_arch = "wasm32"))]
         {
-            cb = cb.connect_timeout(self.connect_timeout.unwrap_or_else(|| Duration::from_secs(10)));
+            cb = cb
+                .connect_timeout(self.connect_timeout.unwrap_or_else(|| Duration::from_secs(10)))
+                .redirect(crate::core::redirect::policy());
         }
 
         #[cfg(all(not(target_arch = "wasm32"), any(feature = "rustls", feature = "native-tls")))]
@@ -512,7 +517,7 @@ impl ImmichClientBuilder {
             }
         }
         #[cfg(target_arch = "wasm32")]
-        let _ = (self.accept_invalid_certs, self.connect_timeout, self.global_timeout);
+        let _ = (self.accept_invalid_certs, self.connect_timeout);
 
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(to) = self.global_timeout {
@@ -530,26 +535,17 @@ impl ImmichClientBuilder {
             crate::core::BoxCloneSyncService::new(crate::core::ReqwestTransport::new(raw_http.clone()))
         };
 
-        let mut boxed = base_transport;
+        let mut service = base_transport;
         for layer_fn in self.layers {
-            boxed = layer_fn(boxed);
+            service = layer_fn(service);
         }
-
-        let service = match (self.rate_limit_per_second, retry_policy.max_attempts > 0) {
-            (None, false) => boxed,
-            (None, true) => {
-                crate::core::BoxCloneSyncService::new(crate::core::RetryLayer::new(retry_policy.clone()).layer(boxed))
-            }
-            (Some(rps), false) => {
-                crate::core::BoxCloneSyncService::new(crate::middleware::RateLimitLayer::new(rps).layer(boxed))
-            }
-            (Some(rps), true) => {
-                let rate_limited = crate::middleware::RateLimitLayer::new(rps).layer(boxed);
-                crate::core::BoxCloneSyncService::new(
-                    crate::core::RetryLayer::new(retry_policy.clone()).layer(rate_limited),
-                )
-            }
-        };
+        if let Some(rps) = self.rate_limit_per_second {
+            service = crate::core::BoxCloneSyncService::new(crate::middleware::RateLimitLayer::new(rps).layer(service));
+        }
+        if retry_policy.max_attempts > 0 {
+            let retry = crate::core::RetryLayer::new(retry_policy.clone());
+            service = crate::core::BoxCloneSyncService::new(retry.layer(service));
+        }
 
         Ok(ImmichClient {
             inner: std::sync::Arc::new(ClientState {
@@ -558,6 +554,8 @@ impl ImmichClientBuilder {
                 base_url: parsed_url,
                 auth: std::sync::Arc::new(arc_swap::ArcSwap::from_pointee(auth)),
                 retry_policy,
+                #[cfg(target_arch = "wasm32")]
+                global_timeout: self.global_timeout,
                 #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]
                 default_headers,
                 #[cfg(all(feature = "socketio", not(target_arch = "wasm32")))]

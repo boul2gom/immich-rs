@@ -335,3 +335,24 @@ async fn upload_asset_bytes_sends_in_memory_data_correctly() -> Result<()> {
 
     Ok(())
 }
+
+#[tokio::test]
+async fn same_download_can_run_twice_at_the_same_time() -> Result<()> {
+    let (client, server) = common::mock_client(0).await;
+    let asset_id = uuid::Uuid::from_u128(1);
+    let payload = vec![7u8; 5 * 1024 * 1024];
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(payload.clone()))
+        .mount(&server)
+        .await;
+    let dir = tempdir()?;
+    let dest = dir.path().join("photo.jpg");
+
+    let (first, second) = tokio::join!(client.download(asset_id, &dest), client.download(asset_id, &dest));
+    first?;
+    second?;
+
+    assert!(tokio::fs::read(&dest).await? == payload, "the file is damaged");
+    assert_eq!(std::fs::read_dir(dir.path())?.count(), 1);
+    Ok(())
+}

@@ -44,3 +44,41 @@ fn wasm_dto_roundtrip_serialization() {
     assert_eq!(back.album_name, "WASM Album");
     assert_eq!(back.description, Some(Some("Created in browser".to_string())));
 }
+
+/// Records the timeout of each request, then fails it.
+#[derive(Clone, Default)]
+struct TimeoutRecorder(std::sync::Arc<std::sync::Mutex<Vec<Option<Duration>>>>);
+
+impl tower_service::Service<reqwest::Request> for TimeoutRecorder {
+    type Response = reqwest::Response;
+    type Error = immich_rs::Error;
+    type Future = std::future::Ready<Result<Self::Response, Self::Error>>;
+
+    fn poll_ready(&mut self, _: &mut std::task::Context<'_>) -> std::task::Poll<Result<(), Self::Error>> {
+        std::task::Poll::Ready(Ok(()))
+    }
+
+    fn call(&mut self, request: reqwest::Request) -> Self::Future {
+        self.0.lock().unwrap().push(request.timeout().copied());
+        std::future::ready(Err(immich_rs::Error::Validation("not sent".into())))
+    }
+}
+
+#[wasm_bindgen_test]
+async fn wasm_requests_carry_their_timeout() {
+    let recorder = TimeoutRecorder::default();
+    let client = ImmichClient::builder()
+        .base_url("https://immich.example.com/api")
+        .global_timeout(Duration::from_secs(5))
+        .connector(recorder.clone())
+        .build()
+        .expect("client should build on wasm32");
+
+    let _ = client.server().ping_server().await;
+    let _ = client.server().ping_server().timeout(Duration::from_secs(1)).await;
+
+    assert_eq!(
+        *recorder.0.lock().unwrap(),
+        [Some(Duration::from_secs(5)), Some(Duration::from_secs(1))]
+    );
+}

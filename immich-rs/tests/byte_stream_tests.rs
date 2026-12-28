@@ -248,3 +248,22 @@ async fn bytes_error_on_truncated_body_keeps_the_host_but_not_the_share_key() {
     assert!(err.to_string().contains(&format!("{addr}/x")), "{err}");
     assert!(!format!("{err} {err:?}").contains("hunter2"), "{err:?}");
 }
+
+#[tokio::test]
+async fn filename_never_leads_outside_the_folder_it_is_joined_to() {
+    for (header, expected) in [
+        (r#"attachment; filename="../../.bashrc""#, Some(".bashrc")),
+        ("attachment; filename*=UTF-8''..%2F..%2Fetc%2Fpasswd", Some("passwd")),
+        (r#"attachment; filename="C:\Windows\evil.dll""#, Some("evil.dll")),
+        ("attachment; filename*=UTF-8''..", None),
+        ("attachment; filename*=UTF-8''photos%2F", None),
+        ("attachment; filename=.", None),
+    ] {
+        let response = http::Response::builder()
+            .header("Content-Disposition", header)
+            .body(reqwest::Body::from(""))
+            .unwrap();
+        let stream = ByteStream::new(reqwest::Response::from(response));
+        assert_eq!(stream.filename().as_deref(), expected, "{header}");
+    }
+}
