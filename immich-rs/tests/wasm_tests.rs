@@ -19,11 +19,18 @@ fn wasm_client_builder_constructs_valid_client() {
     assert_eq!(client.base_url().as_str(), "https://immich.example.com/api/");
 }
 
+// Retrying waits between two attempts, which panics in a browser when a timer of the standard library is used.
 #[wasm_bindgen_test]
-async fn wasm_timer_and_instant_operate_smoothly() {
-    let start = immich_rs::core::time::Instant::now();
-    immich_rs::core::time::sleep(Duration::from_millis(10)).await;
-    assert!(start.elapsed() >= Duration::from_millis(5));
+async fn wasm_request_retries_then_reports_the_network_error() {
+    let client = ImmichClient::builder()
+        .base_url("http://localhost:1/api")
+        .api_key("wasm-test-key")
+        .max_retries(1)
+        .global_timeout(Duration::from_secs(5))
+        .build()
+        .expect("client should build on wasm32");
+
+    assert!(client.server().ping_server().await.is_err());
 }
 
 #[wasm_bindgen_test]

@@ -116,6 +116,7 @@ tempfile.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 wasm-bindgen-test.workspace = true
+uuid = { workspace = true, features = ["js"] }
 
 [dev-dependencies]
 http.workspace = true
