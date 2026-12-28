@@ -71,7 +71,8 @@ async fn upload_bulk_skips_upstream_duplicates_via_bulk_upload_check() -> Result
     let dir = tempdir()?;
     let file1 = dir.path().join("duplicate.jpg");
     let file2 = dir.path().join("fresh.jpg");
-    tokio::fs::write(&file1, b"duplicate-content").await?;
+    // Much slower to read than the second file: the check must still follow the order of the list.
+    tokio::fs::write(&file1, vec![1; 20_000_000]).await?;
     tokio::fs::write(&file2, b"fresh-content").await?;
 
     let existing_id = uuid::Uuid::parse_str("00000000-0000-0000-0000-0000000000aa").unwrap();
