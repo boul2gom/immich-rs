@@ -168,7 +168,8 @@ where
     I: IntoIterator<Item = UploadOptions<'a>> + Send + 'a,
     I::IntoIter: Send,
 {
-    let hashed = stream::iter(assets).map(with_checksum).buffer_unordered(concurrency);
+    // `buffered` keeps the order of the list, so the same files always make the same batches.
+    let hashed = stream::iter(assets).map(with_checksum).buffered(concurrency);
     let mut batches = Box::pin(hashed.chunks(CHECK_BATCH));
 
     async_stream::stream! {
