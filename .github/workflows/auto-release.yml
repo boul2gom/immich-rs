@@ -153,7 +153,7 @@ jobs:
 
       - name: 📌 Install cargo-semver-checks
         if: ${{ needs.check_updates.outputs.has_updates == 'true' || needs.check_updates.outputs.has_models_updates == 'true' }}
-        uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
+        uses: taiki-e/install-action@3e258e9f8bebcb4a8b78db183a4c155b8469827b # v2.91.15
         with:
           tool: cargo-semver-checks
 
@@ -352,7 +352,7 @@ jobs:
         run: rustup toolchain install
 
       - name: 📌 Install cargo-release
-        uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
+        uses: taiki-e/install-action@3e258e9f8bebcb4a8b78db183a4c155b8469827b # v2.91.15
         with:
           tool: cargo-release
 
