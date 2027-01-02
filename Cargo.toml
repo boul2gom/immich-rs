@@ -76,7 +76,7 @@ scopeguard = "1.2.0"
 ureq = { version = "3.6.1", features = ["json"] }
 typify = "0.11.0"
 schemars = "=0.8.22"          # Pinned — typify requires ^0.8.22
-syn = { version = "3.0.14", features = ["full", "visit-mut", "extra-traits"] }
+syn = { version = "3.0.15", features = ["full", "visit-mut", "extra-traits"] }
 prettyplease = "0.3.2"
 proc-macro2 = "1.0.113"
 quote = "1.0.47"
